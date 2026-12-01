@@ -1,0 +1,931 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TurbineH — Sprint 2: Diseño Arquitectónico y Modelo de Datos</title>
+<meta name="description" content="Presentación del Sprint 2 de TurbineH: cambios de Entrega 1, arquitectura y componentes, clases UML, modelo físico PostgreSQL, secuencias DS-01 a DS-06 y Scrum.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0a0d14">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0d14;
+  --surface: #131824;
+  --surface-2: #192030;
+  --border: rgba(233, 237, 243, 0.11);
+  --ink: #e9edf3;
+  --muted: #8891a1;
+  --accent: #5ab9fc;
+  --accent-ink: #0a0d14;
+  --font-sans: "Familjen Grotesk", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* BARRA SUPERIOR FIJA */
+.topbar {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 64px;
+  padding: 0 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(10, 13, 20, 0.88);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  z-index: 50;
+}
+
+.brand {
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nav-links a {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 0.9rem;
+  padding: 6px 14px;
+  border-radius: 999px;
+  transition: 0.2s;
+}
+
+.nav-links a:hover, .nav-links a.active {
+  color: var(--ink);
+  background: rgba(233, 237, 243, 0.08);
+}
+
+.nav-links a.cta {
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+.nav-links a.cta:hover { filter: brightness(1.08); }
+
+/* CONTENEDOR DE DIAPOSITIVAS */
+.deck {
+  height: 100vh;
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  scroll-behavior: smooth;
+}
+
+.slide {
+  min-height: 100vh;
+  height: 100vh;
+  scroll-snap-align: start;
+  padding: 80px 44px 72px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.slide-inner {
+  width: 100%;
+  max-width: 1240px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* TIPOGRAFÍA */
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 0.85rem;
+  width: fit-content;
+}
+
+.pill span:last-child { color: var(--muted); }
+
+h1 {
+  font-size: clamp(2.6rem, 5.4vw, 4.8rem);
+  font-weight: 500;
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+  background: linear-gradient(180deg, #ffffff 35%, #8fa8c8 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+h2 {
+  font-size: clamp(1.85rem, 3.3vw, 2.75rem);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+h2 .muted { color: var(--muted); font-weight: 400; }
+
+.lead {
+  font-size: clamp(1rem, 1.35vw, 1.2rem);
+  line-height: 1.5;
+  color: var(--muted);
+  max-width: 780px;
+}
+
+.mono { font-family: var(--font-mono); }
+
+/* BOTONES */
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 20px;
+  border-radius: 999px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: 0.2s;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.btn-primary:hover { filter: brightness(1.08); transform: translateY(-1px); }
+
+.btn-secondary {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--border);
+}
+
+.btn-secondary:hover { background: var(--surface-2); }
+
+/* GRID Y TARJETAS */
+.cols-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+}
+
+.cols-split {
+  display: grid;
+  grid-template-columns: 0.92fr 1.08fr;
+  gap: 24px;
+  align-items: center;
+}
+
+.cols-4 {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.card-accent {
+  border-color: rgba(90, 185, 252, 0.35);
+  background: linear-gradient(180deg, rgba(90, 185, 252, 0.08) 0%, var(--surface) 100%);
+}
+
+.card h3 {
+  font-size: 1.15rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.card p {
+  color: var(--muted);
+  font-size: 0.92rem;
+  line-height: 1.48;
+}
+
+.tag {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--accent);
+}
+
+.clean-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.clean-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 0.94rem;
+  line-height: 1.45;
+  color: var(--ink);
+}
+
+.clean-list li > span { flex: 1; }
+
+.clean-list li::before {
+  content: "→";
+  font-family: var(--font-mono);
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+/* VISOR DE DIAGRAMA */
+.diagram-frame {
+  background: #0d111a;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  cursor: zoom-in;
+  transition: border-color 0.2s;
+}
+
+.diagram-frame:hover {
+  border-color: var(--accent);
+}
+
+.diagram-frame img {
+  width: 100%;
+  max-height: 54vh;
+  object-fit: contain;
+  display: block;
+  background: #ffffff;
+  padding: 8px;
+}
+
+.diagram-cap {
+  padding: 9px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--muted);
+  border-top: 1px solid var(--border);
+}
+
+.diagram-cap b {
+  color: var(--accent);
+  font-weight: 500;
+}
+
+/* CHIPS DE STACK */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.chip {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  padding: 5px 11px;
+  border-radius: 8px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--ink);
+}
+
+/* SELECTOR DE SECUENCIAS (DS-01 A DS-06) */
+.seq-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.seq-tab {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  cursor: pointer;
+  transition: 0.18s;
+}
+
+.seq-tab:hover {
+  color: var(--ink);
+  border-color: rgba(90, 185, 252, 0.4);
+}
+
+.seq-tab.active {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+.seq-panel { display: none; }
+.seq-panel.active { display: grid; }
+
+/* MODAL ZOOM (LIGHTBOX PARA PROYECTOR) */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  background: rgba(6, 8, 13, 0.94);
+  backdrop-filter: blur(8px);
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  z-index: 100;
+  cursor: zoom-out;
+}
+
+.lightbox.open { display: flex; }
+
+.lightbox img {
+  max-width: 95vw;
+  max-height: 85vh;
+  object-fit: contain;
+  background: #ffffff;
+  border-radius: 10px;
+  padding: 12px;
+}
+
+.lightbox-caption {
+  margin-top: 12px;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  color: var(--ink);
+}
+
+/* CONTROLES INFERIORES */
+.controls {
+  position: fixed;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: rgba(19, 24, 36, 0.92);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--border);
+  padding: 8px 16px;
+  border-radius: 999px;
+  z-index: 50;
+}
+
+.ctrl-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--ink);
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-mono);
+  transition: 0.15s;
+}
+
+.ctrl-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.dots { display: flex; gap: 8px; }
+
+.dot {
+  width: 8px; height: 8px;
+  border-radius: 999px;
+  background: rgba(233, 237, 243, 0.22);
+  border: none;
+  cursor: pointer;
+  transition: 0.25s;
+}
+
+.dot.active {
+  width: 24px;
+  background: var(--accent);
+}
+
+.counter {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--muted);
+  min-width: 52px;
+  text-align: right;
+}
+
+@media (max-width: 960px) {
+  html, body { overflow: auto; }
+  .deck { height: auto; scroll-snap-type: none; }
+  .slide { height: auto; min-height: 100vh; padding: 92px 20px 84px; }
+  .cols-2, .cols-split, .cols-4 { grid-template-columns: 1fr; }
+  .nav-links { display: none; }
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="index.html"><span class="brand-dot"></span>TurbineH</a>
+  <nav class="nav-links" aria-label="Navegación principal">
+    <a href="index.html">Presentación</a>
+    <a href="sprint-1.html">Sprint 1 · Análisis</a>
+    <a class="cta" href="sprint-2.html">Sprint 2 · Diseño (Actual)</a>
+    <a href="sprint-3.html">Sprint 3 · Construcción</a>
+  </nav>
+</header>
+
+<main class="deck" id="deck">
+
+  <!-- DIAPOSITIVA 1 · PORTADA SPRINT 2 -->
+  <section class="slide" id="slide-1">
+    <div class="slide-inner">
+      <div class="pill">
+        <span>Sprint 02 · Fase de Diseño Arquitectónico</span>
+        <span>22/10/2026 – 19/11/2026</span>
+      </div>
+      <h1>Diseño del Sistema<br><span style="font-size: 0.56em; font-weight: 400;">Arquitectura, Dominio UML, Datos PostgreSQL y Secuencias</span></h1>
+      <p class="lead">Consolidación de la Entrega 1 tras el feedback del cliente, definición de la arquitectura modular en Spring Boot, 22 clases de dominio puro, 24 tablas relacionales blindadas con DDL y 6 escenarios dinámicos BCE.</p>
+      <div class="cols-4" style="margin-top: 6px;">
+        <div class="card card-accent">
+          <span class="tag">01 · ARQUITECTURA</span>
+          <h3>3 Niveles + 5 Módulos</h3>
+          <p>Monolito modular Spring Boot con transacciones ACID locales.</p>
+        </div>
+        <div class="card">
+          <span class="tag">02 · DOMINIO OO</span>
+          <h3>22 Clases UML</h3>
+          <p>Modelo puro desacoplado de frameworks con <span class="mono">BigDecimal</span>.</p>
+        </div>
+        <div class="card">
+          <span class="tag">03 · PERSISTENCIA</span>
+          <h3>24 Tablas PostgreSQL</h3>
+          <p>Restricciones <span class="mono">CHECK</span>, bloqueos y auditoría inmutable.</p>
+        </div>
+        <div class="card">
+          <span class="tag">04 · DINÁMICA</span>
+          <h3>6 Secuencias BCE</h3>
+          <p>Flujos <span class="mono">DS-01</span> a <span class="mono">DS-06</span> trazados al 100%.</p>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" type="button" onclick="goSlide(1)">Ver presentación del Sprint 2 ↓</button>
+        <button class="btn btn-secondary" type="button" onclick="goSlide(6)">Ir a Secuencias DS-01..06</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- DIAPOSITIVA 2 · CAMBIOS ENTREGA 1 E HIPÓTESIS TÉCNICAS -->
+  <section class="slide" id="slide-2">
+    <div class="slide-inner">
+      <div>
+        <p class="eyebrow">01 · Consolidación e hipótesis</p>
+        <h2>Refinamiento de la Entrega 1 <span class="muted">y decisiones técnicas (<span class="mono">H-01..H-05</span>).</span></h2>
+      </div>
+      <div class="cols-2">
+        <div class="card">
+          <span class="tag">ENTREGA 1 ACTUALIZADA (9 CAMBIOS)</span>
+          <h3>Correcciones incorporadas al diseño</h3>
+          <ul class="clean-list">
+            <li><span><strong>Baja desde Brain OS (CU-08):</strong> detiene cuotas futuras y devuelve <span class="mono">tiene_deuda</span>, importe y facturas vivas.</span></li>
+            <li><span><strong>Sobrepagos (CU-14):</strong> marca la factura como <span class="mono">COBRADA</span> y acumula el excedente en <span class="mono">saldo_a_favor</span>.</span></li>
+            <li><span><strong>Inmutabilidad (CU-10/12/19):</strong> sellado SHA-256 en PDF y bloqueo de cierre si hay borradores pendientes.</span></li>
+            <li><span><strong>Matriz RBAC y retención:</strong> segregación estricta de 3 roles y borrado lógico a 5 años (<span class="mono">RB-10</span>).</span></li>
+            <li><span><strong>Notación UML OMG:</strong> flechas <span class="mono">«include»</span>/<span class="mono">«extend»</span> corregidas y CRON como actor <span class="mono">«System»</span>.</span></li>
+          </ul>
+        </div>
+        <div class="card card-accent">
+          <span class="tag">HIPÓTESIS DE DISEÑO (H-01 A H-05)</span>
+          <h3>Criterios técnicos adoptados</h3>
+          <ul class="clean-list">
+            <li><span><strong>H-01 · Consentimiento granular:</strong> <span class="mono">consentimiento_whatsapp</span> modelado por relación <span class="mono">cliente_contacto</span>.</span></li>
+            <li><span><strong>H-02 · Tabla única de facturas:</strong> <span class="mono">Factura</span> y <span class="mono">FacturaRectificativa</span> unificadas con <span class="mono">id_factura_origen</span>.</span></li>
+            <li><span><strong>H-03 · Numeración sin huecos:</strong> bloqueo pesimista <span class="mono">SELECT FOR UPDATE</span> en <span class="mono">serie_facturacion</span>.</span></li>
+            <li><span><strong>H-04 · Auditoría escalable:</strong> tabla <span class="mono">log_auditoria</span> append-only con <span class="mono">JSONB</span> lista para particionado.</span></li>
+            <li><span><strong>H-05 · Bandeja persistida:</strong> entidades <span class="mono">tarea_bandeja</span> y <span class="mono">etiqueta</span> para trazabilidad diaria.</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DIAPOSITIVA 3 · ARQUITECTURA LÓGICA Y STACK -->
+  <section class="slide" id="slide-3">
+    <div class="slide-inner">
+      <div>
+        <p class="eyebrow">02 · Vista arquitectónica</p>
+        <h2>Monolito modular en 3 niveles <span class="muted">con transacciones ACID locales.</span></h2>
+      </div>
+      <div class="cols-split">
+        <div class="card">
+          <span class="tag">JUSTIFICACIÓN Y STACK (05/11/2026)</span>
+          <h3>Por qué monolito modular</h3>
+          <ul class="clean-list">
+            <li><span><strong>Consistencia inmediata:</strong> numeración correlativa, conciliación y cierre contable comparten transacción sin consistencia eventual.</span></li>
+            <li><span><strong>Aritmética exacta:</strong> <span class="mono">BigDecimal / NUMERIC</span> en todos los importes para evitar errores de redondeo.</span></li>
+            <li><span><strong>Adaptadores aislados:</strong> Brain OS, Stripe/Revolut y Email/WhatsApp abstraídos para pruebas sandbox.</span></li>
+          </ul>
+          <div class="chips">
+            <span class="chip">Java 17</span>
+            <span class="chip">Spring Boot 3.3.4</span>
+            <span class="chip">PostgreSQL</span>
+            <span class="chip">HTML / CSS / JS</span>
+            <span class="chip">PlantUML</span>
+          </div>
+        </div>
+        <figure class="diagram-frame" onclick="openZoom('img/sprint2/01_arquitectura.png', 'Diagrama de Arquitectura del Sistema (3 niveles)')">
+          <img src="img/sprint2/01_arquitectura.png" alt="Diagrama de Arquitectura del Sistema TurbineH">
+          <figcaption class="diagram-cap"><span>img/sprint2/01_arquitectura.png</span><b>Clic para ampliar ↗</b></figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- DIAPOSITIVA 4 · DIAGRAMAS DE COMPONENTES -->
+  <section class="slide" id="slide-4">
+    <div class="slide-inner">
+      <div>
+        <p class="eyebrow">03 · Descomposición interna</p>
+        <h2>Cinco módulos cohesivos (<span class="mono">M1–M5</span>) <span class="muted">y servicios transversales.</span></h2>
+      </div>
+      <div class="cols-split">
+        <div class="card">
+          <span class="tag">MÓDULOS DEL NÚCLEO SPRING BOOT</span>
+          <h3>Responsabilidad por bloque</h3>
+          <ul class="clean-list">
+            <li><span><strong>M1 · Gobernanza (<span class="mono">ConfiguracionService</span>):</strong> parámetros, sandbox, cuentas <span class="mono">@turbine</span>, delegaciones y catálogo.</span></li>
+            <li><span><strong>M2 · Clientes (<span class="mono">ClienteService</span>):</strong> altas &lt;60s, prorrateo inicial, importación CSV y bajas API Brain OS.</span></li>
+            <li><span><strong>M3 · Facturación (<span class="mono">FacturacionService</span>):</strong> presupuestos, facturas, rectificativas, aprobaciones <span class="mono">RB-06</span> y remesa día 1.</span></li>
+            <li><span><strong>M4 · Cobros (<span class="mono">IntegracionExternaService</span>):</strong> conciliación Stripe/Revolut, sobrepagos, recobros y disputas.</span></li>
+            <li><span><strong>M5 · Informes (<span class="mono">InformesCierreService</span>):</strong> bandeja diaria, dashboard KPIs y cierre ZIP para gestoría.</span></li>
+          </ul>
+        </div>
+        <figure class="diagram-frame" onclick="openZoom('img/sprint2/02_componentes.png', 'Diagrama de Componentes del Núcleo de Negocio (M1–M5)')">
+          <img src="img/sprint2/02_componentes.png" alt="Diagrama de Componentes del Núcleo de Negocio TurbineH">
+          <figcaption class="diagram-cap"><span>img/sprint2/02_componentes.png</span><b>Clic para ampliar ↗</b></figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- DIAPOSITIVA 5 · MODELO DE CLASES DEL DOMINIO -->
+  <section class="slide" id="slide-5">
+    <div class="slide-inner">
+      <div>
+        <p class="eyebrow">04 · Modelo estructural UML</p>
+        <h2>22 clases de dominio puro <span class="muted">sin acoplamiento a infraestructura.</span></h2>
+      </div>
+      <div class="cols-split">
+        <div class="card">
+          <span class="tag">DISEÑO ORIENTADO A OBJETOS</span>
+          <h3>Estructura e invariantes</h3>
+          <ul class="clean-list">
+            <li><span><strong>Jerarquía <span class="mono">DocumentoComercial</span>:</strong> clase abstracta padre de <span class="mono">Presupuesto</span>, <span class="mono">Factura</span> y <span class="mono">FacturaRectificativa</span>.</span></li>
+            <li><span><strong>Composiciones fuertes:</strong> <span class="mono">Cliente *-- DatosFiscales</span>, <span class="mono">DocumentoComercial *-- LineaDocumento</span> y <span class="mono">Factura *-- Comunicacion</span>.</span></li>
+            <li><span><strong>Clases de asociación N:M:</strong> <span class="mono">ContactoCliente</span> (roles y WhatsApp) y <span class="mono">Conciliacion</span> (pagos parciales y reversiones).</span></li>
+            <li><span><strong>Comportamiento encapsulado:</strong> <span class="mono">calcularProrrateo()</span>, <span class="mono">calcularDeudaViva()</span>, <span class="mono">aprobar()</span> y <span class="mono">cerrar()</span>.</span></li>
+          </ul>
+        </div>
+        <figure class="diagram-frame" onclick="openZoom('img/sprint2/03_clases.png', 'Diagrama UML de Clases del Dominio (22 clases)')">
+          <img src="img/sprint2/03_clases.png" alt="Diagrama UML de Clases del Dominio TurbineH">
+          <figcaption class="diagram-cap"><span>img/sprint2/03_clases.png</span><b>Clic para ampliar ↗</b></figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- DIAPOSITIVA 6 · MODELO FÍSICO DE DATOS (POSTGRESQL) -->
+  <section class="slide" id="slide-6">
+    <div class="slide-inner">
+      <div>
+        <p class="eyebrow">05 · Modelo físico de datos</p>
+        <h2>24 tablas en PostgreSQL <span class="muted">con integridad blindada a nivel DDL.</span></h2>
+      </div>
+      <div class="cols-split">
+        <div class="card">
+          <span class="tag">ESQUEMA RELACIONAL EER</span>
+          <h3>Reglas de negocio en base de datos</h3>
+          <ul class="clean-list">
+            <li><span><strong>4 bloques de persistencia:</strong> Gobernanza, Clientes/Suscripciones, Facturación/Aprobaciones y Cobros/Auditoría.</span></li>
+            <li><span><strong>Restricción <span class="mono">CHECK XOR</span>:</strong> <span class="mono">linea_documento</span> pertenece exclusivamente a una factura o a un presupuesto.</span></li>
+            <li><span><strong>Segregación <span class="mono">RB-06</span> en DDL:</strong> <span class="mono">CHECK (id_aprobador &lt;&gt; id_solicitante)</span> impide autoaprobaciones.</span></li>
+            <li><span><strong>Idempotencia e inmutabilidad:</strong> índices únicos parciales (<span class="mono">NFR-05</span>), trigger anti-borrado en <span class="mono">log_auditoria</span> (<span class="mono">NFR-09</span>) y retención 5 años (<span class="mono">NFR-07</span>).</span></li>
+          </ul>
+        </div>
+        <figure class="diagram-frame" onclick="openZoom('img/sprint2/04_relacional.png', 'Diagrama Relacional EER en PostgreSQL (24 tablas)')">
+          <img src="img/sprint2/04_relacional.png" alt="Diagrama Relacional EER PostgreSQL TurbineH">
+          <figcaption class="diagram-cap"><span>img/sprint2/04_relacional.png</span><b>Clic para ampliar ↗</b></figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- DIAPOSITIVA 7 · COMPORTAMIENTO DINÁMICO (SECUENCIAS DS-01 A DS-06) -->
+  <section class="slide" id="slide-7">
+    <div class="slide-inner">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px;">
+        <div>
+          <p class="eyebrow">06 · Comportamiento dinámico (Patrón BCE)</p>
+          <h2>Diagramas de Secuencia <span class="muted">(<span class="mono">DS-01</span> a <span class="mono">DS-06</span>)</span></h2>
+        </div>
+        <div class="seq-tabs" role="tablist" aria-label="Selector de diagramas de secuencia">
+          <button class="seq-tab active" type="button" onclick="showSeq(0)">DS-01 · G1</button>
+          <button class="seq-tab" type="button" onclick="showSeq(1)">DS-02 · G2</button>
+          <button class="seq-tab" type="button" onclick="showSeq(2)">DS-03 · G3</button>
+          <button class="seq-tab" type="button" onclick="showSeq(3)">DS-04 · G4</button>
+          <button class="seq-tab" type="button" onclick="showSeq(4)">DS-05 · G5</button>
+          <button class="seq-tab" type="button" onclick="showSeq(5)">DS-06 · G6</button>
+        </div>
+      </div>
+
+      <!-- DS-01 -->
+      <div class="cols-split seq-panel active" data-seq="0">
+        <div class="card card-accent">
+          <span class="tag">DS-01 · GRUPO G1 (CU-01, CU-02, CU-03)</span>
+          <h3>Configuración, Usuarios y Delegaciones</h3>
+          <ul class="clean-list">
+            <li><span><span class="mono">ConfiguracionService</span> valida permisos (<span class="mono">SUPERADMINISTRADOR</span> / <span class="mono">ADMINISTRADOR</span>), umbrales y fechas.</span></li>
+            <li><span>Actualiza <span class="mono">ConfiguracionSistema</span> y ejecuta <span class="mono">Usuario.delegarCartera(...)</span> creando <span class="mono">Delegacion</span>.</span></li>
+            <li><span>Registra traza inmutable en <span class="mono">LogAuditoria</span>.</span></li>
+          </ul>
+        </div>
+        <figure class="diagram-frame" onclick="openZoom('img/sprint2/ds-01.png', 'DS-01 · Configuración, Usuarios y Delegaciones')">
+          <img src="img/sprint2/ds-01.png" alt="Diagrama de Secuencia DS-01">
+          <figcaption class="diagram-cap"><span>img/sprint2/ds-01.png</span><b>Clic para ampliar ↗</b></figcaption>
+        </figure>
+      </div>
+
+      <!-- DS-02 -->
+      <div class="cols-split seq-panel" data-seq="1">
+        <div class="card card-accent">
+          <span class="tag">DS-02 · GRUPO G2 (CU-04, CU-05, CU-06, CU-07)</span>
+          <h3>Alta de Clientes y Suscripciones</h3>
+          <ul class="clean-list">
+            <li><span><span class="mono">ClienteService</span> comprueba unicidad de NIF e instancia <span class="mono">Cliente</span> con sus contactos.</span></li>
+            <li><span>Asigna <span class="mono">TramoTarifario</span> por facturación auditada y calcula prorrateo intra-mes (<span class="mono">RB-04</span>).</span></li>
+            <li><span>Fragmento <span class="mono">opt</span>: si hay condiciones fuera de umbral, crea <span class="mono">SolicitudAprobacion</span> en <span class="mono">PENDIENTE_ACTIVACION</span>.</span></li>
+          </ul>
+        </div>
+        <figure class="diagram-frame" onclick="openZoom('img/sprint2/ds-02.png', 'DS-02 · Alta de Clientes y Suscripciones con Prorrateo')">
+          <img src="img/sprint2/ds-02.png" alt="Diagrama de Secuencia DS-02">
+          <figcaption class="diagram-cap"><span>img/sprint2/ds-02.png</span><b>Clic para ampliar ↗</b></figcaption>
+        </figure>
+      </div>
+
+      <!-- DS-03 -->
+      <div class="cols-split seq-panel" data-seq="2">
+        <div class="card card-accent">
+          <span class="tag">DS-03 · GRUPO G3 (CU-09, CU-10, CU-11, CU-12)</span>
+          <h3>Emisión de Documentos y Aprobación</h3>
+          <ul class="clean-list">
+            <li><span><span class="mono">FacturacionService</span> verifica que el <span class="mono">PeriodoContable</span> esté abierto y calcula totales.</span></li>
+            <li><span>Fragmento <span class="mono">alt</span>: si supera umbral (<span class="mono">CU-11</span>), requiere aprobación de otro administrador (<span class="mono">RB-06</span>).</span></li>
+            <li><span>Asigna numeración legal sin huecos y sella el PDF con hash SHA-256 (<span class="mono">EMITIDA</span>).</span></li>
+          </ul>
+        </div>
+        <figure class="diagram-frame" onclick="openZoom('img/sprint2/ds-03.png', 'DS-03 · Emisión de Documentos Comerciales y Aprobación')">
+          <img src="img/sprint2/ds-03.png" alt="Diagrama de Secuencia DS-03">
+          <figcaption class="diagram-cap"><span>img/sprint2/ds-03.png</span><b>Clic para ampliar ↗</b></figcaption>
+        </figure>
+      </div>
+
+      <!-- DS-04 -->
+      <div class="cols-split seq-panel" data-seq="3">
+        <div class="card card-accent">
+          <span class="tag">DS-04 · GRUPO G4 (CU-13, CU-15, CU-16)</span>
+          <h3>Procesos Automáticos de Remesa y Recobros</h3>
+          <ul class="clean-list">
+            <li><span><span class="mono">TaskSchedulerConfig</span> ejecuta en <span class="mono">loop</span> la remesa mensual idempotente el día 1 (<span class="mono">CU-13</span>).</span></li>
+            <li><span>Recorre facturas <span class="mono">VENCIDAS</span> comprobando <span class="mono">tieneDisputaConPausaActiva()</span> (<span class="mono">RB-11</span>).</span></li>
+            <li><span>Dispara recordatorios escalonados multicanal (Email / WhatsApp) y registra auditoría.</span></li>
+          </ul>
+        </div>
+        <figure class="diagram-frame" onclick="openZoom('img/sprint2/ds-04.png', 'DS-04 · Procesos Automáticos de Remesa y Recobros')">
+          <img src="img/sprint2/ds-04.png" alt="Diagrama de Secuencia DS-04">
+          <figcaption class="diagram-cap"><span>img/sprint2/ds-04.png</span><b>Clic para ampliar ↗</b></figcaption>
+        </figure>
+      </div>
+
+      <!-- DS-05 -->
+      <div class="cols-split seq-panel" data-seq="4">
+        <div class="card card-accent">
+          <span class="tag">DS-05 · GRUPO G5 (CU-08, CU-14)</span>
+          <h3>Integraciones: Cobros y Bajas Brain OS</h3>
+          <ul class="clean-list">
+            <li><span><span class="mono">IntegracionExternaService</span> valida API Key / Token (<span class="mono">401</span> si falla).</span></li>
+            <li><span>Concilia webhooks de Stripe/Revolut con idempotencia abonando excedentes a <span class="mono">saldoAFavor</span>.</span></li>
+            <li><span>Ante baja de Brain OS (<span class="mono">CU-08</span>), evalúa <span class="mono">calcularDeudaViva()</span> y aplica retención a 5 años.</span></li>
+          </ul>
+        </div>
+        <figure class="diagram-frame" onclick="openZoom('img/sprint2/ds-05.png', 'DS-05 · Integraciones Externas: Cobros y Bajas Brain OS')">
+          <img src="img/sprint2/ds-05.png" alt="Diagrama de Secuencia DS-05">
+          <figcaption class="diagram-cap"><span>img/sprint2/ds-05.png</span><b>Clic para ampliar ↗</b></figcaption>
+        </figure>
+      </div>
+
+      <!-- DS-06 -->
+      <div class="cols-split seq-panel" data-seq="5">
+        <div class="card card-accent">
+          <span class="tag">DS-06 · GRUPO G6 (CU-17, CU-18, CU-19)</span>
+          <h3>Bandeja, Cuadro de Mando y Cierre Contable</h3>
+          <ul class="clean-list">
+            <li><span><span class="mono">InformesCierreService</span> filtra tareas diarias (<span class="mono">CU-17</span>) y KPIs financieros (<span class="mono">CU-18</span>) según RBAC.</span></li>
+            <li><span>En el cierre (<span class="mono">CU-19</span>), bloquea la operación si existen borradores o aprobaciones pendientes.</span></li>
+            <li><span>Cierra <span class="mono">PeriodoContable</span>, genera el paquete ZIP de gestoría y audita el evento.</span></li>
+          </ul>
+        </div>
+        <figure class="diagram-frame" onclick="openZoom('img/sprint2/ds-06.png', 'DS-06 · Bandeja de Trabajo, Cuadro de Mando y Cierre Contable')">
+          <img src="img/sprint2/ds-06.png" alt="Diagrama de Secuencia DS-06">
+          <figcaption class="diagram-cap"><span>img/sprint2/ds-06.png</span><b>Clic para ampliar ↗</b></figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- DIAPOSITIVA 8 · SEGUIMIENTO SCRUM Y TRANSICIÓN AL SPRINT 3 -->
+  <section class="slide" id="slide-8">
+    <div class="slide-inner">
+      <div>
+        <p class="eyebrow">07 · Seguimiento Scrum y cierre</p>
+        <h2>Iteración completada <span class="muted">con trazabilidad al 100%.</span></h2>
+      </div>
+      <div class="cols-2">
+        <div class="card">
+          <span class="tag">CRONOGRAMA Y RETROSPECTIVA (SM: CRISTIAN RACERO)</span>
+          <h3>Hitos y problemas técnicos resueltos</h3>
+          <ul class="clean-list">
+            <li><span><strong>22/10 – 19/11:</strong> 5 sesiones semanales coordinadas en Trello y GitHub (<span class="mono">repositorio-ADAP</span>).</span></li>
+            <li><span><strong>Pureza UML:</strong> separación de anotaciones Spring Boot del diagrama conceptual de clases.</span></li>
+            <li><span><strong>Herencia en PostgreSQL:</strong> unificación física de <span class="mono">factura</span> y <span class="mono">rectificativa</span> con <span class="mono">id_factura_origen</span>.</span></li>
+            <li><span><strong>Legibilidad EER:</strong> enrutamiento ortogonal vertical en PlantUML para las 24 tablas.</span></li>
+          </ul>
+        </div>
+        <div class="card card-accent">
+          <span class="tag">SIGUIENTE PASO · SPRINT 03</span>
+          <h3>Listo para construir el sistema</h3>
+          <ul class="clean-list">
+            <li><span><strong>Implementación Backend:</strong> desarrollo de servicios y API REST en Java 17 + Spring Boot sobre PostgreSQL.</span></li>
+            <li><span><strong>Interfaz Web Interna:</strong> vistas operativas para gestión de cartera, facturación, cobros y cierre.</span></li>
+            <li><span><strong>Validación y Póster II:</strong> batería de pruebas de integración, manual de usuario y síntesis visual.</span></li>
+          </ul>
+          <div class="btn-row" style="margin-top: 12px;">
+            <a class="btn btn-primary" href="sprint-3.html">Continuar al Sprint 3 →</a>
+            <a class="btn btn-secondary" href="sprint-1.html">← Revisar Sprint 1</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- MODAL ZOOM PARA DIAPOSITIVAS -->
+<div class="lightbox" id="lightbox" onclick="closeZoom()" role="dialog" aria-modal="true" aria-label="Vista ampliada del diagrama">
+  <img id="lightboxImg" src="" alt="">
+  <p class="lightbox-caption" id="lightboxCap"></p>
+</div>
+
+<!-- CONTROLES INFERIORES -->
+<div class="controls" aria-label="Controles de diapositivas">
+  <button class="ctrl-btn" type="button" id="prevBtn" aria-label="Diapositiva anterior">←</button>
+  <div class="dots" id="dots"></div>
+  <button class="ctrl-btn" type="button" id="nextBtn" aria-label="Diapositiva siguiente">→</button>
+  <span class="counter" id="counter">01 / 08</span>
+</div>
+
+<script>
+const deck = document.getElementById('deck');
+const slides = Array.from(document.querySelectorAll('.slide'));
+const dotsWrap = document.getElementById('dots');
+const counter = document.getElementById('counter');
+let current = 0;
+
+slides.forEach((_, idx) => {
+  const b = document.createElement('button');
+  b.className = 'dot' + (idx === 0 ? ' active' : '');
+  b.type = 'button';
+  b.setAttribute('aria-label', 'Ir a diapositiva ' + (idx + 1));
+  b.addEventListener('click', () => goSlide(idx));
+  dotsWrap.appendChild(b);
+});
+
+const dots = Array.from(dotsWrap.querySelectorAll('.dot'));
+
+function updateUI(index) {
+  current = index;
+  dots.forEach((d, i) => d.classList.toggle('active', i === index));
+  counter.textContent = String(index + 1).padStart(2, '0') + ' / ' + String(slides.length).padStart(2, '0');
+}
+
+function goSlide(index) {
+  const target = Math.max(0, Math.min(slides.length - 1, index));
+  slides[target].scrollIntoView({ behavior: 'smooth' });
+  updateUI(target);
+}
+
+document.getElementById('prevBtn').addEventListener('click', () => goSlide(current - 1));
+document.getElementById('nextBtn').addEventListener('click', () => goSlide(current + 1));
+
+function showSeq(idx) {
+  document.querySelectorAll('.seq-tab').forEach((t, i) => t.classList.toggle('active', i === idx));
+  document.querySelectorAll('.seq-panel').forEach((p, i) => p.classList.toggle('active', i === idx));
+}
+
+function openZoom(src, caption) {
+  const lb = document.getElementById('lightbox');
+  document.getElementById('lightboxImg').src = src;
+  document.getElementById('lightboxCap').textContent = caption + '  (Clic o Esc para cerrar)';
+  lb.classList.add('open');
+}
+
+function closeZoom() {
+  document.getElementById('lightbox').classList.remove('open');
+}
+
+document.addEventListener('keydown', (e) => {
+  const lb = document.getElementById('lightbox');
+  if (e.key === 'Escape' && lb.classList.contains('open')) {
+    closeZoom();
+    return;
+  }
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ') {
+    e.preventDefault();
+    goSlide(current + 1);
+  } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp') {
+    e.preventDefault();
+    goSlide(current - 1);
+  }
+});
+
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach((entry) => {
+    if (entry.isIntersecting) {
+      const idx = slides.indexOf(entry.target);
+      if (idx !== -1) updateUI(idx);
+    }
+  });
+}, { root: deck, threshold: 0.6 });
+
+slides.forEach((s) => observer.observe(s));
+</script>
+</body>
+</html>
