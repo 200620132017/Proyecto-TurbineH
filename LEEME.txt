@@ -1,0 +1,15 @@
+TurbineH · Presentación de la Entrega 2 (ADAP)
+
+Cómo abrirla
+  1. Descomprime el zip.
+  2. Haz doble clic en index.html (mejor con Chrome o Edge).
+  3. Pulsa F para pantalla completa.
+
+Cómo se navega
+  Siguiente:  botón azul, flecha derecha, AvPág o espacio
+  Anterior:   flecha izquierda o RePág
+  Bloques:    teclas 1, 2 y 3
+  Índice:     tecla G
+  En la escena 07, cada clic abre el siguiente diagrama de secuencia (DS-01 a DS-06).
+
+Con conexión a internet se carga la tipografía original; sin conexión se usa la del sistema.
