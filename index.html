@@ -3,56 +3,121 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>TurbineH — Presentación del Proyecto</title>
-<meta name="description" content="Presentación tipo diapositivas del proyecto TurbineH: sistema interno de gestión de clientes, facturación y cobros para Turbine.">
+<title>TurbineH — Página Principal</title>
+<meta name="description" content="Página principal de TurbineH: motor interno de facturación, suscripciones, conciliación y gobernanza financiera desarrollado por el Grupo Ornitorrincos.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<meta name="theme-color" content="#0a0d14">
+<meta name="theme-color" content="#070a10">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root {
-  --bg: #0a0d14;
-  --surface: #131824;
-  --surface-2: #192030;
+  --bg: #070a10;
+  --surface: #0e1420;
+  --surface-2: #141c2c;
   --border: rgba(233, 237, 243, 0.11);
-  --ink: #e9edf3;
-  --muted: #8891a1;
+  --border-glow: rgba(90, 185, 252, 0.42);
+  --ink: #eef2f8;
+  --muted: #8b95a7;
   --accent: #5ab9fc;
-  --accent-ink: #0a0d14;
+  --accent-2: #38e8c6;
+  --accent-ink: #070a10;
   --font-sans: "Familjen Grotesk", system-ui, -apple-system, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
-html, body {
-  height: 100%;
+html {
+  scroll-behavior: smooth;
   background: var(--bg);
   color: var(--ink);
   font-family: var(--font-sans);
-  overflow: hidden;
   -webkit-font-smoothing: antialiased;
 }
 
-/* BARRA SUPERIOR FIJA */
+body {
+  min-height: 100vh;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* FONDO FUTURISTA: MALLA + ORBES DE LUZ */
+.bg-grid {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background-image:
+    linear-gradient(to right, rgba(90, 185, 252, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(90, 185, 252, 0.045) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 25%, #000 35%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 25%, #000 35%, transparent 100%);
+  pointer-events: none;
+}
+
+.bg-orb {
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(110px);
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.45;
+  animation: floatOrb 16s ease-in-out infinite alternate;
+}
+
+.bg-orb--1 {
+  width: 520px;
+  height: 520px;
+  top: -140px;
+  left: -100px;
+  background: radial-gradient(circle, rgba(90, 185, 252, 0.35), transparent 70%);
+}
+
+.bg-orb--2 {
+  width: 460px;
+  height: 460px;
+  bottom: 5%;
+  right: -120px;
+  background: radial-gradient(circle, rgba(56, 232, 198, 0.24), transparent 70%);
+  animation-delay: -7s;
+}
+
+@keyframes floatOrb {
+  0% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(40px, 30px) scale(1.08); }
+}
+
+/* BARRA DE PROGRESO SUPERIOR */
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 2px;
+  width: 0%;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  z-index: 100;
+  box-shadow: 0 0 12px var(--accent);
+}
+
+/* TOPBAR */
 .topbar {
   position: fixed;
   top: 0; left: 0; right: 0;
-  height: 64px;
-  padding: 0 32px;
+  height: 68px;
+  padding: 0 36px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: rgba(10, 13, 20, 0.85);
-  backdrop-filter: blur(12px);
+  background: rgba(7, 10, 16, 0.78);
+  backdrop-filter: blur(16px);
   border-bottom: 1px solid var(--border);
-  z-index: 50;
+  z-index: 80;
 }
 
 .brand {
-  font-size: 1.15rem;
-  font-weight: 600;
+  font-size: 1.2rem;
+  font-weight: 700;
   letter-spacing: -0.02em;
   color: var(--ink);
   text-decoration: none;
@@ -61,156 +126,356 @@ html, body {
   gap: 10px;
 }
 
-.brand-dot {
-  width: 8px; height: 8px;
-  border-radius: 50%;
-  background: var(--accent);
+.brand-mark {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, rgba(90, 185, 252, 0.22), rgba(56, 232, 198, 0.14));
+  border: 1px solid var(--border-glow);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--accent);
 }
 
 .nav-links {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
 
 .nav-links a {
   color: var(--muted);
   text-decoration: none;
   font-size: 0.9rem;
-  padding: 6px 14px;
+  padding: 7px 14px;
   border-radius: 999px;
-  transition: 0.2s;
+  transition: color 0.2s, background 0.2s;
 }
 
-.nav-links a:hover, .nav-links a.active {
+.nav-links a:hover,
+.nav-links a.active {
   color: var(--ink);
   background: rgba(233, 237, 243, 0.08);
 }
 
 .nav-links a.cta {
-  background: var(--accent);
+  background: linear-gradient(135deg, var(--accent), #7cc9ff);
   color: var(--accent-ink);
-  font-weight: 600;
+  font-weight: 700;
+  box-shadow: 0 0 22px rgba(90, 185, 252, 0.32);
 }
 
 .nav-links a.cta:hover {
-  filter: brightness(1.08);
+  filter: brightness(1.07);
+  transform: translateY(-1px);
 }
 
-/* CONTENEDOR DE DIAPOSITIVAS */
-.deck {
-  height: 100vh;
-  overflow-y: auto;
-  scroll-snap-type: y mandatory;
-  scroll-behavior: smooth;
+/* CONTENEDOR PRINCIPAL */
+.container {
+  width: 100%;
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 0 32px;
 }
 
-.slide {
-  min-height: 100vh;
-  height: 100vh;
-  scroll-snap-align: start;
-  padding: 88px 48px 76px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+section {
+  padding: 96px 0;
   position: relative;
 }
 
-.slide-inner {
-  width: 100%;
-  max-width: 1180px;
+/* HERO FUTURISTA */
+.hero {
+  min-height: 94vh;
+  padding-top: 128px;
+  padding-bottom: 64px;
   display: flex;
-  flex-direction: column;
-  gap: 32px;
+  align-items: center;
 }
 
-/* TIPOGRAFÍA DE DIAPOSITIVA */
-.eyebrow {
-  font-family: var(--font-mono);
-  font-size: 0.82rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--accent);
+.hero-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 0.85fr;
+  gap: 44px;
+  align-items: center;
 }
 
-.pill {
+.status-badge {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  padding: 6px 14px;
+  padding: 7px 15px;
   border-radius: 999px;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  font-size: 0.85rem;
-  width: fit-content;
+  border: 1px solid rgba(90, 185, 252, 0.35);
+  background: rgba(90, 185, 252, 0.08);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--accent);
+  margin-bottom: 22px;
 }
 
-.pill span:last-child { color: var(--muted); }
+.pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent-2);
+  box-shadow: 0 0 0 0 rgba(56, 232, 198, 0.7);
+  animation: pulseRing 2s infinite;
+}
+
+@keyframes pulseRing {
+  0% { box-shadow: 0 0 0 0 rgba(56, 232, 198, 0.7); }
+  70% { box-shadow: 0 0 0 9px rgba(56, 232, 198, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(56, 232, 198, 0); }
+}
 
 h1 {
-  font-size: clamp(2.8rem, 6vw, 5.2rem);
-  font-weight: 500;
-  line-height: 1.03;
+  font-size: clamp(2.8rem, 5.6vw, 4.9rem);
+  font-weight: 600;
+  line-height: 1.02;
   letter-spacing: -0.04em;
-  background: linear-gradient(180deg, #ffffff 35%, #8fa8c8 100%);
+  margin-bottom: 20px;
+}
+
+.grad-title {
+  background: linear-gradient(135deg, #ffffff 25%, #9bd5ff 65%, #38e8c6 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
-h2 {
-  font-size: clamp(2rem, 3.8vw, 3.1rem);
-  font-weight: 500;
-  line-height: 1.1;
-  letter-spacing: -0.03em;
+.hero-rotator {
+  display: inline-block;
+  color: var(--accent);
+  border-right: 2px solid var(--accent);
+  padding-right: 6px;
+  animation: caretBlink 0.9s step-end infinite;
 }
 
-h2 .muted { color: var(--muted); font-weight: 400; }
+@keyframes caretBlink {
+  50% { border-color: transparent; }
+}
 
 .lead {
-  font-size: clamp(1.05rem, 1.5vw, 1.3rem);
-  line-height: 1.55;
+  font-size: clamp(1.06rem, 1.45vw, 1.24rem);
+  line-height: 1.6;
   color: var(--muted);
-  max-width: 720px;
+  max-width: 680px;
 }
 
-/* BOTONES */
 .btn-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 8px;
+  gap: 14px;
+  margin-top: 30px;
 }
 
 .btn {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 12px 22px;
+  gap: 10px;
+  padding: 13px 24px;
   border-radius: 999px;
-  font-size: 0.95rem;
+  font-size: 0.96rem;
   font-weight: 600;
   text-decoration: none;
   cursor: pointer;
   border: 1px solid transparent;
-  transition: 0.2s;
+  transition: transform 0.2s, box-shadow 0.2s, background 0.2s, border-color 0.2s;
 }
 
 .btn-primary {
-  background: var(--accent);
+  background: linear-gradient(135deg, var(--accent), #7cc9ff);
   color: var(--accent-ink);
+  box-shadow: 0 8px 28px rgba(90, 185, 252, 0.28);
 }
 
-.btn-primary:hover { filter: brightness(1.08); transform: translateY(-1px); }
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 34px rgba(90, 185, 252, 0.42);
+}
 
 .btn-secondary {
-  background: var(--surface);
+  background: rgba(233, 237, 243, 0.05);
   color: var(--ink);
   border-color: var(--border);
 }
 
-.btn-secondary:hover { background: var(--surface-2); }
+.btn-secondary:hover {
+  background: rgba(233, 237, 243, 0.1);
+  border-color: var(--border-glow);
+  transform: translateY(-2px);
+}
 
-/* LAYOUTS DE DIAPOSITIVA */
+/* PANEL DE TELEMETRÍA EN EL HERO */
+.telemetry-panel {
+  background: linear-gradient(180deg, rgba(20, 28, 44, 0.9), rgba(14, 20, 32, 0.95));
+  border: 1px solid rgba(90, 185, 252, 0.28);
+  border-radius: 20px;
+  padding: 26px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  position: relative;
+  overflow: hidden;
+}
+
+.telemetry-panel::before {
+  content: "";
+  position: absolute;
+  top: 0; left: -100%;
+  width: 60%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--accent), var(--accent-2), transparent);
+  animation: scanLine 4.5s linear infinite;
+}
+
+@keyframes scanLine {
+  0% { left: -60%; }
+  100% { left: 120%; }
+}
+
+.telemetry-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 14px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.telemetry-head span:last-child {
+  color: var(--accent-2);
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.kpi-box {
+  background: rgba(7, 10, 16, 0.65);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px;
+}
+
+.kpi-num {
+  font-size: 1.9rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.kpi-num span {
+  color: var(--accent);
+}
+
+.kpi-label {
+  font-size: 0.82rem;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.telemetry-footer {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+/* =========================================================
+   REPRODUCTOR DE VÍDEO (SHOWCASE)
+   ========================================================= */
+.cinema-shell {
+  background: linear-gradient(180deg, rgba(18, 25, 40, 0.95), rgba(10, 14, 23, 0.98));
+  border: 1px solid rgba(90, 185, 252, 0.34);
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.65), 0 0 50px rgba(90, 185, 252, 0.08);
+}
+
+.cinema-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 20px;
+  background: rgba(7, 10, 16, 0.8);
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+.cinema-dots {
+  display: flex;
+  gap: 7px;
+}
+
+.cinema-dots i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: block;
+  background: rgba(233, 237, 243, 0.2);
+}
+
+.cinema-dots i:nth-child(1) { background: #f87171; }
+.cinema-dots i:nth-child(2) { background: #fbbf24; }
+.cinema-dots i:nth-child(3) { background: #34d399; }
+
+.cinema-stage {
+  position: relative;
+  width: 100%;
+  background: #05080e;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.cinema-stage video {
+  width: 100%;
+  max-height: 76vh;
+  display: block;
+  object-fit: contain;
+  background: #05080e;
+}
+
+/* CABECERAS DE SECCIÓN */
+.section-head {
+  max-width: 780px;
+  margin-bottom: 42px;
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--accent);
+  margin-bottom: 10px;
+}
+
+h2 {
+  font-size: clamp(2rem, 3.6vw, 3rem);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+}
+
+h2 .muted {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+/* TARJETAS CON EFECTO SPOTLIGHT */
 .cols-2 {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -220,40 +485,71 @@ h2 .muted { color: var(--muted); font-weight: 400; }
 .cols-3 {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 20px;
+  gap: 22px;
+}
+
+.cols-4 {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
 }
 
 .card {
+  position: relative;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 26px;
+  border-radius: 16px;
+  padding: 28px;
   display: flex;
   flex-direction: column;
   gap: 12px;
+  overflow: hidden;
+  transition: transform 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+}
+
+.card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    420px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(90, 185, 252, 0.12),
+    transparent 45%
+  );
+  opacity: 0;
+  transition: opacity 0.25s;
+  pointer-events: none;
+}
+
+.card:hover::after { opacity: 1; }
+
+.card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(90, 185, 252, 0.38);
 }
 
 .card-accent {
-  border-color: rgba(90, 185, 252, 0.35);
-  background: linear-gradient(180deg, rgba(90, 185, 252, 0.08) 0%, var(--surface) 100%);
+  border-color: rgba(90, 185, 252, 0.38);
+  background: linear-gradient(180deg, rgba(90, 185, 252, 0.09) 0%, var(--surface) 100%);
+}
+
+.tag {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  letter-spacing: 0.06em;
+  color: var(--accent);
 }
 
 .card h3 {
-  font-size: 1.25rem;
-  font-weight: 500;
+  font-size: 1.26rem;
+  font-weight: 600;
   letter-spacing: -0.02em;
 }
 
 .card p {
   color: var(--muted);
   font-size: 0.96rem;
-  line-height: 1.5;
-}
-
-.tag {
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  color: var(--accent);
+  line-height: 1.55;
 }
 
 .clean-list {
@@ -268,14 +564,12 @@ h2 .muted { color: var(--muted); font-weight: 400; }
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  font-size: 1rem;
-  line-height: 1.5;
+  font-size: 0.98rem;
+  line-height: 1.52;
   color: var(--ink);
 }
 
-.clean-list li > span {
-  flex: 1;
-}
+.clean-list li > span { flex: 1; }
 
 .clean-list li::before {
   content: "→";
@@ -289,191 +583,303 @@ h2 .muted { color: var(--muted); font-weight: 400; }
   color: #f87171;
 }
 
-/* DIAGRAMA ECOSISTEMA SVG INTEGRADO */
+/* DIAGRAMA DE ECOSISTEMA ANIMADO */
 .eco-box {
   background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 16px;
+  border: 1px solid rgba(90, 185, 252, 0.24);
+  border-radius: 20px;
   padding: 24px;
+  box-shadow: inset 0 0 40px rgba(90, 185, 252, 0.04);
+}
+
+.flow-line {
+  stroke-dasharray: 6 6;
+  animation: dashFlow 18s linear infinite;
+}
+
+@keyframes dashFlow {
+  to { stroke-dashoffset: -240; }
+}
+
+/* TARJETAS DE EQUIPO */
+.team-card { gap: 14px; }
+
+.member-top {
   display: flex;
   align-items: center;
-  justify-content: center;
+  gap: 14px;
+}
+
+.avatar {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 0.92rem;
+  color: var(--accent);
+  background: linear-gradient(135deg, rgba(90, 185, 252, 0.18), rgba(56, 232, 198, 0.1));
+  border: 1px solid rgba(90, 185, 252, 0.35);
+  flex-shrink: 0;
+}
+
+.member-name {
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.member-role {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--accent-2);
+  margin-top: 2px;
 }
 
 /* TARJETAS DE SPRINTS */
 .sprint-card {
   text-decoration: none;
   color: inherit;
-  transition: 0.2s;
   justify-content: space-between;
+  min-height: 250px;
 }
 
-.sprint-card:hover {
-  border-color: var(--accent);
-  transform: translateY(-3px);
-  background: var(--surface-2);
-}
-
-.sprint-link {
-  font-family: var(--font-mono);
-  font-size: 0.85rem;
-  color: var(--accent);
-  margin-top: 8px;
-}
-
-/* CONTROLES INFERIORES DE PRESENTACIÓN */
-.controls {
-  position: fixed;
-  bottom: 20px;
-  left: 50%;
-  transform: translateX(-50%);
+.sprint-footer {
   display: flex;
   align-items: center;
-  gap: 14px;
-  background: rgba(19, 24, 36, 0.9);
-  backdrop-filter: blur(12px);
-  border: 1px solid var(--border);
-  padding: 8px 16px;
-  border-radius: 999px;
-  z-index: 50;
-}
-
-.ctrl-btn {
-  background: transparent;
-  border: 1px solid var(--border);
-  color: var(--ink);
-  width: 32px; height: 32px;
-  border-radius: 50%;
-  cursor: pointer;
-  display: grid;
-  place-items: center;
+  justify-content: space-between;
+  padding-top: 14px;
+  margin-top: 12px;
+  border-top: 1px solid var(--border);
   font-family: var(--font-mono);
-  transition: 0.15s;
-}
-
-.ctrl-btn:hover {
-  border-color: var(--accent);
+  font-size: 0.84rem;
   color: var(--accent);
 }
 
-.dots {
-  display: flex;
-  gap: 8px;
+/* ANIMACIÓN REVEAL ON SCROLL */
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.dot {
-  width: 8px; height: 8px;
-  border-radius: 999px;
-  background: rgba(233, 237, 243, 0.22);
-  border: none;
-  cursor: pointer;
-  transition: 0.25s;
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
 }
 
-.dot.active {
-  width: 24px;
-  background: var(--accent);
-}
-
-.counter {
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
+/* FOOTER */
+.footer {
+  border-top: 1px solid var(--border);
+  padding: 40px 0 54px;
   color: var(--muted);
-  min-width: 52px;
-  text-align: right;
+  font-size: 0.9rem;
 }
 
-@media (max-width: 900px) {
-  html, body { overflow: auto; }
-  .deck { height: auto; scroll-snap-type: none; }
-  .slide { height: auto; min-height: 100vh; padding: 96px 20px 80px; }
-  .cols-2, .cols-3 { grid-template-columns: 1fr; }
+.footer-inner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+@media (max-width: 980px) {
+  .hero-grid,
+  .cols-2,
+  .cols-3,
+  .cols-4 {
+    grid-template-columns: 1fr;
+  }
   .nav-links { display: none; }
+  section { padding: 72px 0; }
 }
 </style>
 </head>
 <body>
 
+<div class="scroll-progress" id="scroll-progress"></div>
+<div class="bg-grid" aria-hidden="true"></div>
+<div class="bg-orb bg-orb--1" aria-hidden="true"></div>
+<div class="bg-orb bg-orb--2" aria-hidden="true"></div>
+
 <header class="topbar">
-  <a class="brand" href="#slide-1"><span class="brand-dot"></span>TurbineH</a>
+  <a class="brand" href="#inicio">
+    <span class="brand-mark">TH</span>
+    <span>TurbineH</span>
+  </a>
   <nav class="nav-links" aria-label="Navegación principal">
-    <a class="active" href="index.html">Presentación</a>
-    <a href="sprint-1.html">Sprint 1 · Análisis</a>
-    <a class="cta" href="sprint-2.html">Sprint 2 · Diseño (Actual)</a>
-    <a href="sprint-3.html">Sprint 3 · Construcción</a>
+    <a class="active" href="#inicio">Página Principal</a>
+    <a href="#video-showcase">Vídeo</a>
+    <a href="#proyecto">Conoce el proyecto</a>
+    <a href="#ecosistema">Ecosistema</a>
+    <a href="#equipo">Conoce al equipo</a>
+    <a href="#sprints">Sprints</a>
+    <a class="cta" href="sprint-2.html">Explorar Sprint 2 →</a>
   </nav>
 </header>
 
-<main class="deck" id="deck">
+<main>
 
-  <!-- DIAPOSITIVA 1 · PORTADA -->
-  <section class="slide" id="slide-1">
-    <div class="slide-inner">
-      <div class="pill">
-        <span>Análisis y Diseño de Aplicaciones · UMA</span>
-        <span>Grupo Ornitorrincos</span>
+  <!-- HERO · PÁGINA PRINCIPAL -->
+  <section class="hero" id="inicio">
+    <div class="container hero-grid">
+      <div>
+        <div class="status-badge">
+          <span class="pulse-dot"></span>
+          <span>CORE FINANCIERO INTERNO · SPRING BOOT + POSTGRESQL</span>
+        </div>
+        <h1>
+          <span class="grad-title">TurbineH</span><br>
+          <span style="font-size: 0.56em; font-weight: 500; color: var(--ink);">El motor operativo detrás de Turbine.</span>
+        </h1>
+        <p class="lead">
+          Automatización determinista para <span class="hero-rotator" id="rotator">facturación recurrente</span>. Diseñado para escalar de decenas a más de <strong>10.000 empresas cliente</strong> con tarifa plana por tramos, trazabilidad legal de 5 años y desacoplamiento total respecto a <em>Brain OS</em>.
+        </p>
+        <div class="btn-row">
+          <button class="btn btn-primary" type="button" id="heroPlayNarrated">▶ Ver vídeo del proyecto</button>
+          <a class="btn btn-secondary" href="sprint-2.html">Sprint 2 · Diseño Arquitectónico →</a>
+        </div>
       </div>
-      <h1>TurbineH<br><span style="font-size: 0.58em; font-weight: 400;">Gestión interna de facturas y cobros para Turbine</span></h1>
-      <p class="lead">Plataforma web interna diseñada para automatizar el ciclo comercial y financiero de Turbine: altas con prorrateo, suscripciones por tramos, facturación mensual recurrente, conciliación y recobros, totalmente desacoplada de <em>Brain OS</em>.</p>
-      <div class="btn-row">
-        <button class="btn btn-primary" type="button" onclick="goSlide(1)">Empezar presentación ↓</button>
-        <a class="btn btn-secondary" href="sprint-2.html">Ir al Sprint 2 (Actual) →</a>
+
+      <aside class="telemetry-panel" aria-label="Métricas clave del sistema TurbineH">
+        <div class="telemetry-head">
+          <span>SYSTEM TELEMETRY // v2.0</span>
+          <span>● ARCHITECTURE READY</span>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi-box">
+            <div class="kpi-num"><span data-count="10000" data-prefix="+">+0</span></div>
+            <div class="kpi-label">Empresas escalables (<span style="font-family:var(--font-mono)">NFR-04</span>)</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-num"><span data-count="43">0</span></div>
+            <div class="kpi-label">Requisitos funcionales trazados</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-num"><span data-count="19">0</span></div>
+            <div class="kpi-label">Casos de uso end-to-end</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-num"><span data-count="5" data-suffix=" años">0</span></div>
+            <div class="kpi-label">Retención fiscal &amp; SHA-256</div>
+          </div>
+        </div>
+        <div class="telemetry-footer">
+          <span>7 TRAMOS · 200 € → 2,15 M€</span>
+          <span>ACID · NUMERIC · RBAC</span>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- VÍDEO DEL PROYECTO (Video.mp4) -->
+  <section id="video-showcase">
+    <div class="container">
+      <div class="section-head reveal">
+        <p class="eyebrow">00 · Presentación del Proyecto</p>
+        <h2>Todas las fases de TurbineH <span class="muted">explicadas paso a paso.</span></h2>
+      </div>
+
+      <div class="cinema-shell reveal">
+        <div class="cinema-topbar">
+          <div class="cinema-dots"><i></i><i></i><i></i></div>
+          <span>VIDEO.MP4 // PRESENTACIÓN TURBINEH</span>
+          <span style="color: var(--accent-2);">HD · MP4</span>
+        </div>
+
+        <div class="cinema-stage">
+          <video id="projectVideo" controls preload="metadata" playsinline>
+            <source src="Video.mp4" type="video/mp4">
+            Tu navegador no soporta la reproducción de vídeo HTML5.
+          </video>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- DIAPOSITIVA 2 · EL RETO Y LA SOLUCIÓN -->
-  <section class="slide" id="slide-2">
-    <div class="slide-inner">
-      <div>
-        <p class="eyebrow">01 · Contexto y objetivo</p>
-        <h2>Del control manual en dirección <span class="muted">a una operativa determinista.</span></h2>
+  <!-- CONOCE EL PROYECTO -->
+  <section id="proyecto">
+    <div class="container">
+      <div class="section-head reveal">
+        <p class="eyebrow">01 · Conoce el proyecto</p>
+        <h2>De la gestión manual en dirección <span class="muted">a una plataforma blindada para escalar.</span></h2>
       </div>
-      <div class="cols-2">
+
+      <div class="cols-2 reveal">
         <div class="card">
-          <span class="tag">SITUACIÓN ACTUAL</span>
-          <h3>El problema de escalar</h3>
+          <span class="tag">EL RETO DE NEGOCIO</span>
+          <h3>Por qué nace TurbineH</h3>
           <ul class="clean-list bad">
-            <li><span>La dirección gestiona contratos, facturas y cobros de forma manual.</span></li>
-            <li><span>Riesgo de errores humanos y cuellos de botella al pasar de decenas a miles de clientes.</span></li>
-            <li><span>Falta de control automático sobre bajas en <em>Brain OS</em> con deuda pendiente.</span></li>
-            <li><span>Seguimiento disperso de vencimientos, impagos y documentación para gestoría.</span></li>
+            <li><span><strong>Cuellos de botella operativos:</strong> gestionar contratos, prorrateos y facturas a mano frena el crecimiento comercial.</span></li>
+            <li><span><strong>Riesgo de fuga de ingresos:</strong> bajas tramitadas en <em>Brain OS</em> sin verificar deuda viva ni facturas pendientes.</span></li>
+            <li><span><strong>Dispersión documental:</strong> vencimientos, impagos y cierres mensuales para gestoría sin una fuente única de verdad.</span></li>
+            <li><span><strong>Exposición contable:</strong> necesidad de numeración correlativa sin saltos, sellado digital y auditoría inmutable.</span></li>
           </ul>
         </div>
+
         <div class="card card-accent">
-          <span class="tag">SOLUCIÓN TURBINEH</span>
-          <h3>Qué aporta el sistema</h3>
+          <span class="tag">LA PROPUESTA DE VALOR</span>
+          <h3>Cómo transforma la operativa</h3>
           <ul class="clean-list">
-            <li><span><strong>Cuota plana por tramos:</strong> según facturación anual auditada, nunca por tokens.</span></li>
-            <li><span><strong>Facturación automatizada:</strong> prorrateo en altas y remesa mensual cada día 1.</span></li>
-            <li><span><strong>Rigor contable y legal:</strong> sellado PDF, auditoría inmutable y retención 5 años.</span></li>
-            <li><span><strong>Soberanía arquitectónica:</strong> sistema interno independiente conectado por API.</span></li>
+            <li><span><strong>Modelo predecible por tramos:</strong> cuota plana mensual según facturación anual auditada, nunca por consumo de tokens.</span></li>
+            <li><span><strong>Piloto automático financiero:</strong> altas en &lt;60 segundos con prorrateo exacto y remesa mensual cada día 1.</span></li>
+            <li><span><strong>Blindaje legal y contable:</strong> PDFs sellados con SHA-256, auditoría <em>append-only</em> y retención fiscal a 5 años.</span></li>
+            <li><span><strong>Soberanía arquitectónica:</strong> monolito modular interno en Java 17 / Spring Boot desacoplado de <em>Brain OS</em>.</span></li>
           </ul>
+        </div>
+      </div>
+
+      <div class="cols-3 reveal" style="margin-top: 24px;">
+        <div class="card">
+          <span class="tag">M1 · GOBERNANZA</span>
+          <h3>Configuración y Usuarios</h3>
+          <p>Tramos tarifarios, series legales, calendarios laborales, cuentas internas <span style="font-family:var(--font-mono)">@turbine</span>, delegaciones de cartera y catálogo.</p>
+        </div>
+        <div class="card">
+          <span class="tag">M2 &amp; M3 · CICLO COMERCIAL</span>
+          <h3>Clientes, Suscripciones y Facturas</h3>
+          <p>Altas con prorrateo intra-mes, presupuestos convertibles, facturas rectificativas, aprobaciones <span style="font-family:var(--font-mono)">RB-06</span> y remesa día 1.</p>
+        </div>
+        <div class="card">
+          <span class="tag">M4 &amp; M5 · TESORERÍA Y DIRECCIÓN</span>
+          <h3>Cobros, Impagos y Cierre ZIP</h3>
+          <p>Conciliación Stripe/Revolut, sobrepagos a saldo a favor, avisos escalonados con pausa por disputas y cierre contable para gestoría.</p>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- DIAPOSITIVA 3 · ECOSISTEMA E INTEGRACIONES -->
-  <section class="slide" id="slide-3">
-    <div class="slide-inner">
-      <div>
-        <p class="eyebrow">02 · Fronteras del sistema</p>
-        <h2>Un núcleo interno conectado <span class="muted">con el exterior por API y eventos.</span></h2>
+  <!-- ECOSISTEMA E INTEGRACIONES -->
+  <section id="ecosistema">
+    <div class="container">
+      <div class="section-head reveal">
+        <p class="eyebrow">02 · Arquitectura conectada</p>
+        <h2>Un núcleo interno exclusivo <span class="muted">conectado al exterior por API y eventos.</span></h2>
       </div>
-      <div class="cols-2" style="align-items: center;">
-        <div style="display: flex; flex-direction: column; gap: 16px;">
-          <p class="lead">TurbineH es de uso exclusivo para el equipo interno de Turbine. Los clientes externos no tienen acceso web: reciben documentos y avisos por correo o WhatsApp.</p>
+
+      <div class="cols-2 reveal" style="align-items: center;">
+        <div style="display: flex; flex-direction: column; gap: 18px;">
+          <p class="lead">TurbineH es una herramienta de uso exclusivamente interno para el equipo de Turbine. Los clientes externos no tienen acceso web: reciben sus facturas y recordatorios por correo o WhatsApp con trazabilidad completa.</p>
           <ul class="clean-list">
-            <li><span><strong>Brain OS:</strong> consulta por API REST si un cliente tiene deuda viva antes de tramitar su baja.</span></li>
-            <li><span><strong>Stripe y Revolut:</strong> conciliación pasiva mediante webhooks simulados y extractos bancarios.</span></li>
-            <li><span><strong>Correo y WhatsApp:</strong> envío automático de facturas PDF y avisos escalonados de cobro.</span></li>
-            <li><span><strong>Base de datos + Custodia:</strong> persistencia relacional exacta y exportación ZIP para gestoría.</span></li>
+            <li><span><strong>Brain OS (API REST):</strong> consulta en tiempo real si un cliente tiene deuda viva antes de confirmar su baja (<span style="font-family:var(--font-mono)">CU-08</span>).</span></li>
+            <li><span><strong>Stripe y Revolut:</strong> conciliación pasiva idempotente mediante webhooks simulados y carga de extractos (<span style="font-family:var(--font-mono)">CU-14</span>).</span></li>
+            <li><span><strong>Correo y WhatsApp:</strong> envío automatizado de facturas selladas y avisos de recobro previo consentimiento (<span style="font-family:var(--font-mono)">CU-15</span>).</span></li>
+            <li><span><strong>PostgreSQL + Custodia:</strong> precisión decimal <span style="font-family:var(--font-mono)">NUMERIC</span>, bloqueo optimista y exportación ZIP para gestoría (<span style="font-family:var(--font-mono)">CU-19</span>).</span></li>
           </ul>
         </div>
+
         <div class="eco-box">
-          <svg viewBox="0 0 520 340" width="100%" height="auto" role="img" aria-label="Diagrama de ecosistema TurbineH">
-            <g stroke="#5ab9fc" stroke-opacity="0.35" stroke-width="1.5" stroke-dasharray="4 4">
+          <svg viewBox="0 0 520 340" width="100%" height="auto" role="img" aria-label="Diagrama animado de ecosistema TurbineH">
+            <defs>
+              <linearGradient id="coreGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#5ab9fc"/>
+                <stop offset="100%" stop-color="#38e8c6"/>
+              </linearGradient>
+            </defs>
+            <g stroke="#5ab9fc" stroke-opacity="0.45" stroke-width="1.6" class="flow-line">
               <line x1="260" y1="170" x2="105" y2="65"/>
               <line x1="260" y1="170" x2="415" y2="65"/>
               <line x1="260" y1="170" x2="90" y2="170"/>
@@ -481,141 +887,178 @@ h2 .muted { color: var(--muted); font-weight: 400; }
               <line x1="260" y1="170" x2="125" y2="275"/>
               <line x1="260" y1="170" x2="395" y2="275"/>
             </g>
-            <g font-family="Familjen Grotesk, sans-serif" font-size="13" fill="#e9edf3" text-anchor="middle">
-              <rect x="30" y="38" width="150" height="52" rx="10" fill="#192030" stroke="rgba(233,237,243,0.16)"/>
-              <text x="105" y="61" font-weight="600">Brain OS</text>
-              <text x="105" y="78" font-size="11" fill="#8891a1">API estado de baja</text>
+            <g font-family="Familjen Grotesk, sans-serif" font-size="13" fill="#eef2f8" text-anchor="middle">
+              <rect x="28" y="38" width="154" height="54" rx="12" fill="#141c2c" stroke="rgba(90,185,252,0.32)"/>
+              <text x="105" y="62" font-weight="600">Brain OS</text>
+              <text x="105" y="79" font-size="11" fill="#8b95a7">API estado de baja</text>
 
-              <rect x="340" y="38" width="150" height="52" rx="10" fill="#192030" stroke="rgba(233,237,243,0.16)"/>
-              <text x="415" y="61" font-weight="600">Equipo Turbine</text>
-              <text x="415" y="78" font-size="11" fill="#8891a1">Interfaz web interna</text>
+              <rect x="338" y="38" width="154" height="54" rx="12" fill="#141c2c" stroke="rgba(90,185,252,0.32)"/>
+              <text x="415" y="62" font-weight="600">Equipo Turbine</text>
+              <text x="415" y="79" font-size="11" fill="#8b95a7">Interfaz web interna</text>
 
-              <rect x="15" y="144" width="150" height="52" rx="10" fill="#192030" stroke="rgba(233,237,243,0.16)"/>
+              <rect x="14" y="143" width="152" height="54" rx="12" fill="#141c2c" stroke="rgba(90,185,252,0.32)"/>
               <text x="90" y="167" font-weight="600">Stripe · Revolut</text>
-              <text x="90" y="184" font-size="11" fill="#8891a1">Cobros y extractos</text>
+              <text x="90" y="184" font-size="11" fill="#8b95a7">Webhooks y extractos</text>
 
-              <rect x="355" y="144" width="150" height="52" rx="10" fill="#192030" stroke="rgba(233,237,243,0.16)"/>
+              <rect x="354" y="143" width="152" height="54" rx="12" fill="#141c2c" stroke="rgba(90,185,252,0.32)"/>
               <text x="430" y="167" font-weight="600">Email · WhatsApp</text>
-              <text x="430" y="184" font-size="11" fill="#8891a1">Facturas y avisos</text>
+              <text x="430" y="184" font-size="11" fill="#8b95a7">Facturas y avisos</text>
 
-              <rect x="45" y="250" width="160" height="52" rx="10" fill="#192030" stroke="rgba(233,237,243,0.16)"/>
-              <text x="125" y="273" font-weight="600">PostgreSQL</text>
-              <text x="125" y="290" font-size="11" fill="#8891a1">Datos y auditoría</text>
+              <rect x="44" y="248" width="162" height="54" rx="12" fill="#141c2c" stroke="rgba(90,185,252,0.32)"/>
+              <text x="125" y="272" font-weight="600">PostgreSQL</text>
+              <text x="125" y="289" font-size="11" fill="#8b95a7">ACID &amp; Log inmutable</text>
 
-              <rect x="315" y="250" width="160" height="52" rx="10" fill="#192030" stroke="rgba(233,237,243,0.16)"/>
-              <text x="395" y="273" font-weight="600">Gestoría Externa</text>
-              <text x="395" y="290" font-size="11" fill="#8891a1">Cierre ZIP / CSV / PDF</text>
+              <rect x="314" y="248" width="162" height="54" rx="12" fill="#141c2c" stroke="rgba(90,185,252,0.32)"/>
+              <text x="395" y="272" font-weight="600">Gestoría Externa</text>
+              <text x="395" y="289" font-size="11" fill="#8b95a7">Paquete ZIP / CSV / PDF</text>
             </g>
-            <rect x="185" y="132" width="150" height="76" rx="14" fill="#5ab9fc"/>
-            <text x="260" y="167" font-family="Familjen Grotesk, sans-serif" font-size="17" font-weight="700" fill="#0a0d14" text-anchor="middle">TurbineH</text>
-            <text x="260" y="186" font-family="IBM Plex Mono, monospace" font-size="10.5" fill="#0a0d14" text-anchor="middle">Núcleo Administrativo</text>
+            <rect x="182" y="130" width="156" height="80" rx="16" fill="url(#coreGrad)"/>
+            <text x="260" y="166" font-family="Familjen Grotesk, sans-serif" font-size="18" font-weight="700" fill="#070a10" text-anchor="middle">TurbineH</text>
+            <text x="260" y="186" font-family="IBM Plex Mono, monospace" font-size="10.5" font-weight="600" fill="#070a10" text-anchor="middle">Núcleo M1–M5</text>
           </svg>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- DIAPOSITIVA 4 · QUÉ HACE EL SISTEMA (5 MÓDULOS) -->
-  <section class="slide" id="slide-4">
-    <div class="slide-inner">
-      <div>
-        <p class="eyebrow">03 · Alcance funcional</p>
-        <h2>Cinco módulos integrados <span class="muted">de principio a fin.</span></h2>
+  <!-- CONOCE AL EQUIPO -->
+  <section id="equipo">
+    <div class="container">
+      <div class="section-head reveal">
+        <p class="eyebrow">03 · Conoce al equipo · Grupo Ornitorrincos</p>
+        <h2>Ingeniería colaborativa <span class="muted">orientada a calidad, trazabilidad y rigor.</span></h2>
       </div>
-      <div class="cols-3">
-        <div class="card">
-          <span class="tag">M1 · GOBERNANZA</span>
-          <h3>Configuración y Usuarios</h3>
-          <p>Tramos tarifarios, series legales, festivos, cuentas <span style="font-family:var(--font-mono)">@turbine</span>, delegaciones de cartera y catálogo de conceptos.</p>
+
+      <div class="cols-4 reveal">
+        <div class="card team-card">
+          <div class="member-top">
+            <div class="avatar">CR</div>
+            <div>
+              <div class="member-name">Cristian Racero Romero</div>
+              <div class="member-role">Scrum Master · Sprint 2</div>
+            </div>
+          </div>
+          <p>Coordinación ágil, modelo físico PostgreSQL, restricciones DDL e integridad referencial.</p>
         </div>
-        <div class="card">
-          <span class="tag">M2 · CARTERA</span>
-          <h3>Clientes y Suscripciones</h3>
-          <p>Altas en &lt;60s con prorrateo intra-mes, importación masiva por CSV, contactos multientidad y bajas vía API.</p>
+
+        <div class="card team-card">
+          <div class="member-top">
+            <div class="avatar">JG</div>
+            <div>
+              <div class="member-name">Jorge García de Herrera</div>
+              <div class="member-role">Development Member</div>
+            </div>
+          </div>
+          <p>Modelado dinámico BCE, flujos de secuencia y validación funcional de casos de uso.</p>
         </div>
-        <div class="card">
-          <span class="tag">M3 · FACTURACIÓN</span>
-          <h3>Presupuestos y Facturas</h3>
-          <p>Presupuestos convertibles, facturas puntuales y rectificativas, aprobaciones por umbral y remesa mensual día 1.</p>
+
+        <div class="card team-card">
+          <div class="member-top">
+            <div class="avatar">EV</div>
+            <div>
+              <div class="member-name">Eduardo Varela Tovar</div>
+              <div class="member-role">Development Member</div>
+            </div>
+          </div>
+          <p>Diseño orientado a objetos, jerarquía de documentos comerciales y reglas de negocio.</p>
         </div>
-        <div class="card">
-          <span class="tag">M4 · TESORERÍA</span>
-          <h3>Cobros y Recobros</h3>
-          <p>Conciliación Stripe/Revolut, pagos parciales y sobrepagos, avisos escalonados y pausa por disputas.</p>
+
+        <div class="card team-card">
+          <div class="member-top">
+            <div class="avatar">RF</div>
+            <div>
+              <div class="member-name">Raúl de la Fuente García</div>
+              <div class="member-role">Development Member</div>
+            </div>
+          </div>
+          <p>Diagrama de clases del dominio, contratos de operaciones y coherencia estructural.</p>
         </div>
-        <div class="card">
-          <span class="tag">M5 · DIRECCIÓN</span>
-          <h3>Operativa e Informes</h3>
-          <p>Bandeja diaria priorizada, cuadro de mando financiero con KPIs y cierre contable en paquete ZIP.</p>
+
+        <div class="card team-card">
+          <div class="member-top">
+            <div class="avatar">DS</div>
+            <div>
+              <div class="member-name">Darío Sanjuán Romero</div>
+              <div class="member-role">Development Member</div>
+            </div>
+          </div>
+          <p>Arquitectura de dominio, encapsulación de entidades y mapeo hacia persistencia.</p>
         </div>
-        <div class="card card-accent">
-          <span class="tag">TRANSVERSAL</span>
-          <h3>Garantías del Sistema</h3>
-          <p>Aritmética decimal exacta, idempotencia ante reintentos y pista de auditoría inmutable de solo inserción.</p>
+
+        <div class="card team-card">
+          <div class="member-top">
+            <div class="avatar">FG</div>
+            <div>
+              <div class="member-name">Fernando García Fernández</div>
+              <div class="member-role">Development Member</div>
+            </div>
+          </div>
+          <p>Diagramas de secuencia, automatización CRON y trazabilidad con requisitos.</p>
+        </div>
+
+        <div class="card team-card">
+          <div class="member-top">
+            <div class="avatar">AG</div>
+            <div>
+              <div class="member-name">Alejandro García Ruiz</div>
+              <div class="member-role">Development Member</div>
+            </div>
+          </div>
+          <p>Integraciones externas, conciliación de cobros y verificación cruzada de artefactos.</p>
+        </div>
+
+        <div class="card card-accent team-card" style="justify-content: center;">
+          <span class="tag">ETSI INFORMÁTICA · UMA</span>
+          <h3>Grado en Ingeniería Informática</h3>
+          <p>Asignatura de <strong>Análisis y Diseño de Aplicaciones (ADAP)</strong> · Curso 2026/2027.</p>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- DIAPOSITIVA 5 · ROLES Y PERMISOS -->
-  <section class="slide" id="slide-5">
-    <div class="slide-inner">
-      <div>
-        <p class="eyebrow">04 · Actores del sistema</p>
-        <h2>Tres perfiles internos <span class="muted">con separación de funciones.</span></h2>
+  <!-- HOJA DE RUTA POR SPRINTS -->
+  <section id="sprints">
+    <div class="container">
+      <div class="section-head reveal">
+        <p class="eyebrow">04 · Hoja de ruta iterativa</p>
+        <h2>Explora la evolución completa <span class="muted">sprint a sprint.</span></h2>
       </div>
-      <div class="cols-3">
-        <div class="card">
-          <span class="tag">ROL 01</span>
-          <h3>Usuario Operativo</h3>
-          <p>Gestiona el día a día de su cartera asignada: altas de clientes, contactos, presupuestos, facturas ordinarias, conciliación y gestión de incidencias.</p>
-        </div>
-        <div class="card">
-          <span class="tag">ROL 02</span>
-          <h3>Administrador</h3>
-          <p>Supervisa toda la operativa, aprueba descuentos excepcionales (sin autoaprobación), emite rectificativas, revisa tramos anuales y cierra periodos.</p>
-        </div>
-        <div class="card">
-          <span class="tag">ROL 03</span>
-          <h3>Superadministrador</h3>
-          <p>Controla la gobernanza global: tramos tarifarios, series de numeración, calendarios laborales, copias de seguridad y reaperturas excepcionales.</p>
-        </div>
-      </div>
-      <p class="lead" style="font-size: 0.98rem;">Equipo de desarrollo (Grupo Ornitorrincos): Cristian Racero, Jorge García de Herrera, Raúl de la Fuente, Fernando García, Alejandro García, Darío Sanjuán y Eduardo Varela.</p>
-    </div>
-  </section>
 
-  <!-- DIAPOSITIVA 6 · HOJA DE RUTA POR SPRINTS -->
-  <section class="slide" id="slide-6">
-    <div class="slide-inner">
-      <div>
-        <p class="eyebrow">05 · Desarrollo iterativo</p>
-        <h2>Explora cada sprint <span class="muted">del proyecto TurbineH.</span></h2>
-      </div>
-      <div class="cols-3">
+      <div class="cols-3 reveal">
         <a class="card sprint-card" href="sprint-1.html">
           <div>
             <span class="tag">SPRINT 01 · COMPLETADO</span>
-            <h3 style="margin-top: 8px;">Análisis y Requisitos</h3>
-            <p style="margin-top: 8px;">Objetivos, reuniones con el cliente, catálogo completo de requisitos (BR, UR, FR, NFR, RB) y los 19 casos de uso con sus diagramas.</p>
+            <h3 style="margin-top: 10px;">Análisis y Requisitos</h3>
+            <p style="margin-top: 10px;">Objetivos del negocio, actas con el cliente, catálogo completo de requisitos (BR, UR, FR, NFR, RB) y los 19 casos de uso con sus diagramas UML.</p>
           </div>
-          <span class="sprint-link">Abrir Sprint 1 →</span>
+          <div class="sprint-footer">
+            <span>Ver presentación Sprint 1</span>
+            <span>→</span>
+          </div>
         </a>
+
         <a class="card sprint-card card-accent" href="sprint-2.html">
           <div>
-            <span class="tag">SPRINT 02 · ACTUAL</span>
-            <h3 style="margin-top: 8px;">Arquitectura, Clases y Datos</h3>
-            <p style="margin-top: 8px;">Cambios desde la Entrega 1, arquitectura y componentes, diagrama de clases UML, modelo físico PostgreSQL, secuencias y Scrum.</p>
+            <span class="tag">SPRINT 02 · ENTREGA ACTUAL</span>
+            <h3 style="margin-top: 10px;">Arquitectura, Clases y Datos</h3>
+            <p style="margin-top: 10px;">Cambios desde la Entrega 1, arquitectura y componentes M1–M5, 22 clases OO puras, modelo físico PostgreSQL en 24 tablas, secuencias BCE y Scrum.</p>
           </div>
-          <span class="sprint-link">Abrir Sprint 2 →</span>
+          <div class="sprint-footer">
+            <span>Abrir Sprint 2</span>
+            <span>→</span>
+          </div>
         </a>
+
         <a class="card sprint-card" href="sprint-3.html">
           <div>
-            <span class="tag">SPRINT 03 · SIGUIENTE</span>
-            <h3 style="margin-top: 8px;">Implementación y Entrega</h3>
-            <p style="margin-top: 8px;">Desarrollo del núcleo en Spring Boot y PostgreSQL, interfaz web interna, pruebas de validación y entrega final.</p>
+            <span class="tag">SPRINT 03 · CONSTRUCCIÓN</span>
+            <h3 style="margin-top: 10px;">Implementación y Entrega</h3>
+            <p style="margin-top: 10px;">Desarrollo del núcleo en Java 17 / Spring Boot 3.3.4 y PostgreSQL, interfaz web interna, pruebas de validación bajo carga y entrega final.</p>
           </div>
-          <span class="sprint-link">Abrir Sprint 3 →</span>
+          <div class="sprint-footer">
+            <span>Ir al Sprint 3</span>
+            <span>→</span>
+          </div>
         </a>
       </div>
     </div>
@@ -623,67 +1066,131 @@ h2 .muted { color: var(--muted); font-weight: 400; }
 
 </main>
 
-<!-- CONTROLES DE PRESENTACIÓN -->
-<div class="controls" aria-label="Controles de diapositivas">
-  <button class="ctrl-btn" type="button" id="prevBtn" aria-label="Diapositiva anterior">←</button>
-  <div class="dots" id="dots"></div>
-  <button class="ctrl-btn" type="button" id="nextBtn" aria-label="Diapositiva siguiente">→</button>
-  <span class="counter" id="counter">01 / 06</span>
-</div>
+<footer class="footer">
+  <div class="container footer-inner">
+    <span><strong>TurbineH</strong> · Página Principal · Grupo Ornitorrincos</span>
+    <span style="font-family: var(--font-mono); font-size: 0.8rem;">ADAP · Universidad de Málaga · 2026</span>
+  </div>
+</footer>
 
 <script>
-const deck = document.getElementById('deck');
-const slides = Array.from(document.querySelectorAll('.slide'));
-const dotsWrap = document.getElementById('dots');
-const counter = document.getElementById('counter');
-let current = 0;
+document.addEventListener("DOMContentLoaded", () => {
+  /* 1. Barra de progreso de scroll */
+  const progressBar = document.getElementById("scroll-progress");
+  window.addEventListener("scroll", () => {
+    const scrollTop = window.scrollY;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+    if (progressBar) progressBar.style.width = `${pct}%`;
+  }, { passive: true });
 
-slides.forEach((_, idx) => {
-  const b = document.createElement('button');
-  b.className = 'dot' + (idx === 0 ? ' active' : '');
-  b.type = 'button';
-  b.setAttribute('aria-label', 'Ir a diapositiva ' + (idx + 1));
-  b.addEventListener('click', () => goSlide(idx));
-  dotsWrap.appendChild(b);
-});
+  /* 2. Efecto spotlight en tarjetas */
+  document.querySelectorAll(".card").forEach(card => {
+    card.addEventListener("mousemove", e => {
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+      card.style.setProperty("--my", `${e.clientY - rect.top}px`);
+    });
+  });
 
-const dots = Array.from(dotsWrap.querySelectorAll('.dot'));
+  /* 3. Texto rotatorio en el Hero */
+  const rotator = document.getElementById("rotator");
+  const phrases = [
+    "facturación recurrente",
+    "conciliación automática",
+    "auditoría inmutable",
+    "escala +10.000 clientes"
+  ];
+  let pIdx = 0;
+  let cIdx = phrases[0].length;
+  let deleting = true;
 
-function updateUI(index) {
-  current = index;
-  dots.forEach((d, i) => d.classList.toggle('active', i === index));
-  counter.textContent = String(index + 1).padStart(2, '0') + ' / ' + String(slides.length).padStart(2, '0');
-}
+  function tickRotator() {
+    if (!rotator) return;
+    const current = phrases[pIdx];
+    if (deleting) {
+      cIdx--;
+      rotator.textContent = current.slice(0, cIdx);
+      if (cIdx <= 0) {
+        deleting = false;
+        pIdx = (pIdx + 1) % phrases.length;
+        setTimeout(tickRotator, 260);
+        return;
+      }
+      setTimeout(tickRotator, 34);
+    } else {
+      cIdx++;
+      rotator.textContent = current.slice(0, cIdx);
+      if (cIdx >= current.length) {
+        deleting = true;
+        setTimeout(tickRotator, 2100);
+        return;
+      }
+      setTimeout(tickRotator, 52);
+    }
+  }
+  setTimeout(tickRotator, 2200);
 
-function goSlide(index) {
-  const target = Math.max(0, Math.min(slides.length - 1, index));
-  slides[target].scrollIntoView({ behavior: 'smooth' });
-  updateUI(target);
-}
+  /* 4. Contadores animados de KPIs */
+  document.querySelectorAll("[data-count]").forEach(el => {
+    const target = Number(el.getAttribute("data-count") || "0");
+    const prefix = el.getAttribute("data-prefix") || "";
+    const suffix = el.getAttribute("data-suffix") || "";
+    const duration = 1200;
+    const start = performance.now();
 
-document.getElementById('prevBtn').addEventListener('click', () => goSlide(current - 1));
-document.getElementById('nextBtn').addEventListener('click', () => goSlide(current + 1));
+    function step(now) {
+      const t = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      const val = Math.round(target * eased);
+      const formatted = target >= 1000 ? val.toLocaleString("es-ES") : String(val);
+      el.textContent = `${prefix}${formatted}${suffix}`;
+      if (t < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  });
 
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ') {
-    e.preventDefault();
-    goSlide(current + 1);
-  } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp') {
-    e.preventDefault();
-    goSlide(current - 1);
+  /* 5. Animación de entrada por sección al hacer scroll */
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("is-visible");
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+
+  document.querySelectorAll(".reveal").forEach(el => observer.observe(el));
+
+  /* 6. Resaltado activo en navbar */
+  const navLinks = Array.from(document.querySelectorAll('.nav-links a[href^="#"]'));
+  const sections = navLinks
+    .map(a => document.querySelector(a.getAttribute("href")))
+    .filter(Boolean);
+
+  window.addEventListener("scroll", () => {
+    const pos = window.scrollY + 180;
+    let activeId = "#inicio";
+    for (const sec of sections) {
+      if (sec.offsetTop <= pos) activeId = `#${sec.id}`;
+    }
+    navLinks.forEach(a => {
+      a.classList.toggle("active", a.getAttribute("href") === activeId);
+    });
+  }, { passive: true });
+
+  /* 7. Botón del Hero: baja suavemente al vídeo y lo reproduce */
+  const heroPlayNarrated = document.getElementById("heroPlayNarrated");
+  const projectVideo = document.getElementById("projectVideo");
+  if (heroPlayNarrated && projectVideo) {
+    heroPlayNarrated.addEventListener("click", () => {
+      document.getElementById("video-showcase").scrollIntoView({ behavior: "smooth" });
+      setTimeout(() => {
+        projectVideo.play().catch(() => {});
+      }, 350);
+    });
   }
 });
-
-const observer = new IntersectionObserver((entries) => {
-  entries.forEach((entry) => {
-    if (entry.isIntersecting) {
-      const idx = slides.indexOf(entry.target);
-      if (idx !== -1) updateUI(idx);
-    }
-  });
-}, { root: deck, threshold: 0.6 });
-
-slides.forEach((s) => observer.observe(s));
 </script>
 </body>
 </html>

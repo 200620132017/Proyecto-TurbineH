@@ -33,27 +33,81 @@
   --display-tracking-xl: -0.04em;
 }
 
-/* Scroll a nivel de diapositiva / pantalla completa con márgenes limpios respecto a barras */
+/* Área visible delimitada entre barra superior (64px) e inferior (68px) */
 .deck,
-.deck__stage,
-.deck__scenes,
-.scene {
-  overflow-y: auto;
-  overflow-x: hidden;
+.deck__stage {
+  transform: none !important;
+  width: 100% !important;
+  height: 100vh !important;
+  overflow: hidden !important;
+}
+
+.deck-bar {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  z-index: 50 !important;
+  height: 64px !important;
+  transform: none !important;
+  background: rgba(10, 13, 20, 0.96) !important;
+  border-bottom: 1px solid rgba(233, 237, 243, 0.14) !important;
+  backdrop-filter: blur(10px);
 }
 
 .deck__scenes {
-  padding-top: 24px;
-  padding-bottom: 112px;
+  position: fixed !important;
+  top: 64px !important;
+  bottom: 68px !important;
+  left: 0 !important;
+  right: 0 !important;
+  height: auto !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+}
+
+.scene {
+  position: absolute !important;
+  inset: 0 !important;
+  height: 100% !important;
+  max-height: 100% !important;
+  display: block !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  scroll-behavior: smooth;
+}
+
+.scene:not(.is-active) {
+  display: none !important;
 }
 
 .scene__in {
+  height: auto !important;
+  min-height: 0 !important;
   gap: 24px;
-  padding-top: 12px;
-  padding-bottom: 56px;
+  padding-top: 28px !important;
+  padding-bottom: 56px !important;
+  font-size: 1.04rem;
 }
 
-/* Botón para ocultar menú en la barra superior */
+.col-stack,
+.col-stack > *,
+.scene__in > * {
+  flex-shrink: 0 !important;
+  height: auto !important;
+  max-height: none !important;
+}
+
+body.menu-hidden .deck__scenes {
+  top: 0 !important;
+  bottom: 0 !important;
+}
+
+body.menu-hidden .scene__in {
+  padding-top: 32px !important;
+  padding-bottom: 64px !important;
+}
+
 .deck-bar__hide-btn {
   margin-left: 8px;
   padding: 5px 10px;
@@ -74,19 +128,12 @@
   color: var(--p-accent);
 }
 
-/* Estado cuando el menú superior y la barra inferior están ocultos */
 body.menu-hidden .deck-bar,
 body.menu-hidden .deck-external-ctrl,
 body.menu-hidden .deck-ctrl {
   display: none !important;
 }
 
-body.menu-hidden .deck__scenes {
-  padding-top: 16px;
-  padding-bottom: 68px;
-}
-
-/* Botón "^" en la esquina inferior izquierda para mostrar el menú */
 .deck-show-menu-btn {
   position: fixed;
   left: 16px;
@@ -113,7 +160,6 @@ body.menu-hidden .deck-show-menu-btn {
   display: inline-flex;
 }
 
-/* Círculos / badges que envuelven bien a los 2 números */
 .agenda li > span.mono,
 .agenda li > .mono {
   display: inline-flex;
@@ -127,23 +173,71 @@ body.menu-hidden .deck-show-menu-btn {
   flex-shrink: 0;
 }
 
+/* Sistema de pestañas para diapositivas con 2 o más bloques */
+.tab-group {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 100%;
+}
+
+.tab-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(233, 237, 243, 0.14);
+}
+
+.tab-btn {
+  padding: 9px 15px;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  line-height: 1.25;
+  color: var(--p-ink);
+  background: rgba(233, 237, 243, 0.05);
+  border: 1px solid rgba(233, 237, 243, 0.18);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.tab-btn:hover {
+  border-color: var(--p-accent);
+  color: var(--p-accent);
+}
+
+.tab-btn[aria-selected="true"] {
+  background: var(--p-accent);
+  color: var(--p-accent-ink);
+  border-color: var(--p-accent);
+  font-weight: 600;
+}
+
+.tab-panel {
+  width: 100%;
+}
+
+.tab-panel[hidden] {
+  display: none !important;
+}
+
 .scene-grid-2 {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 22px;
 }
 
-.scene-grid-3 {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 22px;
-}
-
 .panel-box {
   background: var(--p-surface);
   border: 1px solid rgba(233, 237, 243, 0.14);
-  padding: 20px 22px;
+  padding: 24px 26px;
   min-width: 0;
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+  font-size: 1.02rem;
+  line-height: 1.55;
 }
 
 .panel-box--accent {
@@ -151,57 +245,57 @@ body.menu-hidden .deck-show-menu-btn {
 }
 
 .panel-box h3 {
-  margin: 6px 0 12px;
-  font-size: 1.08rem;
+  margin: 8px 0 14px;
+  font-size: 1.24rem;
   line-height: 1.28;
 }
 
 .tag-k {
   display: inline-block;
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.82rem;
   letter-spacing: 0.05em;
   color: var(--p-accent);
   text-transform: uppercase;
 }
 
-/* Sin scroll interno en cuadraditos: las tablas fluyen con el scroll de la diapositiva */
 .tbl-wrap {
   width: 100%;
-  overflow-x: auto;
-  overflow-y: visible;
-  max-height: none;
+  overflow-x: auto !important;
+  overflow-y: visible !important;
+  height: auto !important;
+  max-height: none !important;
 }
 
 .tbl-data {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.86rem;
-  line-height: 1.45;
+  font-size: 1rem;
+  line-height: 1.52;
 }
 
 .tbl-data th,
 .tbl-data td {
   text-align: left;
-  padding: 9px 12px;
-  border-bottom: 1px solid rgba(233, 237, 243, 0.09);
+  padding: 11px 14px;
+  border-bottom: 1px solid rgba(233, 237, 243, 0.1);
   vertical-align: top;
 }
 
 .tbl-data th {
   position: static;
-  background: rgba(233, 237, 243, 0.04);
+  background: rgba(233, 237, 243, 0.05);
   color: var(--p-muted);
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: 0.84rem;
   font-weight: 500;
 }
 
 .st-pill {
   display: inline-block;
-  padding: 2px 8px;
+  padding: 3px 10px;
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   background: rgba(90, 185, 252, 0.14);
   color: var(--p-accent);
   border: 1px solid rgba(90, 185, 252, 0.35);
@@ -213,21 +307,14 @@ body.menu-hidden .deck-show-menu-btn {
   padding: 0;
   margin: 0;
   display: grid;
-  gap: 12px;
-  font-size: 0.89rem;
-  line-height: 1.5;
+  gap: 14px;
+  font-size: 1.02rem;
+  line-height: 1.56;
 }
 
 .bullets-clean li {
-  padding-left: 14px;
+  padding-left: 16px;
   border-left: 2px solid rgba(90, 185, 252, 0.45);
-}
-
-.diag-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-  gap: 24px;
-  align-items: start;
 }
 
 .diag-btn {
@@ -256,7 +343,7 @@ body.menu-hidden .deck-show-menu-btn {
 .diag-status {
   padding: 10px 16px;
   font-family: var(--font-mono);
-  font-size: 0.76rem;
+  font-size: 0.8rem;
   color: var(--p-accent);
   background: rgba(10, 13, 20, 0.92);
   border-top: 1px solid rgba(233, 237, 243, 0.12);
@@ -272,7 +359,7 @@ body.menu-hidden .deck-show-menu-btn {
   align-items: center;
   gap: 12px;
   padding: 12px 16px;
-  font-size: 0.78rem;
+  font-size: 0.84rem;
   color: var(--p-muted);
   border-top: 1px solid rgba(233, 237, 243, 0.12);
 }
@@ -283,19 +370,56 @@ body.menu-hidden .deck-show-menu-btn {
   white-space: nowrap;
 }
 
-.thumbs-col {
-  display: grid;
-  gap: 20px;
-  align-content: start;
+.split-nav-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  justify-content: flex-end;
+  align-items: center;
+  margin-top: 8px;
+  margin-bottom: 12px;
 }
 
-/* Barra de controles externa a la presentación escalada */
+.split-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 13px 24px;
+  font-family: var(--font-display);
+  font-size: 1.02rem;
+  font-weight: 600;
+  text-decoration: none;
+  border-radius: 999px;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.split-nav-btn--primary {
+  background: var(--p-action);
+  color: var(--p-action-ink);
+  border: 1px solid var(--p-action);
+}
+
+.split-nav-btn--secondary {
+  background: rgba(233, 237, 243, 0.07);
+  color: var(--p-ink);
+  border: 1px solid rgba(233, 237, 243, 0.24);
+}
+
+.split-nav-btn:hover {
+  transform: translateY(-1px);
+}
+
+/* Barra de controles externa */
 .deck-external-ctrl {
   position: fixed;
   left: 0;
   right: 0;
   bottom: 0;
   z-index: 40;
+  height: 68px;
+  display: flex;
+  align-items: center;
   background: rgba(10, 13, 20, 0.95);
   border-top: 1px solid rgba(233, 237, 243, 0.14);
   backdrop-filter: blur(10px);
@@ -304,16 +428,21 @@ body.menu-hidden .deck-show-menu-btn {
 .deck-external-ctrl .deck-ctrl {
   position: static;
   transform: none;
+  width: 100%;
   margin: 0 auto;
   max-width: 1440px;
   padding: 10px 24px;
 }
 
 @media (max-width: 960px) {
-  .scene-grid-2,
-  .scene-grid-3,
-  .diag-layout {
+  .scene-grid-2 {
     grid-template-columns: 1fr;
+  }
+  .split-nav-row {
+    justify-content: stretch;
+  }
+  .split-nav-btn {
+    width: 100%;
   }
 }
 </style>
@@ -354,18 +483,27 @@ body.menu-hidden .deck-show-menu-btn {
         <li><span class="mono">03–05</span><b>Arquitectura, clases y EER</b><small>Componentes M1–M5 · 22 clases · 24 tablas</small></li>
         <li><span class="mono">06</span><b>Diagramas de secuencia</b><small>DS-01 a DS-06 · trazabilidad BCE</small></li>
       </ol>
-      <div class="hero-deck__window" data-a-media>
-        <div class="scene-grid-3">
+      <div class="tab-group" data-tabs data-a-media>
+        <div class="tab-bar" role="tablist" aria-label="Bloques de la portada">
+          <button type="button" class="tab-btn" role="tab" aria-selected="true" data-tab-target="p2-tab-1">01 · Gestión Ágil (Scrum)</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab-target="p2-tab-2">02 · Evolución Entrega 1</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab-target="p2-tab-3">03–06 · Modelos UML &amp; SQL</button>
+        </div>
+        <div class="tab-panel" id="p2-tab-1" role="tabpanel">
           <div class="panel-box panel-box--accent">
             <span class="tag-k">01 · GESTIÓN ÁGIL</span>
             <h3>Organización del sprint (planificación y seguimiento)</h3>
             <p>Equipo de 7 miembros, 5 sesiones semanales (09:00–10:15), backlog, evidencias Trello/GitHub, riesgos mitigados y retrospectiva.</p>
           </div>
+        </div>
+        <div class="tab-panel" id="p2-tab-2" role="tabpanel" hidden>
           <div class="panel-box">
             <span class="tag-k">02 · EVOLUCIÓN</span>
             <h3>Cambios respecto a la entrega 1</h3>
             <p>9 cambios acordados e incorporados en <span class="mono">entrega1-actualizada/</span> y 5 hipótesis técnicas (<span class="mono">H-01</span> a <span class="mono">H-05</span>) a validar en Entrega 3.</p>
           </div>
+        </div>
+        <div class="tab-panel" id="p2-tab-3" role="tabpanel" hidden>
           <div class="panel-box">
             <span class="tag-k">03–06 · MODELOS UML &amp; SQL</span>
             <h3>Arquitectura y Componentes, Clases, EER y Secuencias</h3>
@@ -378,34 +516,38 @@ body.menu-hidden .deck-show-menu-btn {
 
   <!-- 1.2 · Organización del sprint: Equipo y Reuniones -->
   <section class="scene" id="s-scrum-equipo" data-block="1" data-label="01 · Organización del sprint (1/3)" data-title="Equipo Scrum y reuniones semanales" aria-labelledby="scrum-eq-h">
-    <div class="scene__in cols">
-      <div class="c-5 col-stack">
-        <div class="section-head" data-a>
-          <p class="eyebrow">01 · Organización del sprint · Metodología de trabajo (22/10/2026 – 19/11/2026)</p>
-          <h2 id="scrum-eq-h">Planificación y Seguimiento Ágil <span class="muted">(Scrum)</span></h2>
-        </div>
-        <div class="panel-box panel-box--accent" data-a>
-          <span class="tag-k">IDENTIFICACIÓN DEL EQUIPO (7 MIEMBROS)</span>
-          <h3>Roles en el Sprint 2</h3>
-          <table class="tbl-data">
-            <thead><tr><th>Integrante</th><th>Rol asignado</th></tr></thead>
-            <tbody>
-              <tr><td>Cristian Racero Romero</td><td>Scrum Master / Dev Member</td></tr>
-              <tr><td>Jorge García de Herrera Cortés</td><td>Development Member</td></tr>
-              <tr><td>Eduardo Varela Tovar</td><td>Development Member</td></tr>
-              <tr><td>Raúl de la Fuente García</td><td>Development Member</td></tr>
-              <tr><td>Darío Sanjuán Romero</td><td>Development Member</td></tr>
-              <tr><td>Fernando García Fernández</td><td>Development Member</td></tr>
-              <tr><td>Alejandro García Ruiz</td><td>Development Member</td></tr>
-            </tbody>
-          </table>
-        </div>
+    <div class="scene__in col-stack">
+      <div class="section-head section-head--wide" data-a>
+        <p class="eyebrow">01 · Organización del sprint · Metodología de trabajo (22/10/2026 – 19/11/2026)</p>
+        <h2 id="scrum-eq-h">Planificación y Seguimiento Ágil <span class="muted">(Scrum)</span></h2>
       </div>
-      <div class="c-7 col-stack" data-a-media>
-        <div class="panel-box">
-          <span class="tag-k">SEGUIMIENTO SEMANAL (09:00 – 10:15 · 1 H 15 MIN)</span>
-          <h3>Reuniones y acuerdos del periodo</h3>
-          <div class="tbl-wrap">
+      <div class="tab-group" data-tabs data-a-media>
+        <div class="tab-bar" role="tablist" aria-label="Equipo y reuniones">
+          <button type="button" class="tab-btn" role="tab" aria-selected="true" data-tab-target="eq2-tab-roles">Roles en el Sprint 2 (7 miembros)</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab-target="eq2-tab-reuniones">Reuniones y acuerdos semanales</button>
+        </div>
+        <div class="tab-panel" id="eq2-tab-roles" role="tabpanel">
+          <div class="panel-box panel-box--accent tbl-wrap">
+            <span class="tag-k">IDENTIFICACIÓN DEL EQUIPO (7 MIEMBROS)</span>
+            <h3>Roles en el Sprint 2</h3>
+            <table class="tbl-data">
+              <thead><tr><th>Integrante</th><th>Rol asignado</th></tr></thead>
+              <tbody>
+                <tr><td>Cristian Racero Romero</td><td>Scrum Master / Dev Member</td></tr>
+                <tr><td>Jorge García de Herrera Cortés</td><td>Development Member</td></tr>
+                <tr><td>Eduardo Varela Tovar</td><td>Development Member</td></tr>
+                <tr><td>Raúl de la Fuente García</td><td>Development Member</td></tr>
+                <tr><td>Darío Sanjuán Romero</td><td>Development Member</td></tr>
+                <tr><td>Fernando García Fernández</td><td>Development Member</td></tr>
+                <tr><td>Alejandro García Ruiz</td><td>Development Member</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="tab-panel" id="eq2-tab-reuniones" role="tabpanel" hidden>
+          <div class="panel-box tbl-wrap">
+            <span class="tag-k">SEGUIMIENTO SEMANAL (09:00 – 10:15 · 1 H 15 MIN)</span>
+            <h3>Reuniones y acuerdos del periodo</h3>
             <table class="tbl-data">
               <thead><tr><th>Fecha</th><th>Hito y acuerdos principales</th></tr></thead>
               <tbody>
@@ -424,12 +566,21 @@ body.menu-hidden .deck-show-menu-btn {
 
   <!-- 1.3 · Organización del sprint: Tareas y Evidencias -->
   <section class="scene" id="s-scrum-tareas" data-block="1" data-label="01 · Organización del sprint (2/3)" data-title="Tareas y evidencias del Sprint 2" aria-labelledby="scrum-ta-h">
-    <div class="scene__in cols">
-      <div class="c-7 col-stack" data-a>
-        <div class="panel-box">
-          <span class="tag-k">SPRINT BACKLOG Y ENTREGABLES</span>
-          <h2 id="scrum-ta-h">Distribución de tareas y estado</h2>
-          <div class="tbl-wrap">
+    <div class="scene__in col-stack">
+      <div class="section-head section-head--wide" data-a>
+        <p class="eyebrow">01 · Organización del sprint · Sprint Backlog, entregables y evidencias</p>
+        <h2 id="scrum-ta-h">Distribución de tareas y evidencias del Sprint 2</h2>
+      </div>
+      <div class="tab-group" data-tabs data-a-media>
+        <div class="tab-bar" role="tablist" aria-label="Tareas y evidencias">
+          <button type="button" class="tab-btn" role="tab" aria-selected="true" data-tab-target="ta2-tab-backlog">Backlog y entregables (8 tareas)</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab-target="ta2-tab-trello">Evidencia Trello · Sprint 2</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab-target="ta2-tab-github">Evidencia GitHub · repositorio-ADAP</button>
+        </div>
+        <div class="tab-panel" id="ta2-tab-backlog" role="tabpanel">
+          <div class="panel-box tbl-wrap">
+            <span class="tag-k">SPRINT BACKLOG Y ENTREGABLES</span>
+            <h3>Distribución de tareas y estado</h3>
             <table class="tbl-data">
               <thead><tr><th>Tarea / Entregable</th><th>Responsable(s)</th><th>Prioridad</th><th>Estado</th></tr></thead>
               <tbody>
@@ -445,16 +596,18 @@ body.menu-hidden .deck-show-menu-btn {
             </table>
           </div>
         </div>
-      </div>
-      <div class="c-5 thumbs-col" data-a-media>
-        <button type="button" class="diag-btn" data-lightbox="img/evidencia-trello.png" data-lightbox-alt="Evidencia Tablero Trello · Sprint 2 TurbineH">
-          <img src="img/evidencia-trello.png" alt="Tablero Scrum TurbineH en Trello">
-          <span class="diag-cap"><span>Trello · Sprint 2</span><b>Ampliar ↗</b></span>
-        </button>
-        <button type="button" class="diag-btn" data-lightbox="img/evidencia-github.png" data-lightbox-alt="Evidencia Repositorio GitHub · repositorio-ADAP">
-          <img src="img/evidencia-github.png" alt="Repositorio repositorio-ADAP en GitHub">
-          <span class="diag-cap"><span>GitHub · repositorio-ADAP</span><b>Ampliar ↗</b></span>
-        </button>
+        <div class="tab-panel" id="ta2-tab-trello" role="tabpanel" hidden>
+          <button type="button" class="diag-btn" data-lightbox="img/evidencia-trello.png" data-lightbox-alt="Evidencia Tablero Trello · Sprint 2 TurbineH">
+            <img src="img/evidencia-trello.png" alt="Tablero Scrum TurbineH en Trello">
+            <span class="diag-cap"><span>Trello · Sprint 2</span><b>Clic para ampliar ↗</b></span>
+          </button>
+        </div>
+        <div class="tab-panel" id="ta2-tab-github" role="tabpanel" hidden>
+          <button type="button" class="diag-btn" data-lightbox="img/evidencia-github.png" data-lightbox-alt="Evidencia Repositorio GitHub · repositorio-ADAP">
+            <img src="img/evidencia-github.png" alt="Repositorio repositorio-ADAP en GitHub">
+            <span class="diag-cap"><span>GitHub · repositorio-ADAP</span><b>Clic para ampliar ↗</b></span>
+          </button>
+        </div>
       </div>
     </div>
   </section>
@@ -466,26 +619,34 @@ body.menu-hidden .deck-show-menu-btn {
         <p class="eyebrow">01 · Organización del sprint · Riesgos, revisión y retrospectiva del Sprint 2</p>
         <h2 id="scrum-ri-h">Incidencias resueltas, balance y horizonte Entrega 3</h2>
       </div>
-      <div class="scene-grid-2" data-a-media>
-        <div class="panel-box">
-          <span class="tag-k">RIESGOS MITIGADOS (4 / 4 RESUELTOS)</span>
-          <h3>Incidencias técnicas y organizativas</h3>
-          <ul class="bullets-clean">
-            <li><strong>Disponibilidad puntual en sesiones síncronas:</strong> mitigado mediante redistribución ágil por bloques funcionales y seguimiento asíncrono diario en GitHub y Trello.</li>
-            <li><strong>Anotaciones Spring Boot en el Diagrama de Clases:</strong> refactorizado <span class="mono">class-diagram.puml</span> hacia dominio OO puro, trasladando controladores/servicios/repositorios a componentes y secuencia.</li>
-            <li><strong>Mapeo de herencia de documentos:</strong> consolidadas <span class="mono">Factura</span> y <span class="mono">FacturaRectificativa</span> en <span class="mono">factura</span> con discriminador y FK <span class="mono">id_factura_origen</span>, separando <span class="mono">presupuesto</span>.</li>
-            <li><strong>Saturación visual del modelo físico (24 entidades):</strong> reestructurado a disposición vertical (<span class="mono">top to bottom</span>) con enrutamiento ortogonal (<span class="mono">linetype ortho</span>).</li>
-          </ul>
+      <div class="tab-group" data-tabs data-a-media>
+        <div class="tab-bar" role="tablist" aria-label="Riesgos y retrospectiva">
+          <button type="button" class="tab-btn" role="tab" aria-selected="true" data-tab-target="ri2-tab-riesgos">Riesgos mitigados (4 / 4 resueltos)</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab-target="ri2-tab-retro">Revisión y retrospectiva final</button>
         </div>
-        <div class="panel-box panel-box--accent">
-          <span class="tag-k">REVISIÓN Y RETROSPECTIVA FINAL</span>
-          <h3>Balance, mejoras y horizonte Entrega 3</h3>
-          <ul class="bullets-clean">
-            <li><strong>Logros:</strong> entrega completa y coherente de toda la vista estructural y dinámica, sincronizada al 100% con <span class="mono">FR-01..43</span>, <span class="mono">NFR-01..12</span> y <span class="mono">RB-01..11</span>, más esqueleto funcional Spring Boot (<span class="mono">GET /api/ping</span>).</li>
-            <li><strong>Aspectos positivos:</strong> revisión cruzada entre artefactos que detectó y corrigió a tiempo discrepancias de nombres de métodos, herencia y roles antes del cierre.</li>
-            <li><strong>Acciones de mejora:</strong> fijar desde el día 1 una convención única de nombres de ficheros/métodos y reservar una sesión intermedia para compilar los <span class="mono">.puml</span>.</li>
-            <li><strong>Próximos pasos (Entrega 3):</strong> defender el <strong>Póster II</strong>, implementar los módulos <span class="mono">M1–M5</span> sobre PostgreSQL a partir del DDL y validar bajo carga las 5 hipótesis técnicas (<span class="mono">H-01</span> a <span class="mono">H-05</span>).</li>
-          </ul>
+        <div class="tab-panel" id="ri2-tab-riesgos" role="tabpanel">
+          <div class="panel-box">
+            <span class="tag-k">RIESGOS MITIGADOS (4 / 4 RESUELTOS)</span>
+            <h3>Incidencias técnicas y organizativas</h3>
+            <ul class="bullets-clean">
+              <li><strong>Disponibilidad puntual en sesiones síncronas:</strong> mitigado mediante redistribución ágil por bloques funcionales y seguimiento asíncrono diario en GitHub y Trello.</li>
+              <li><strong>Anotaciones Spring Boot en el Diagrama de Clases:</strong> refactorizado <span class="mono">class-diagram.puml</span> hacia dominio OO puro, trasladando controladores/servicios/repositorios a componentes y secuencia.</li>
+              <li><strong>Mapeo de herencia de documentos:</strong> consolidadas <span class="mono">Factura</span> y <span class="mono">FacturaRectificativa</span> en <span class="mono">factura</span> con discriminador y FK <span class="mono">id_factura_origen</span>, separando <span class="mono">presupuesto</span>.</li>
+              <li><strong>Saturación visual del modelo físico (24 entidades):</strong> reestructurado a disposición vertical (<span class="mono">top to bottom</span>) con enrutamiento ortogonal (<span class="mono">linetype ortho</span>).</li>
+            </ul>
+          </div>
+        </div>
+        <div class="tab-panel" id="ri2-tab-retro" role="tabpanel" hidden>
+          <div class="panel-box panel-box--accent">
+            <span class="tag-k">REVISIÓN Y RETROSPECTIVA FINAL</span>
+            <h3>Balance, mejoras y horizonte Entrega 3</h3>
+            <ul class="bullets-clean">
+              <li><strong>Logros:</strong> entrega completa y coherente de toda la vista estructural y dinámica, sincronizada al 100% con <span class="mono">FR-01..43</span>, <span class="mono">NFR-01..12</span> y <span class="mono">RB-01..11</span>, más esqueleto funcional Spring Boot (<span class="mono">GET /api/ping</span>).</li>
+              <li><strong>Aspectos positivos:</strong> revisión cruzada entre artefactos que detectó y corrigió a tiempo discrepancias de nombres de métodos, herencia y roles antes del cierre.</li>
+              <li><strong>Acciones de mejora:</strong> fijar desde el día 1 una convención única de nombres de ficheros/métodos y reservar una sesión intermedia para compilar los <span class="mono">.puml</span>.</li>
+              <li><strong>Próximos pasos (Entrega 3):</strong> defender el <strong>Póster II</strong>, implementar los módulos <span class="mono">M1–M5</span> sobre PostgreSQL a partir del DDL y validar bajo carga las 5 hipótesis técnicas (<span class="mono">H-01</span> a <span class="mono">H-05</span>).</li>
+            </ul>
+          </div>
         </div>
       </div>
     </div>
@@ -548,30 +709,40 @@ body.menu-hidden .deck-show-menu-btn {
         <p class="eyebrow">03 · Diagrama de Arquitectura y Componentes · 01_arquitectura_componente_v6.puml · Criterio C.11–14</p>
         <h2 id="arq-h">Diagrama de Arquitectura</h2>
       </div>
-      <div class="panel-box" data-a>
-        <p><strong>Monolito modular cliente-servidor en 3 niveles lógicos de uso administrativo interno:</strong> exclusivo para personal autorizado de Turbine (<span class="mono">Usuario Operativo</span>, <span class="mono">Administrador</span> y <span class="mono">Superadministrador</span>, sin portal de clientes). La <strong>Interfaz Web Interna</strong> (HTML/CSS) conecta vía HTTPS/TLS con <strong>API REST / Controladores</strong> (validación, RBAC y API Keys), que junto al <strong>Planificador CRON</strong> (remesas día 1, avisos y disputas) invocan el <strong>Núcleo de Negocio</strong> en <strong>Java 17 / Spring Boot 3.3.4</strong>. Persiste con transacciones ACID y aritmética exacta (<span class="mono">NUMERIC</span>) en <strong>PostgreSQL</strong>, custodia PDFs sellados con <strong>SHA-256</strong> y backups en <strong>Almacenamiento de Archivos</strong>, e integra adaptadores externos con <strong>Brain OS</strong>, <strong>Stripe/Revolut</strong> y <strong>Correo/WhatsApp</strong>.</p>
-      </div>
-      <div class="diag-layout" data-a-media>
-        <button type="button" class="diag-btn" data-puml-target="puml-arq" data-lightbox-alt="Diagrama de Arquitectura del Sistema (TurbineH)">
-          <img data-puml-img="puml-arq" alt="Diagrama de Arquitectura del Sistema TurbineH (renderizado desde .puml)">
-          <span class="diag-status" data-puml-status="puml-arq">Renderizando 01_arquitectura_componente_v6 (.puml → SVG)...</span>
-          <span class="diag-cap"><span>01_arquitectura_componente_v6 · Renderizado automático desde .puml</span><b>Clic para ampliar ↗</b></span>
-        </button>
-        <div class="panel-box panel-box--accent tbl-wrap">
-          <span class="tag-k">CATÁLOGO DE RESPONSABILIDADES · ARQUITECTURA DE ALTO NIVEL</span>
-          <h3>Nodos lógicos, fronteras de seguridad e interfaces</h3>
-          <table class="tbl-data">
-            <thead><tr><th>Componente / Nodo</th><th>Responsabilidad Principal</th><th>Relaciones e Interfaces</th></tr></thead>
-            <tbody>
-              <tr><td>Interfaz Web Interna</td><td>Presentación de datos, formularios operativos/administrativos, bandeja de trabajo, cuadro de mando e importación controlada de CSV y extractos bancarios.</td><td>Comunica exclusivamente con <strong>API REST / Controladores</strong> sobre HTTPS / TLS.</td></tr>
-              <tr><td>API REST / Controladores</td><td>Exposición de endpoints internos (UI) y externos (integraciones), validación sintáctica inicial y control de acceso basado en roles (<strong>RBAC</strong>) y API Keys.</td><td>Conecta Interfaz Web, <strong>Brain OS</strong> (<span class="mono">GET /api/v1/clientes/{id}/estado-baja</span>) y <strong>Stripe / Revolut</strong> con el Núcleo.</td></tr>
-              <tr><td>Planificador de Tareas (CRON)</td><td>Ejecución automatizada y desatendida con cola de trabajos: remesa mensual día 1 (<span class="mono">CU-13</span>), avisos escalonados (<span class="mono">CU-15</span>) y vencimiento de disputas (<span class="mono">CU-16</span>).</td><td>Invoca flujos programados del Núcleo (<span class="mono">TaskSchedulerConfig → FacturacionService</span>).</td></tr>
-              <tr><td>Núcleo de Negocio</td><td>Implementación de reglas de dominio (<span class="mono">RB-01..RB-11</span>), flujos de aprobación, cálculos financieros y orquestación transaccional en módulos <span class="mono">M1–M5</span>.</td><td>Consume <strong>PostgreSQL</strong>, <strong>Almacenamiento de Archivos</strong> y adaptadores de mensajería.</td></tr>
-              <tr><td>Base de Datos Relacional (PostgreSQL)</td><td>Persistencia transaccional con integridad referencial, aritmética decimal exacta (<span class="mono">NUMERIC / BigDecimal</span>), bloqueo optimista (<span class="mono">version_concurrencia</span>), borrado lógico a 5 años y auditoría <em>append-only</em> (<span class="mono">NFR-09</span>).</td><td>Accedida por el Núcleo de Negocio mediante JDBC / ORM (JPA / Hibernate).</td></tr>
-              <tr><td>Almacenamiento de Archivos</td><td>Custodia cifrada e inmutable de PDFs legales sellados con huella <strong>SHA-256</strong> (<span class="mono">hash_integridad_pdf</span>), justificantes y paquetes ZIP de gestoría, con backups y pruebas de restauración aisladas (<span class="mono">FR-03</span>).</td><td>Lectura y escritura controlada desde el Núcleo de Negocio.</td></tr>
-              <tr><td>Servicios Externos / Simulados</td><td><strong>Brain OS</strong> (consulta de estado y bajas), <strong>Stripe / Revolut</strong> (webhooks simulados de cobro y extractos) y <strong>Correo / WhatsApp</strong> (envío de facturas y avisos previo consentimiento).</td><td>Integrados mediante API REST (entradas) y SMTP / API de mensajería (salidas).</td></tr>
-            </tbody>
-          </table>
+      <div class="tab-group" data-tabs data-a-media>
+        <div class="tab-bar" role="tablist" aria-label="Vista de Arquitectura">
+          <button type="button" class="tab-btn" role="tab" aria-selected="true" data-tab-target="arq-tab-diag">Resumen y Diagrama de Arquitectura</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab-target="arq-tab-cat">Catálogo de responsabilidades (7 nodos)</button>
+        </div>
+        <div class="tab-panel" id="arq-tab-diag" role="tabpanel">
+          <div class="col-stack" style="display:flex;flex-direction:column;gap:20px;">
+            <div class="panel-box">
+              <p><strong>Monolito modular cliente-servidor en 3 niveles lógicos de uso administrativo interno:</strong> exclusivo para personal autorizado de Turbine (<span class="mono">Usuario Operativo</span>, <span class="mono">Administrador</span> y <span class="mono">Superadministrador</span>, sin portal de clientes). La <strong>Interfaz Web Interna</strong> (HTML/CSS) conecta vía HTTPS/TLS con <strong>API REST / Controladores</strong> (validación, RBAC y API Keys), que junto al <strong>Planificador CRON</strong> (remesas día 1, avisos y disputas) invocan el <strong>Núcleo de Negocio</strong> en <strong>Java 17 / Spring Boot 3.3.4</strong>. Persiste con transacciones ACID y aritmética exacta (<span class="mono">NUMERIC</span>) en <strong>PostgreSQL</strong>, custodia PDFs sellados con <strong>SHA-256</strong> y backups en <strong>Almacenamiento de Archivos</strong>, e integra adaptadores externos con <strong>Brain OS</strong>, <strong>Stripe/Revolut</strong> y <strong>Correo/WhatsApp</strong>.</p>
+            </div>
+            <button type="button" class="diag-btn" data-puml-target="puml-arq" data-lightbox-alt="Diagrama de Arquitectura del Sistema (TurbineH)">
+              <img data-puml-img="puml-arq" alt="Diagrama de Arquitectura del Sistema TurbineH (renderizado desde .puml)">
+              <span class="diag-status" data-puml-status="puml-arq">Renderizando 01_arquitectura_componente_v6 (.puml → SVG)...</span>
+              <span class="diag-cap"><span>01_arquitectura_componente_v6 · Renderizado automático desde .puml</span><b>Clic para ampliar ↗</b></span>
+            </button>
+          </div>
+        </div>
+        <div class="tab-panel" id="arq-tab-cat" role="tabpanel" hidden>
+          <div class="panel-box panel-box--accent tbl-wrap">
+            <span class="tag-k">CATÁLOGO DE RESPONSABILIDADES · ARQUITECTURA DE ALTO NIVEL</span>
+            <h3>Nodos lógicos, fronteras de seguridad e interfaces</h3>
+            <table class="tbl-data">
+              <thead><tr><th>Componente / Nodo</th><th>Responsabilidad Principal</th><th>Relaciones e Interfaces</th></tr></thead>
+              <tbody>
+                <tr><td>Interfaz Web Interna</td><td>Presentación de datos, formularios operativos/administrativos, bandeja de trabajo, cuadro de mando e importación controlada de CSV y extractos bancarios.</td><td>Comunica exclusivamente con <strong>API REST / Controladores</strong> sobre HTTPS / TLS.</td></tr>
+                <tr><td>API REST / Controladores</td><td>Exposición de endpoints internos (UI) y externos (integraciones), validación sintáctica inicial y control de acceso basado en roles (<strong>RBAC</strong>) y API Keys.</td><td>Conecta Interfaz Web, <strong>Brain OS</strong> (<span class="mono">GET /api/v1/clientes/{id}/estado-baja</span>) y <strong>Stripe / Revolut</strong> con el Núcleo.</td></tr>
+                <tr><td>Planificador de Tareas (CRON)</td><td>Ejecución automatizada y desatendida con cola de trabajos: remesa mensual día 1 (<span class="mono">CU-13</span>), avisos escalonados (<span class="mono">CU-15</span>) y vencimiento de disputas (<span class="mono">CU-16</span>).</td><td>Invoca flujos programados del Núcleo (<span class="mono">TaskSchedulerConfig → FacturacionService</span>).</td></tr>
+                <tr><td>Núcleo de Negocio</td><td>Implementación de reglas de dominio (<span class="mono">RB-01..RB-11</span>), flujos de aprobación, cálculos financieros y orquestación transaccional en módulos <span class="mono">M1–M5</span>.</td><td>Consume <strong>PostgreSQL</strong>, <strong>Almacenamiento de Archivos</strong> y adaptadores de mensajería.</td></tr>
+                <tr><td>Base de Datos Relacional (PostgreSQL)</td><td>Persistencia transaccional con integridad referencial, aritmética decimal exacta (<span class="mono">NUMERIC / BigDecimal</span>), bloqueo optimista (<span class="mono">version_concurrencia</span>), borrado lógico a 5 años y auditoría <em>append-only</em> (<span class="mono">NFR-09</span>).</td><td>Accedida por el Núcleo de Negocio mediante JDBC / ORM (JPA / Hibernate).</td></tr>
+                <tr><td>Almacenamiento de Archivos</td><td>Custodia cifrada e inmutable de PDFs legales sellados con huella <strong>SHA-256</strong> (<span class="mono">hash_integridad_pdf</span>), justificantes y paquetes ZIP de gestoría, con backups y pruebas de restauración aisladas (<span class="mono">FR-03</span>).</td><td>Lectura y escritura controlada desde el Núcleo de Negocio.</td></tr>
+                <tr><td>Servicios Externos / Simulados</td><td><strong>Brain OS</strong> (consulta de estado y bajas), <strong>Stripe / Revolut</strong> (webhooks simulados de cobro y extractos) y <strong>Correo / WhatsApp</strong> (envío de facturas y avisos previo consentimiento).</td><td>Integrados mediante API REST (entradas) y SMTP / API de mensajería (salidas).</td></tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>
@@ -605,29 +776,39 @@ body.menu-hidden .deck-show-menu-btn {
         <p class="eyebrow">03 · Diagrama de Arquitectura y Componentes · 02_componentes_v6.puml · Criterio C.11–14 &amp; E</p>
         <h2 id="comp-h">Diagrama de Componentes</h2>
       </div>
-      <div class="panel-box" data-a>
-        <p><strong>Descomposición acíclica en 5 módulos cohesivos (<span class="mono">M1–M5</span>) y servicios transversales:</strong> <strong>M1 · Configuración y Usuarios</strong> (<span class="mono">CFG, USR, CAT</span>) gobierna parámetros, roles RBAC y catálogo; <strong>M2 · Clientes y Suscripciones</strong> (<span class="mono">CLI, SUB, BAJA</span>) gestiona altas, prorrateos y bajas de Brain OS; <strong>M3 · Facturación</strong> (<span class="mono">QUO, INV, APR, RUN</span>) controla presupuestos, facturas, rectificativas, aprobaciones <span class="mono">RB-06</span> y remesas día 1; <strong>M4 · Cobros e Impagos</strong> (<span class="mono">REC, DUN, DIS</span>) resuelve conciliaciones, sobrepagos, recobros y disputas; y <strong>M5 · Operativa e Informes</strong> (<span class="mono">INBOX, DASH, CLOSE</span>) cubre bandeja diaria, KPIs y cierre ZIP para gestoría (solo lectura sobre <span class="mono">M2–M4</span>), apoyados transversalmente por <strong>Auditoría <em>append-only</em></strong>, <strong>Idempotencia</strong> y <span class="mono">BigDecimal</span>.</p>
-      </div>
-      <div class="diag-layout" data-a-media>
-        <button type="button" class="diag-btn" data-puml-target="puml-comp" data-lightbox-alt="Diagrama de Componentes del Núcleo de Negocio (M1–M5)">
-          <img data-puml-img="puml-comp" alt="Diagrama de Componentes del Núcleo de Negocio TurbineH (renderizado desde .puml)">
-          <span class="diag-status" data-puml-status="puml-comp">Renderizando 02_componentes_v6 (.puml → SVG)...</span>
-          <span class="diag-cap"><span>02_componentes_v6 · Renderizado automático desde .puml</span><b>Clic para ampliar ↗</b></span>
-        </button>
-        <div class="panel-box tbl-wrap">
-          <span class="tag-k">DESCOMPOSICIÓN INTERNA DEL NÚCLEO SPRING BOOT</span>
-          <h3>Módulos funcionales (M1–M5), servicios y dependencias (<span class="mono">«use»</span>)</h3>
-          <table class="tbl-data">
-            <thead><tr><th>Módulo / Subcomponentes</th><th>Servicio en Diseño</th><th>Responsabilidad Funcional y Dependencias</th></tr></thead>
-            <tbody>
-              <tr><td>M1 · Configuración y usuarios<br><span class="mono muted">CFG, USR, CAT</span></td><td><span class="mono">ConfiguracionService</span><br><span class="muted">(G1 / DS-01)</span></td><td>Parámetros globales y sandbox (<span class="mono">CU-01</span>), usuarios internos, roles RBAC y delegaciones temporales (<span class="mono">CU-02</span>), y catálogo de conceptos/tramos (<span class="mono">CU-03</span>). Consultado por <span class="mono">M2–M4</span>; registra auditoría inmutable.</td></tr>
-              <tr><td>M2 · Clientes y suscripciones<br><span class="mono muted">CLI, SUB, BAJA</span></td><td><span class="mono">ClienteService</span> / <span class="mono">IntegracionExternaService</span><br><span class="muted">(G2, G5 / DS-02, DS-05)</span></td><td>Alta y mantenimiento de clientes/contactos (<span class="mono">CU-04..06</span>), ciclo de suscripciones y prorrateo (<span class="mono">CU-07</span>), y bajas desde Brain OS verificando deuda viva y retención 5 años (<span class="mono">CU-08</span>). <span class="mono">CLI → SUB → INV / APR</span>.</td></tr>
-              <tr><td>M3 · Facturación<br><span class="mono muted">QUO, INV, APR, RUN</span></td><td><span class="mono">FacturacionService</span><br><span class="muted">(G3, G4 / DS-03, DS-04)</span></td><td>Presupuestos y conversión (<span class="mono">CU-09</span>), emisión de facturas/rectificativas (<span class="mono">CU-10, CU-12</span>), aprobaciones con segregación <span class="mono">RB-06</span> (<span class="mono">CU-11</span>) y remesa mensual día 1 (<span class="mono">CU-13</span>). <span class="mono">INV</span> valida en <span class="mono">APR</span> y periodo abierto en <span class="mono">CLOSE</span>.</td></tr>
-              <tr><td>M4 · Cobros e impagos<br><span class="mono muted">REC, DUN, DIS</span></td><td><span class="mono">IntegracionExternaService</span> / <span class="mono">FacturacionService</span><br><span class="muted">(G4, G5 / DS-04, DS-05)</span></td><td>Conciliación de cobros, pagos parciales, excedentes a saldo a favor y reversiones (<span class="mono">CU-14</span>), avisos escalonados (<span class="mono">CU-15</span>) y disputas (<span class="mono">RB-11</span>, <span class="mono">CU-16</span>). <span class="mono">REC</span> actualiza <span class="mono">INV</span>; <span class="mono">DIS</span> pausa avisos en <span class="mono">DUN</span>.</td></tr>
-              <tr><td>M5 · Operativa e informes<br><span class="mono muted">INBOX, DASH, CLOSE</span></td><td><span class="mono">InformesCierreService</span><br><span class="muted">(G6 / DS-06)</span></td><td>Bandeja de trabajo diaria y alertas (<span class="mono">CU-17</span>), cuadro de mando e informes (<span class="mono">CU-18</span>) y cierre contable con paquete ZIP para gestoría (<span class="mono">CU-19</span>). Consulta <span class="mono">M2–M4</span> en solo lectura y bloquea periodos.</td></tr>
-              <tr><td>Servicios Transversales</td><td><span class="mono">LogAuditoria</span> y utilidades</td><td>Auditoría inmutable <em>append-only</em> (<span class="mono">NFR-09</span>), control de idempotencia (<span class="mono">NFR-05</span>), notificaciones internas y aritmética exacta (<span class="mono">BigDecimal</span>) invocados por todo el núcleo.</td></tr>
-            </tbody>
-          </table>
+      <div class="tab-group" data-tabs data-a-media>
+        <div class="tab-bar" role="tablist" aria-label="Vista de Componentes">
+          <button type="button" class="tab-btn" role="tab" aria-selected="true" data-tab-target="comp-tab-diag">Resumen y Diagrama de Componentes</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab-target="comp-tab-mod">Módulos funcionales M1–M5 y dependencias</button>
+        </div>
+        <div class="tab-panel" id="comp-tab-diag" role="tabpanel">
+          <div class="col-stack" style="display:flex;flex-direction:column;gap:20px;">
+            <div class="panel-box">
+              <p><strong>Descomposición acíclica en 5 módulos cohesivos (<span class="mono">M1–M5</span>) y servicios transversales:</strong> <strong>M1 · Configuración y Usuarios</strong> (<span class="mono">CFG, USR, CAT</span>) gobierna parámetros, roles RBAC y catálogo; <strong>M2 · Clientes y Suscripciones</strong> (<span class="mono">CLI, SUB, BAJA</span>) gestiona altas, prorrateos y bajas de Brain OS; <strong>M3 · Facturación</strong> (<span class="mono">QUO, INV, APR, RUN</span>) controla presupuestos, facturas, rectificativas, aprobaciones <span class="mono">RB-06</span> y remesas día 1; <strong>M4 · Cobros e Impagos</strong> (<span class="mono">REC, DUN, DIS</span>) resuelve conciliaciones, sobrepagos, recobros y disputas; y <strong>M5 · Operativa e Informes</strong> (<span class="mono">INBOX, DASH, CLOSE</span>) cubre bandeja diaria, KPIs y cierre ZIP para gestoría (solo lectura sobre <span class="mono">M2–M4</span>), apoyados transversalmente por <strong>Auditoría <em>append-only</em></strong>, <strong>Idempotencia</strong> y <span class="mono">BigDecimal</span>.</p>
+            </div>
+            <button type="button" class="diag-btn" data-puml-target="puml-comp" data-lightbox-alt="Diagrama de Componentes del Núcleo de Negocio (M1–M5)">
+              <img data-puml-img="puml-comp" alt="Diagrama de Componentes del Núcleo de Negocio TurbineH (renderizado desde .puml)">
+              <span class="diag-status" data-puml-status="puml-comp">Renderizando 02_componentes_v6 (.puml → SVG)...</span>
+              <span class="diag-cap"><span>02_componentes_v6 · Renderizado automático desde .puml</span><b>Clic para ampliar ↗</b></span>
+            </button>
+          </div>
+        </div>
+        <div class="tab-panel" id="comp-tab-mod" role="tabpanel" hidden>
+          <div class="panel-box tbl-wrap">
+            <span class="tag-k">DESCOMPOSICIÓN INTERNA DEL NÚCLEO SPRING BOOT</span>
+            <h3>Módulos funcionales (M1–M5), servicios y dependencias (<span class="mono">«use»</span>)</h3>
+            <table class="tbl-data">
+              <thead><tr><th>Módulo / Subcomponentes</th><th>Servicio en Diseño</th><th>Responsabilidad Funcional y Dependencias</th></tr></thead>
+              <tbody>
+                <tr><td>M1 · Configuración y usuarios<br><span class="mono muted">CFG, USR, CAT</span></td><td><span class="mono">ConfiguracionService</span><br><span class="muted">(G1 / DS-01)</span></td><td>Parámetros globales y sandbox (<span class="mono">CU-01</span>), usuarios internos, roles RBAC y delegaciones temporales (<span class="mono">CU-02</span>), y catálogo de conceptos/tramos (<span class="mono">CU-03</span>). Consultado por <span class="mono">M2–M4</span>; registra auditoría inmutable.</td></tr>
+                <tr><td>M2 · Clientes y suscripciones<br><span class="mono muted">CLI, SUB, BAJA</span></td><td><span class="mono">ClienteService</span> / <span class="mono">IntegracionExternaService</span><br><span class="muted">(G2, G5 / DS-02, DS-05)</span></td><td>Alta y mantenimiento de clientes/contactos (<span class="mono">CU-04..06</span>), ciclo de suscripciones y prorrateo (<span class="mono">CU-07</span>), y bajas desde Brain OS verificando deuda viva y retención 5 años (<span class="mono">CU-08</span>). <span class="mono">CLI → SUB → INV / APR</span>.</td></tr>
+                <tr><td>M3 · Facturación<br><span class="mono muted">QUO, INV, APR, RUN</span></td><td><span class="mono">FacturacionService</span><br><span class="muted">(G3, G4 / DS-03, DS-04)</span></td><td>Presupuestos y conversión (<span class="mono">CU-09</span>), emisión de facturas/rectificativas (<span class="mono">CU-10, CU-12</span>), aprobaciones con segregación <span class="mono">RB-06</span> (<span class="mono">CU-11</span>) y remesa mensual día 1 (<span class="mono">CU-13</span>). <span class="mono">INV</span> valida en <span class="mono">APR</span> y periodo abierto en <span class="mono">CLOSE</span>.</td></tr>
+                <tr><td>M4 · Cobros e impagos<br><span class="mono muted">REC, DUN, DIS</span></td><td><span class="mono">IntegracionExternaService</span> / <span class="mono">FacturacionService</span><br><span class="muted">(G4, G5 / DS-04, DS-05)</span></td><td>Conciliación de cobros, pagos parciales, excedentes a saldo a favor y reversiones (<span class="mono">CU-14</span>), avisos escalonados (<span class="mono">CU-15</span>) y disputas (<span class="mono">RB-11</span>, <span class="mono">CU-16</span>). <span class="mono">REC</span> actualiza <span class="mono">INV</span>; <span class="mono">DIS</span> pausa avisos en <span class="mono">DUN</span>.</td></tr>
+                <tr><td>M5 · Operativa e informes<br><span class="mono muted">INBOX, DASH, CLOSE</span></td><td><span class="mono">InformesCierreService</span><br><span class="muted">(G6 / DS-06)</span></td><td>Bandeja de trabajo diaria y alertas (<span class="mono">CU-17</span>), cuadro de mando e informes (<span class="mono">CU-18</span>) y cierre contable con paquete ZIP para gestoría (<span class="mono">CU-19</span>). Consulta <span class="mono">M2–M4</span> en solo lectura y bloquea periodos.</td></tr>
+                <tr><td>Servicios Transversales</td><td><span class="mono">LogAuditoria</span> y utilidades</td><td>Auditoría inmutable <em>append-only</em> (<span class="mono">NFR-09</span>), control de idempotencia (<span class="mono">NFR-05</span>), notificaciones internas y aritmética exacta (<span class="mono">BigDecimal</span>) invocados por todo el núcleo.</td></tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>
@@ -640,39 +821,52 @@ body.menu-hidden .deck-show-menu-btn {
         <p class="eyebrow">03 · Diagrama de Arquitectura y Componentes · Matriz de trazabilidad completa (19 CU) y Bloque E Rúbrica</p>
         <h2 id="comp-tr-h">Grupos funcionales G1–G6 y cadenas de trazabilidad E2E</h2>
       </div>
-      <div class="panel-box tbl-wrap" data-a>
-        <table class="tbl-data">
-          <thead><tr><th>Grupo Funcional</th><th>Casos de Uso</th><th>Módulo(s)</th><th>Secuencia</th><th>Infraestructura Implicada</th></tr></thead>
-          <tbody>
-            <tr><td>G1 · Gobernanza y Catálogo</td><td><span class="mono">CU-01, CU-02, CU-03</span></td><td><strong>M1</strong> (<span class="mono">CFG, USR, CAT</span>)</td><td><span class="mono">DS-01.puml</span></td><td>UI Web, API REST (RBAC Superadmin/Admin), <span class="mono">ConfiguracionService</span>, PostgreSQL (<span class="mono">log_auditoria</span>), Archivos (backups <span class="mono">FR-03</span>).</td></tr>
-            <tr><td>G2 · Clientes y Suscripciones</td><td><span class="mono">CU-04, CU-05, CU-06, CU-07</span></td><td><strong>M2</strong> (<span class="mono">CLI, SUB</span>) + <strong>M3</strong> (<span class="mono">APR</span>)</td><td><span class="mono">DS-02.puml</span></td><td>UI Web, API REST, <span class="mono">ClienteService</span>, PostgreSQL (<span class="mono">cliente, suscripcion, tramo_tarifario, solicitud_aprobacion</span>).</td></tr>
-            <tr><td>G3 · Documentos Comerciales</td><td><span class="mono">CU-09, CU-10, CU-11, CU-12</span></td><td><strong>M3</strong> (<span class="mono">QUO, INV, APR</span>)</td><td><span class="mono">DS-03.puml</span></td><td>UI Web, API REST, <span class="mono">FacturacionService</span>, PostgreSQL (<span class="mono">factura, periodo_contable, solicitud_aprobacion</span>), PDF + SHA-256.</td></tr>
-            <tr><td>G4 · Automatización y Recobros</td><td><span class="mono">CU-13, CU-15, CU-16</span></td><td><strong>M3</strong> (<span class="mono">RUN</span>) + <strong>M4</strong> (<span class="mono">DUN, DIS</span>)</td><td><span class="mono">DS-04.puml</span></td><td>Planificador CRON, <span class="mono">FacturacionService</span>, PostgreSQL (<span class="mono">remesa, factura, incidencia</span>), Correo / WhatsApp, Archivos.</td></tr>
-            <tr><td>G5 · Integraciones Externas</td><td><span class="mono">CU-08, CU-14</span></td><td><strong>M2</strong> (<span class="mono">BAJA</span>) + <strong>M4</strong> (<span class="mono">REC</span>)</td><td><span class="mono">DS-05.puml</span></td><td>API REST (API Key/Token), <span class="mono">IntegracionExternaService</span>, Brain OS, Stripe/Revolut, PostgreSQL (<span class="mono">movimiento_cobro, conciliacion, cliente</span>).</td></tr>
-            <tr><td>G6 · Operativa e Informes</td><td><span class="mono">CU-17, CU-18, CU-19</span></td><td><strong>M5</strong> (<span class="mono">INBOX, DASH, CLOSE</span>)</td><td><span class="mono">DS-06.puml</span></td><td>UI Web, API REST, <span class="mono">InformesCierreService</span>, PostgreSQL (<span class="mono">tarea_bandeja, factura, periodo_contable</span>), Archivos (ZIP gestoría).</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <div class="scene-grid-2" data-a-media>
-        <div class="panel-box panel-box--accent">
-          <span class="tag-k">BLOQUE E RÚBRICA · CADENA DE TRAZABILIDAD 1 (FLUJO CON EXCEPCIÓN RB-06)</span>
-          <h3>Emisión de factura fuera de umbral y aprobación</h3>
-          <ul class="bullets-clean">
-            <li><strong>Requisitos y Reglas:</strong> <span class="mono">FR-22, FR-23, FR-25</span> y regla de segregación de funciones <span class="mono">RB-06</span> (<span class="mono">idAdmin != idUser</span>).</li>
-            <li><strong>Casos de Uso:</strong> <span class="mono">CU-10</span> (Emitir factura) + <span class="mono">«extend» CU-11</span> (Aprobar excepción).</li>
-            <li><strong>Clases y Operaciones (<span class="mono">class-diagram.puml</span>):</strong> <span class="mono">PeriodoContable</span>, <span class="mono">Factura.calcularTotal()</span>, <span class="mono">SolicitudAprobacion.aprobar(aprobador)</span>, <span class="mono">LogAuditoria</span>.</li>
-            <li><strong>Flujo Dinámico y Módulo:</strong> <span class="mono">DS-03.puml</span> (bloque <span class="mono">alt [supera el umbral]</span>) → <span class="mono">FacturacionService</span> en <strong>M3 (<span class="mono">INV, APR</span>)</strong> + tablas <span class="mono">factura, solicitud_aprobacion, log_auditoria</span> (<span class="mono">CHECK RB-06</span>). <strong>Resultado: 100% Coherente.</strong></li>
-          </ul>
+      <div class="tab-group" data-tabs data-a-media>
+        <div class="tab-bar" role="tablist" aria-label="Trazabilidad G1-G6 y Cadenas E2E">
+          <button type="button" class="tab-btn" role="tab" aria-selected="true" data-tab-target="ctr-tab-g16">Grupos funcionales G1–G6 (19 CU)</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab-target="ctr-tab-e2e1">Cadena E2E 1 · Excepción RB-06</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab-target="ctr-tab-e2e2">Cadena E2E 2 · Baja API Brain OS</button>
         </div>
-        <div class="panel-box">
-          <span class="tag-k">BLOQUE E RÚBRICA · CADENA DE TRAZABILIDAD 2 (INTEGRACIÓN API + RETENCIÓN)</span>
-          <h3>Solicitud de baja externa desde Brain OS con deuda / retención 5 años</h3>
-          <ul class="bullets-clean">
-            <li><strong>Requisitos y Reglas:</strong> <span class="mono">FR-16, NFR-07</span> (retención legal 5 años), <span class="mono">RB-08</span> (corte inmediato de cuotas futuras), <span class="mono">RB-10</span> (sin borrado físico).</li>
-            <li><strong>Caso de Uso:</strong> <span class="mono">CU-08</span> (Gestionar estado de baja vía API REST).</li>
-            <li><strong>Clases y Operaciones (<span class="mono">class-diagram.puml</span>):</strong> <span class="mono">Suscripcion.darDeBaja()</span>, <span class="mono">Cliente.calcularDeudaViva()</span>, <span class="mono">Cliente.aplicarBorradoLogico()</span>, <span class="mono">LogAuditoria</span>.</li>
-            <li><strong>Flujo Dinámico y Módulo:</strong> <span class="mono">DS-05.puml</span> (bifurcación <span class="mono">alt [deudaViva == 0]</span> vs. <span class="mono">[deudaViva &gt; 0]</span>) → <span class="mono">IntegracionExternaService</span> en <strong>M2 (<span class="mono">BAJA</span>)</strong> + tablas <span class="mono">cliente, suscripcion, factura</span>. <strong>Resultado: 100% Coherente.</strong></li>
-          </ul>
+        <div class="tab-panel" id="ctr-tab-g16" role="tabpanel">
+          <div class="panel-box tbl-wrap">
+            <span class="tag-k">MATRIZ DE TRAZABILIDAD COMPLETA (G1–G6)</span>
+            <h3>Vinculación de casos de uso con módulos, secuencias e infraestructura</h3>
+            <table class="tbl-data">
+              <thead><tr><th>Grupo Funcional</th><th>Casos de Uso</th><th>Módulo(s)</th><th>Secuencia</th><th>Infraestructura Implicada</th></tr></thead>
+              <tbody>
+                <tr><td>G1 · Gobernanza y Catálogo</td><td><span class="mono">CU-01, CU-02, CU-03</span></td><td><strong>M1</strong> (<span class="mono">CFG, USR, CAT</span>)</td><td><span class="mono">DS-01.puml</span></td><td>UI Web, API REST (RBAC Superadmin/Admin), <span class="mono">ConfiguracionService</span>, PostgreSQL (<span class="mono">log_auditoria</span>), Archivos (backups <span class="mono">FR-03</span>).</td></tr>
+                <tr><td>G2 · Clientes y Suscripciones</td><td><span class="mono">CU-04, CU-05, CU-06, CU-07</span></td><td><strong>M2</strong> (<span class="mono">CLI, SUB</span>) + <strong>M3</strong> (<span class="mono">APR</span>)</td><td><span class="mono">DS-02.puml</span></td><td>UI Web, API REST, <span class="mono">ClienteService</span>, PostgreSQL (<span class="mono">cliente, suscripcion, tramo_tarifario, solicitud_aprobacion</span>).</td></tr>
+                <tr><td>G3 · Documentos Comerciales</td><td><span class="mono">CU-09, CU-10, CU-11, CU-12</span></td><td><strong>M3</strong> (<span class="mono">QUO, INV, APR</span>)</td><td><span class="mono">DS-03.puml</span></td><td>UI Web, API REST, <span class="mono">FacturacionService</span>, PostgreSQL (<span class="mono">factura, periodo_contable, solicitud_aprobacion</span>), PDF + SHA-256.</td></tr>
+                <tr><td>G4 · Automatización y Recobros</td><td><span class="mono">CU-13, CU-15, CU-16</span></td><td><strong>M3</strong> (<span class="mono">RUN</span>) + <strong>M4</strong> (<span class="mono">DUN, DIS</span>)</td><td><span class="mono">DS-04.puml</span></td><td>Planificador CRON, <span class="mono">FacturacionService</span>, PostgreSQL (<span class="mono">remesa, factura, incidencia</span>), Correo / WhatsApp, Archivos.</td></tr>
+                <tr><td>G5 · Integraciones Externas</td><td><span class="mono">CU-08, CU-14</span></td><td><strong>M2</strong> (<span class="mono">BAJA</span>) + <strong>M4</strong> (<span class="mono">REC</span>)</td><td><span class="mono">DS-05.puml</span></td><td>API REST (API Key/Token), <span class="mono">IntegracionExternaService</span>, Brain OS, Stripe/Revolut, PostgreSQL (<span class="mono">movimiento_cobro, conciliacion, cliente</span>).</td></tr>
+                <tr><td>G6 · Operativa e Informes</td><td><span class="mono">CU-17, CU-18, CU-19</span></td><td><strong>M5</strong> (<span class="mono">INBOX, DASH, CLOSE</span>)</td><td><span class="mono">DS-06.puml</span></td><td>UI Web, API REST, <span class="mono">InformesCierreService</span>, PostgreSQL (<span class="mono">tarea_bandeja, factura, periodo_contable</span>), Archivos (ZIP gestoría).</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="tab-panel" id="ctr-tab-e2e1" role="tabpanel" hidden>
+          <div class="panel-box panel-box--accent">
+            <span class="tag-k">BLOQUE E RÚBRICA · CADENA DE TRAZABILIDAD 1 (FLUJO CON EXCEPCIÓN RB-06)</span>
+            <h3>Emisión de factura fuera de umbral y aprobación</h3>
+            <ul class="bullets-clean">
+              <li><strong>Requisitos y Reglas:</strong> <span class="mono">FR-22, FR-23, FR-25</span> y regla de segregación de funciones <span class="mono">RB-06</span> (<span class="mono">idAdmin != idUser</span>).</li>
+              <li><strong>Casos de Uso:</strong> <span class="mono">CU-10</span> (Emitir factura) + <span class="mono">«extend» CU-11</span> (Aprobar excepción).</li>
+              <li><strong>Clases y Operaciones (<span class="mono">class-diagram.puml</span>):</strong> <span class="mono">PeriodoContable</span>, <span class="mono">Factura.calcularTotal()</span>, <span class="mono">SolicitudAprobacion.aprobar(aprobador)</span>, <span class="mono">LogAuditoria</span>.</li>
+              <li><strong>Flujo Dinámico y Módulo:</strong> <span class="mono">DS-03.puml</span> (bloque <span class="mono">alt [supera el umbral]</span>) → <span class="mono">FacturacionService</span> en <strong>M3 (<span class="mono">INV, APR</span>)</strong> + tablas <span class="mono">factura, solicitud_aprobacion, log_auditoria</span> (<span class="mono">CHECK RB-06</span>). <strong>Resultado: 100% Coherente.</strong></li>
+            </ul>
+          </div>
+        </div>
+        <div class="tab-panel" id="ctr-tab-e2e2" role="tabpanel" hidden>
+          <div class="panel-box">
+            <span class="tag-k">BLOQUE E RÚBRICA · CADENA DE TRAZABILIDAD 2 (INTEGRACIÓN API + RETENCIÓN)</span>
+            <h3>Solicitud de baja externa desde Brain OS con deuda / retención 5 años</h3>
+            <ul class="bullets-clean">
+              <li><strong>Requisitos y Reglas:</strong> <span class="mono">FR-16, NFR-07</span> (retención legal 5 años), <span class="mono">RB-08</span> (corte inmediato de cuotas futuras), <span class="mono">RB-10</span> (sin borrado físico).</li>
+              <li><strong>Caso de Uso:</strong> <span class="mono">CU-08</span> (Gestionar estado de baja vía API REST).</li>
+              <li><strong>Clases y Operaciones (<span class="mono">class-diagram.puml</span>):</strong> <span class="mono">Suscripcion.darDeBaja()</span>, <span class="mono">Cliente.calcularDeudaViva()</span>, <span class="mono">Cliente.aplicarBorradoLogico()</span>, <span class="mono">LogAuditoria</span>.</li>
+              <li><strong>Flujo Dinámico y Módulo:</strong> <span class="mono">DS-05.puml</span> (bifurcación <span class="mono">alt [deudaViva == 0]</span> vs. <span class="mono">[deudaViva &gt; 0]</span>) → <span class="mono">IntegracionExternaService</span> en <strong>M2 (<span class="mono">BAJA</span>)</strong> + tablas <span class="mono">cliente, suscripcion, factura</span>. <strong>Resultado: 100% Coherente.</strong></li>
+            </ul>
+          </div>
         </div>
       </div>
     </div>
@@ -685,15 +879,25 @@ body.menu-hidden .deck-show-menu-btn {
         <p class="eyebrow">04 · Diagrama Clases · Diseño estructural · TurbineH_DiagramaClases_Dominio_Final.puml · Criterio A.01–05</p>
         <h2 id="clases-h">Diagrama de Clases del Dominio</h2>
       </div>
-      <div class="panel-box" data-a>
-        <p><strong>Modelo de dominio orientado a objetos puro (22 clases y 4 enumerados, sin anotaciones Spring/JPA):</strong> estructurado en tres niveles cohesivos sin clases "Dios" (la orquestación transaccional recae en los 5 servicios de <span class="mono">DS-01..06</span>): <strong>1) Gobernanza</strong> (<span class="mono">ConfiguracionSistema</span>, <span class="mono">TramoTarifario</span>, <span class="mono">Usuario</span>, <span class="mono">Delegacion</span>); <strong>2) Clientes y Suscripciones</strong> (<span class="mono">Cliente</span> con composición 1:1 sobre <span class="mono">DatosFiscales</span>, clase de asociación <span class="mono">ContactoCliente</span> para roles y consentimiento WhatsApp, y <span class="mono">Suscripcion</span> con <span class="mono">calcularProrrateo()</span>); y <strong>3) Documentos y Cobros</strong>, articulado en torno a la clase abstracta <span class="mono">DocumentoComercial</span> (<span class="mono">Presupuesto</span>, <span class="mono">Factura</span>, <span class="mono">FacturaRectificativa</span>), <span class="mono">SolicitudAprobacion</span>, <span class="mono">PeriodoContable</span>, <span class="mono">Remesa</span>, <span class="mono">Conciliacion</span>, <span class="mono">Incidencia</span> y <span class="mono">LogAuditoria</span>, usando <span class="mono">BigDecimal</span> y <span class="mono">versionConcurrencia</span>.</p>
-      </div>
-      <div data-a-media>
-        <button type="button" class="diag-btn" data-puml-target="puml-clases" data-lightbox-alt="Diagrama UML de Clases del Dominio (TurbineH)">
-          <img data-puml-img="puml-clases" alt="Diagrama UML de Clases del Dominio TurbineH (renderizado desde .puml)">
-          <span class="diag-status" data-puml-status="puml-clases">Renderizando TurbineH_DiagramaClases_Dominio_Final (.puml → SVG)...</span>
-          <span class="diag-cap"><span>TurbineH_DiagramaClases_Dominio_Final · Renderizado automático desde .puml</span><b>Clic para ampliar ↗</b></span>
-        </button>
+      <div class="tab-group" data-tabs data-a-media>
+        <div class="tab-bar" role="tablist" aria-label="Vista Diagrama de Clases">
+          <button type="button" class="tab-btn" role="tab" aria-selected="true" data-tab-target="cl-tab-diag">Diagrama UML de Clases</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab-target="cl-tab-res">Resumen estructural (22 clases y 4 enums)</button>
+        </div>
+        <div class="tab-panel" id="cl-tab-diag" role="tabpanel">
+          <button type="button" class="diag-btn" data-puml-target="puml-clases" data-lightbox-alt="Diagrama UML de Clases del Dominio (TurbineH)">
+            <img data-puml-img="puml-clases" alt="Diagrama UML de Clases del Dominio TurbineH (renderizado desde .puml)">
+            <span class="diag-status" data-puml-status="puml-clases">Renderizando TurbineH_DiagramaClases_Dominio_Final (.puml → SVG)...</span>
+            <span class="diag-cap"><span>TurbineH_DiagramaClases_Dominio_Final · Renderizado automático desde .puml</span><b>Clic para ampliar ↗</b></span>
+          </button>
+        </div>
+        <div class="tab-panel" id="cl-tab-res" role="tabpanel" hidden>
+          <div class="panel-box panel-box--accent">
+            <span class="tag-k">MODELO DE DOMINIO ORIENTADO A OBJETOS PURO</span>
+            <h3>22 clases y 4 enumerados (sin anotaciones Spring/JPA)</h3>
+            <p><strong>Modelo de dominio orientado a objetos puro (22 clases y 4 enumerados, sin anotaciones Spring/JPA):</strong> estructurado en tres niveles cohesivos sin clases "Dios" (la orquestación transaccional recae en los 5 servicios de <span class="mono">DS-01..06</span>): <strong>1) Gobernanza</strong> (<span class="mono">ConfiguracionSistema</span>, <span class="mono">TramoTarifario</span>, <span class="mono">Usuario</span>, <span class="mono">Delegacion</span>); <strong>2) Clientes y Suscripciones</strong> (<span class="mono">Cliente</span> con composición 1:1 sobre <span class="mono">DatosFiscales</span>, clase de asociación <span class="mono">ContactoCliente</span> para roles y consentimiento WhatsApp, y <span class="mono">Suscripcion</span> con <span class="mono">calcularProrrateo()</span>); y <strong>3) Documentos y Cobros</strong>, articulado en torno a la clase abstracta <span class="mono">DocumentoComercial</span> (<span class="mono">Presupuesto</span>, <span class="mono">Factura</span>, <span class="mono">FacturaRectificativa</span>), <span class="mono">SolicitudAprobacion</span>, <span class="mono">PeriodoContable</span>, <span class="mono">Remesa</span>, <span class="mono">Conciliacion</span>, <span class="mono">Incidencia</span> y <span class="mono">LogAuditoria</span>, usando <span class="mono">BigDecimal</span> y <span class="mono">versionConcurrencia</span>.</p>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -705,26 +909,34 @@ body.menu-hidden .deck-show-menu-btn {
         <p class="eyebrow">04 · Diagrama Clases · Decisiones de diseño orientado a objetos y mapeo a persistencia</p>
         <h2 id="clases-dec-h">Estructura OO, relaciones encapsuladas y transformación relacional</h2>
       </div>
-      <div class="scene-grid-2" data-a-media>
-        <div class="panel-box">
-          <span class="tag-k">ESTRUCTURA ORIENTADA A OBJETOS Y REGLAS ENCAPSULADAS</span>
-          <h3>Jerarquía, relaciones e integridad financiera</h3>
-          <ul class="bullets-clean">
-            <li><strong>Jerarquía <span class="mono">DocumentoComercial</span>:</strong> clase abstracta padre de <span class="mono">Presupuesto</span>, <span class="mono">Factura</span> y <span class="mono">FacturaRectificativa</span>. Comparte <span class="mono">calcularTotal()</span>, <span class="mono">versionConcurrencia</span> y líneas, especializando <span class="mono">numeroSerieLegal</span>, <span class="mono">rutaPdfInmutable</span>, <span class="mono">hashIntegridadPdf</span> y <span class="mono">EstadoFactura</span> (11 estados).</li>
-            <li><strong>Composiciones (<span class="mono">*--</span>) vs. Agregaciones (<span class="mono">o--</span>):</strong> <span class="mono">Cliente *-- DatosFiscales</span> (1:1), <span class="mono">DocumentoComercial *-- LineaDocumento</span> (1..*), y <span class="mono">Factura *-- Comunicacion</span> (0..*); frente a agregaciones <span class="mono">ConfiguracionSistema o-- TramoTarifario</span> y <span class="mono">Factura o-- Remesa</span> (permite facturas puntuales).</li>
-            <li><strong>Clases de asociación N:M:</strong> <span class="mono">ContactoCliente</span> encapsula <span class="mono">roles</span>, <span class="mono">activo</span> y <span class="mono">consentimientoWhatsapp</span>; <span class="mono">Conciliacion</span> soporta pagos parciales (<span class="mono">PARCIALMENTE_CONCILIADA</span>), multi-factura y <span class="mono">revertir(admin, motivo)</span>.</li>
-            <li><strong>Blindaje financiero y legal:</strong> <span class="mono">BigDecimal</span> en todos los importes, <span class="mono">versionConcurrencia</span> optimista, y <span class="mono">Cliente.calcularDeudaViva()</span> + <span class="mono">aplicarBorradoLogico()</span> con retención fiscal de 5 años.</li>
-          </ul>
+      <div class="tab-group" data-tabs data-a-media>
+        <div class="tab-bar" role="tablist" aria-label="Decisiones OO y mapeo">
+          <button type="button" class="tab-btn" role="tab" aria-selected="true" data-tab-target="cldec-tab-oo">Estructura OO y reglas encapsuladas</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab-target="cldec-tab-map">Consistencia con EER y secuencias BCE</button>
         </div>
-        <div class="panel-box panel-box--accent">
-          <span class="tag-k">CONSISTENCIA CON EER POSTGRESQL Y SECUENCIAS BCE</span>
-          <h3>Transformación OO → Relacional y alineación de firmas</h3>
-          <ul class="bullets-clean">
-            <li><strong>Value Objects embebidos:</strong> <span class="mono">DatosFiscales</span> no genera tabla propia; sus columnas fiscales se integran directamente en la tabla <span class="mono">cliente</span>.</li>
-            <li><strong>Herencia híbrida en SQL:</strong> <span class="mono">DocumentoComercial</span> desaparece como tabla; <span class="mono">Presupuesto</span> va a <span class="mono">presupuesto</span>, mientras <span class="mono">Factura</span> y <span class="mono">FacturaRectificativa</span> se consolidan en <span class="mono">factura</span> (<span class="mono">tipo_documento</span> + <span class="mono">id_factura_origen</span>).</li>
-            <li><strong>Enumerados y asociaciones:</strong> <span class="mono">RolUsuario</span>, <span class="mono">EstadoSuscripcion</span>, <span class="mono">EstadoFactura</span> y <span class="mono">CanalComunicacion</span> se validan con <span class="mono">CHECK</span> sobre <span class="mono">VARCHAR</span>; las clases de asociación pasan a tablas puente.</li>
-            <li><strong>Coherencia exacta con secuencias (<span class="mono">DS-01..06</span>):</strong> todos los métodos de dominio (<span class="mono">delegarCartera</span>, <span class="mono">calcularProrrateo</span>, <span class="mono">calcularTotal</span>, <span class="mono">aprobar</span>, <span class="mono">calcularSaldoPendiente</span>, <span class="mono">calcularDeudaViva</span>, <span class="mono">cerrar</span>) coinciden literalmente.</li>
-          </ul>
+        <div class="tab-panel" id="cldec-tab-oo" role="tabpanel">
+          <div class="panel-box">
+            <span class="tag-k">ESTRUCTURA ORIENTADA A OBJETOS Y REGLAS ENCAPSULADAS</span>
+            <h3>Jerarquía, relaciones e integridad financiera</h3>
+            <ul class="bullets-clean">
+              <li><strong>Jerarquía <span class="mono">DocumentoComercial</span>:</strong> clase abstracta padre de <span class="mono">Presupuesto</span>, <span class="mono">Factura</span> y <span class="mono">FacturaRectificativa</span>. Comparte <span class="mono">calcularTotal()</span>, <span class="mono">versionConcurrencia</span> y líneas, especializando <span class="mono">numeroSerieLegal</span>, <span class="mono">rutaPdfInmutable</span>, <span class="mono">hashIntegridadPdf</span> y <span class="mono">EstadoFactura</span> (11 estados).</li>
+              <li><strong>Composiciones (<span class="mono">*--</span>) vs. Agregaciones (<span class="mono">o--</span>):</strong> <span class="mono">Cliente *-- DatosFiscales</span> (1:1), <span class="mono">DocumentoComercial *-- LineaDocumento</span> (1..*), y <span class="mono">Factura *-- Comunicacion</span> (0..*); frente a agregaciones <span class="mono">ConfiguracionSistema o-- TramoTarifario</span> y <span class="mono">Factura o-- Remesa</span> (permite facturas puntuales).</li>
+              <li><strong>Clases de asociación N:M:</strong> <span class="mono">ContactoCliente</span> encapsula <span class="mono">roles</span>, <span class="mono">activo</span> y <span class="mono">consentimientoWhatsapp</span>; <span class="mono">Conciliacion</span> soporta pagos parciales (<span class="mono">PARCIALMENTE_CONCILIADA</span>), multi-factura y <span class="mono">revertir(admin, motivo)</span>.</li>
+              <li><strong>Blindaje financiero y legal:</strong> <span class="mono">BigDecimal</span> en todos los importes, <span class="mono">versionConcurrencia</span> optimista, y <span class="mono">Cliente.calcularDeudaViva()</span> + <span class="mono">aplicarBorradoLogico()</span> con retención fiscal de 5 años.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="tab-panel" id="cldec-tab-map" role="tabpanel" hidden>
+          <div class="panel-box panel-box--accent">
+            <span class="tag-k">CONSISTENCIA CON EER POSTGRESQL Y SECUENCIAS BCE</span>
+            <h3>Transformación OO → Relacional y alineación de firmas</h3>
+            <ul class="bullets-clean">
+              <li><strong>Value Objects embebidos:</strong> <span class="mono">DatosFiscales</span> no genera tabla propia; sus columnas fiscales se integran directamente en la tabla <span class="mono">cliente</span>.</li>
+              <li><strong>Herencia híbrida en SQL:</strong> <span class="mono">DocumentoComercial</span> desaparece como tabla; <span class="mono">Presupuesto</span> va a <span class="mono">presupuesto</span>, mientras <span class="mono">Factura</span> y <span class="mono">FacturaRectificativa</span> se consolidan en <span class="mono">factura</span> (<span class="mono">tipo_documento</span> + <span class="mono">id_factura_origen</span>).</li>
+              <li><strong>Enumerados y asociaciones:</strong> <span class="mono">RolUsuario</span>, <span class="mono">EstadoSuscripcion</span>, <span class="mono">EstadoFactura</span> y <span class="mono">CanalComunicacion</span> se validan con <span class="mono">CHECK</span> sobre <span class="mono">VARCHAR</span>; las clases de asociación pasan a tablas puente.</li>
+              <li><strong>Coherencia exacta con secuencias (<span class="mono">DS-01..06</span>):</strong> todos los métodos de dominio (<span class="mono">delegarCartera</span>, <span class="mono">calcularProrrateo</span>, <span class="mono">calcularTotal</span>, <span class="mono">aprobar</span>, <span class="mono">calcularSaldoPendiente</span>, <span class="mono">calcularDeudaViva</span>, <span class="mono">cerrar</span>) coinciden literalmente.</li>
+            </ul>
+          </div>
         </div>
       </div>
     </div>
@@ -761,32 +973,45 @@ body.menu-hidden .deck-show-menu-btn {
         <p class="eyebrow">05 · Diagrama EER · Modelo físico de datos · TurbineH_ModeloRelacional_Final.puml</p>
         <h2 id="eer-bl-h">Diagrama y 4 Bloques (24 Tablas)</h2>
       </div>
-      <div class="diag-layout" data-a-media>
-        <button type="button" class="diag-btn" data-puml-target="puml-eer" data-lightbox-alt="Modelo Físico de Datos EER en PostgreSQL (TurbineH)">
-          <img data-puml-img="puml-eer" alt="Diagrama Entidad-Relación Extendido PostgreSQL TurbineH (renderizado desde .puml)">
-          <span class="diag-status" data-puml-status="puml-eer">Renderizando TurbineH_ModeloRelacional_Final (.puml → SVG)...</span>
-          <span class="diag-cap"><span>TurbineH_ModeloRelacional_Final · Renderizado automático desde .puml</span><b>Clic para ampliar ↗</b></span>
-        </button>
-        <div class="scene-grid-2" style="gap:18px;">
-          <div class="panel-box panel-box--accent">
-            <span class="tag-k">BLOQUE 1 · GOBERNANZA Y USUARIOS (6 TABLAS)</span>
-            <h3>Seguridad, roles y parametrización</h3>
-            <p><span class="mono">usuario, delegacion, tarea_bandeja, configuracion_sistema, tramo_tarifario, serie_facturacion</span>.</p>
+      <div class="tab-group" data-tabs data-a-media>
+        <div class="tab-bar" role="tablist" aria-label="Diagrama EER y bloques">
+          <button type="button" class="tab-btn" role="tab" aria-selected="true" data-tab-target="eer-tab-diag">Diagrama EER PostgreSQL (24 tablas)</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab-target="eer-tab-b12">Bloques 1 y 2 · Gobernanza y Clientes (12 tablas)</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab-target="eer-tab-b34">Bloques 3 y 4 · Facturación y Cobros (12 tablas)</button>
+        </div>
+        <div class="tab-panel" id="eer-tab-diag" role="tabpanel">
+          <button type="button" class="diag-btn" data-puml-target="puml-eer" data-lightbox-alt="Modelo Físico de Datos EER en PostgreSQL (TurbineH)">
+            <img data-puml-img="puml-eer" alt="Diagrama Entidad-Relación Extendido PostgreSQL TurbineH (renderizado desde .puml)">
+            <span class="diag-status" data-puml-status="puml-eer">Renderizando TurbineH_ModeloRelacional_Final (.puml → SVG)...</span>
+            <span class="diag-cap"><span>TurbineH_ModeloRelacional_Final · Renderizado automático desde .puml</span><b>Clic para ampliar ↗</b></span>
+          </button>
+        </div>
+        <div class="tab-panel" id="eer-tab-b12" role="tabpanel" hidden>
+          <div class="scene-grid-2">
+            <div class="panel-box panel-box--accent">
+              <span class="tag-k">BLOQUE 1 · GOBERNANZA Y USUARIOS (6 TABLAS)</span>
+              <h3>Seguridad, roles y parametrización</h3>
+              <p><span class="mono">usuario, delegacion, tarea_bandeja, configuracion_sistema, tramo_tarifario, serie_facturacion</span>.</p>
+            </div>
+            <div class="panel-box">
+              <span class="tag-k">BLOQUE 2 · CLIENTES Y SUSCRIPCIONES (6 TABLAS)</span>
+              <h3>Cartera, contactos, etiquetas y planes</h3>
+              <p><span class="mono">cliente</span> (con <span class="mono">DatosFiscales</span> embebidos), <span class="mono">etiqueta, cliente_etiqueta, contacto, cliente_contacto, suscripcion</span>.</p>
+            </div>
           </div>
-          <div class="panel-box">
-            <span class="tag-k">BLOQUE 2 · CLIENTES Y SUSCRIPCIONES (6 TABLAS)</span>
-            <h3>Cartera, contactos, etiquetas y planes</h3>
-            <p><span class="mono">cliente</span> (con <span class="mono">DatosFiscales</span> embebidos), <span class="mono">etiqueta, cliente_etiqueta, contacto, cliente_contacto, suscripcion</span>.</p>
-          </div>
-          <div class="panel-box">
-            <span class="tag-k">BLOQUE 3 · FACTURACIÓN Y APROBACIONES (7 TABLAS)</span>
-            <h3>Documentos comerciales y periodos</h3>
-            <p><span class="mono">concepto_catalogo, presupuesto, periodo_contable, remesa, factura</span> (unifica ordinarias, recurrentes, históricas y rectificativas vía <span class="mono">id_factura_origen</span>), <span class="mono">linea_documento, solicitud_aprobacion</span>.</p>
-          </div>
-          <div class="panel-box panel-box--accent">
-            <span class="tag-k">BLOQUE 4 · COBROS, INCIDENCIAS Y AUDITORÍA (5 TABLAS)</span>
-            <h3>Conciliación, disputas y traza legal</h3>
-            <p><span class="mono">movimiento_cobro, conciliacion, comunicacion, incidencia, log_auditoria</span>.</p>
+        </div>
+        <div class="tab-panel" id="eer-tab-b34" role="tabpanel" hidden>
+          <div class="scene-grid-2">
+            <div class="panel-box">
+              <span class="tag-k">BLOQUE 3 · FACTURACIÓN Y APROBACIONES (7 TABLAS)</span>
+              <h3>Documentos comerciales y periodos</h3>
+              <p><span class="mono">concepto_catalogo, presupuesto, periodo_contable, remesa, factura</span> (unifica ordinarias, recurrentes, históricas y rectificativas vía <span class="mono">id_factura_origen</span>), <span class="mono">linea_documento, solicitud_aprobacion</span>.</p>
+            </div>
+            <div class="panel-box panel-box--accent">
+              <span class="tag-k">BLOQUE 4 · COBROS, INCIDENCIAS Y AUDITORÍA (5 TABLAS)</span>
+              <h3>Conciliación, disputas y traza legal</h3>
+              <p><span class="mono">movimiento_cobro, conciliacion, comunicacion, incidencia, log_auditoria</span>.</p>
+            </div>
           </div>
         </div>
       </div>
@@ -800,26 +1025,34 @@ body.menu-hidden .deck-show-menu-btn {
         <p class="eyebrow">05 · Diagrama EER · Reglas de dominio en DDL, claves únicas, índices y triggers</p>
         <h2 id="eer-ddl-h">Restricciones DDL e Integridad</h2>
       </div>
-      <div class="scene-grid-2" data-a-media>
-        <div class="panel-box">
-          <span class="tag-k">REGLAS DE DOMINIO EN DDL (CHECK Y XOR)</span>
-          <h3>Restricciones que ni un administrador puede saltarse</h3>
-          <ul class="bullets-clean">
-            <li><strong>Precisión y concurrencia (<span class="mono">NFR-03, NFR-08</span>):</strong> tipos exactos <span class="mono">NUMERIC(12,2)</span>, <span class="mono">NUMERIC(15,2)</span>, <span class="mono">NUMERIC(10,2)</span>, <span class="mono">NUMERIC(5,2)</span> y columna <span class="mono">version_concurrencia INT DEFAULT 0</span> en <span class="mono">cliente, suscripcion, presupuesto, factura</span>.</li>
-            <li><strong>Segregación <span class="mono">RB-06</span> y XOR en <span class="mono">solicitud_aprobacion</span>:</strong> <span class="mono">id_aprobador IS NULL OR id_aprobador &lt;&gt; id_solicitante</span> y exactamente una FK no nula entre <span class="mono">(id_factura, id_suscripcion)</span>.</li>
-            <li><strong>Regla XOR en <span class="mono">linea_documento</span>:</strong> exactamente una FK informada entre <span class="mono">(id_factura, id_presupuesto)</span>, más <span class="mono">cantidad &gt; 0</span>, <span class="mono">precio_unitario &gt;= 0</span> y <span class="mono">pct_iva &gt;= 0</span>.</li>
-            <li><strong>Autoría, retención y reversiones:</strong> <span class="mono">factura</span> exige XOR entre <span class="mono">id_remesa</span> (CRON) e <span class="mono">id_usuario_creador</span> (manual); <span class="mono">cliente</span> inactivo obliga <span class="mono">fecha_fin_retencion_fiscal = fecha_eliminacion_logica + 5 years</span>; <span class="mono">conciliacion</span> revertida exige usuario y motivo.</li>
-          </ul>
+      <div class="tab-group" data-tabs data-a-media>
+        <div class="tab-bar" role="tablist" aria-label="Restricciones DDL e Integridad">
+          <button type="button" class="tab-btn" role="tab" aria-selected="true" data-tab-target="ddl-tab-check">Reglas de dominio en DDL (CHECK y XOR)</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab-target="ddl-tab-trig">Idempotencia, inmutabilidad y triggers</button>
         </div>
-        <div class="panel-box panel-box--accent">
-          <span class="tag-k">IDEMPOTENCIA, INMUTABILIDAD Y TRIGGERS</span>
-          <h3>Blindaje frente a duplicados y alteración histórica</h3>
-          <ul class="bullets-clean">
-            <li><strong>Claves únicas (<span class="mono">UNIQUE</span>):</strong> <span class="mono">usuario.email_corporativo</span>, <span class="mono">cliente.nif</span>, <span class="mono">serie_facturacion.prefijo</span>, <span class="mono">periodo_contable.anio_mes</span>, <span class="mono">factura.numero_serie_legal</span>, <span class="mono">factura.id_presupuesto</span> y <span class="mono">movimiento_cobro.id_evento_externo</span> (<span class="mono">NFR-05</span>).</li>
-            <li><strong>Índices únicos parciales:</strong> en <span class="mono">factura (id_suscripcion, id_periodo)</span> para cuotas no anuladas (idempotencia de remesas <span class="mono">NFR-05</span>) y en <span class="mono">suscripcion (id_cliente)</span> para garantizar una sola suscripción vigente por cliente.</li>
-            <li><strong>Auditoría inmutable (<span class="mono">NFR-09</span>):</strong> <span class="mono">log_auditoria</span> revoca privilegios <span class="mono">UPDATE</span> y <span class="mono">DELETE</span> al rol de aplicación, reforzado con trigger de bloqueo ante cualquier intento de alteración o borrado.</li>
-            <li><strong>Congelación fiscal y contable:</strong> triggers impiden modificar importes, fechas o líneas de facturas emitidas y bloquean inserciones/cambios en <span class="mono">periodo_contable</span> con <span class="mono">cerrado = TRUE</span>.</li>
-          </ul>
+        <div class="tab-panel" id="ddl-tab-check" role="tabpanel">
+          <div class="panel-box">
+            <span class="tag-k">REGLAS DE DOMINIO EN DDL (CHECK Y XOR)</span>
+            <h3>Restricciones que ni un administrador puede saltarse</h3>
+            <ul class="bullets-clean">
+              <li><strong>Precisión y concurrencia (<span class="mono">NFR-03, NFR-08</span>):</strong> tipos exactos <span class="mono">NUMERIC(12,2)</span>, <span class="mono">NUMERIC(15,2)</span>, <span class="mono">NUMERIC(10,2)</span>, <span class="mono">NUMERIC(5,2)</span> y columna <span class="mono">version_concurrencia INT DEFAULT 0</span> en <span class="mono">cliente, suscripcion, presupuesto, factura</span>.</li>
+              <li><strong>Segregación <span class="mono">RB-06</span> y XOR en <span class="mono">solicitud_aprobacion</span>:</strong> <span class="mono">id_aprobador IS NULL OR id_aprobador &lt;&gt; id_solicitante</span> y exactamente una FK no nula entre <span class="mono">(id_factura, id_suscripcion)</span>.</li>
+              <li><strong>Regla XOR en <span class="mono">linea_documento</span>:</strong> exactamente una FK informada entre <span class="mono">(id_factura, id_presupuesto)</span>, más <span class="mono">cantidad &gt; 0</span>, <span class="mono">precio_unitario &gt;= 0</span> y <span class="mono">pct_iva &gt;= 0</span>.</li>
+              <li><strong>Autoría, retención y reversiones:</strong> <span class="mono">factura</span> exige XOR entre <span class="mono">id_remesa</span> (CRON) e <span class="mono">id_usuario_creador</span> (manual); <span class="mono">cliente</span> inactivo obliga <span class="mono">fecha_fin_retencion_fiscal = fecha_eliminacion_logica + 5 years</span>; <span class="mono">conciliacion</span> revertida exige usuario y motivo.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="tab-panel" id="ddl-tab-trig" role="tabpanel" hidden>
+          <div class="panel-box panel-box--accent">
+            <span class="tag-k">IDEMPOTENCIA, INMUTABILIDAD Y TRIGGERS</span>
+            <h3>Blindaje frente a duplicados y alteración histórica</h3>
+            <ul class="bullets-clean">
+              <li><strong>Claves únicas (<span class="mono">UNIQUE</span>):</strong> <span class="mono">usuario.email_corporativo</span>, <span class="mono">cliente.nif</span>, <span class="mono">serie_facturacion.prefijo</span>, <span class="mono">periodo_contable.anio_mes</span>, <span class="mono">factura.numero_serie_legal</span>, <span class="mono">factura.id_presupuesto</span> y <span class="mono">movimiento_cobro.id_evento_externo</span> (<span class="mono">NFR-05</span>).</li>
+              <li><strong>Índices únicos parciales:</strong> en <span class="mono">factura (id_suscripcion, id_periodo)</span> para cuotas no anuladas (idempotencia de remesas <span class="mono">NFR-05</span>) y en <span class="mono">suscripcion (id_cliente)</span> para garantizar una sola suscripción vigente por cliente.</li>
+              <li><strong>Auditoría inmutable (<span class="mono">NFR-09</span>):</strong> <span class="mono">log_auditoria</span> revoca privilegios <span class="mono">UPDATE</span> y <span class="mono">DELETE</span> al rol de aplicación, reforzado con trigger de bloqueo ante cualquier intento de alteración o borrado.</li>
+              <li><strong>Congelación fiscal y contable:</strong> triggers impiden modificar importes, fechas o líneas de facturas emitidas y bloquean inserciones/cambios en <span class="mono">periodo_contable</span> con <span class="mono">cerrado = TRUE</span>.</li>
+            </ul>
+          </div>
         </div>
       </div>
     </div>
@@ -827,37 +1060,43 @@ body.menu-hidden .deck-show-menu-btn {
 
   <!-- 2.10 · Diagrama EER: 3. Trazabilidad SQL y Abiertas -->
   <section class="scene" id="s-eer-traza" data-block="2" data-label="05 · Diagrama EER (3/3)" data-title="Trazabilidad SQL y Abiertas" aria-labelledby="eer-tr-h">
-    <div class="scene__in cols">
-      <div class="c-5 col-stack" data-a>
-        <div class="section-head">
-          <p class="eyebrow">05 · Diagrama EER · Trazabilidad SQL y Abiertas</p>
-          <h2 id="eer-tr-h">Trazabilidad SQL y Abiertas</h2>
-        </div>
-        <div class="panel-box panel-box--accent">
-          <span class="tag-k">DECISIONES ABIERTAS (ENTREGA 3)</span>
-          <h3>Validaciones pendientes</h3>
-          <ul class="bullets-clean">
-            <li><strong>Particionado de <span class="mono">log_auditoria</span> (<span class="mono">H-04</span>):</strong> evaluar particionado declarativo por rango de <span class="mono">timestamp</span> en PostgreSQL según el volumen real de cientos de miles de eventos.</li>
-            <li><strong>Numeración sin huecos (<span class="mono">H-03</span>):</strong> validar en pruebas de carga (<span class="mono">NFR-04</span>) el bloqueo pesimista <span class="mono">SELECT ... FOR UPDATE</span> sobre <span class="mono">serie_facturacion.ultimo_numero</span> durante la remesa mensual (<span class="mono">CU-13</span>).</li>
-          </ul>
-        </div>
+    <div class="scene__in col-stack">
+      <div class="section-head section-head--wide" data-a>
+        <p class="eyebrow">05 · Diagrama EER · Trazabilidad SQL y Abiertas</p>
+        <h2 id="eer-tr-h">Trazabilidad SQL y Abiertas</h2>
       </div>
-      <div class="c-7 col-stack" data-a-media>
-        <div class="panel-box tbl-wrap">
-          <span class="tag-k">TRAZABILIDAD TABLAS / COLUMNAS POR CASO DE USO</span>
-          <h3>Cobertura completa de los 19 casos de uso en PostgreSQL</h3>
-          <table class="tbl-data">
-            <thead><tr><th>Casos de Uso</th><th>Tablas y Columnas Principales</th></tr></thead>
-            <tbody>
-              <tr><td><span class="mono">CU-01, CU-02, CU-03</span></td><td><span class="mono">configuracion_sistema, tramo_tarifario, serie_facturacion, usuario, delegacion, concepto_catalogo, log_auditoria</span></td></tr>
-              <tr><td><span class="mono">CU-04, CU-05, CU-06, CU-07</span></td><td><span class="mono">cliente, contacto, cliente_contacto, etiqueta, cliente_etiqueta, suscripcion, solicitud_aprobacion</span></td></tr>
-              <tr><td><span class="mono">CU-08</span></td><td><span class="mono">cliente (activo, fecha_eliminacion_logica, fecha_fin_retencion_fiscal), suscripcion (estado, fecha_baja), factura (saldo_pendiente)</span></td></tr>
-              <tr><td><span class="mono">CU-09, CU-10, CU-11, CU-12</span></td><td><span class="mono">presupuesto, factura, linea_documento, serie_facturacion, periodo_contable, solicitud_aprobacion</span></td></tr>
-              <tr><td><span class="mono">CU-13</span></td><td><span class="mono">remesa, suscripcion, factura, periodo_contable</span> (índice único parcial de idempotencia)</td></tr>
-              <tr><td><span class="mono">CU-14, CU-15, CU-16</span></td><td><span class="mono">movimiento_cobro, conciliacion, factura (saldo_pendiente), cliente (saldo_a_favor), comunicacion, incidencia</span></td></tr>
-              <tr><td><span class="mono">CU-17, CU-18, CU-19</span></td><td><span class="mono">tarea_bandeja, periodo_contable (cerrado, fecha_cierre, id_usuario_cierre, motivo_reapertura), factura, incidencia</span></td></tr>
-            </tbody>
-          </table>
+      <div class="tab-group" data-tabs data-a-media>
+        <div class="tab-bar" role="tablist" aria-label="Trazabilidad SQL y decisiones abiertas">
+          <button type="button" class="tab-btn" role="tab" aria-selected="true" data-tab-target="eert-tab-sql">Trazabilidad tablas / columnas (19 CU)</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab-target="eert-tab-open">Decisiones abiertas (Entrega 3)</button>
+        </div>
+        <div class="tab-panel" id="eert-tab-sql" role="tabpanel">
+          <div class="panel-box tbl-wrap">
+            <span class="tag-k">TRAZABILIDAD TABLAS / COLUMNAS POR CASO DE USO</span>
+            <h3>Cobertura completa de los 19 casos de uso en PostgreSQL</h3>
+            <table class="tbl-data">
+              <thead><tr><th>Casos de Uso</th><th>Tablas y Columnas Principales</th></tr></thead>
+              <tbody>
+                <tr><td><span class="mono">CU-01, CU-02, CU-03</span></td><td><span class="mono">configuracion_sistema, tramo_tarifario, serie_facturacion, usuario, delegacion, concepto_catalogo, log_auditoria</span></td></tr>
+                <tr><td><span class="mono">CU-04, CU-05, CU-06, CU-07</span></td><td><span class="mono">cliente, contacto, cliente_contacto, etiqueta, cliente_etiqueta, suscripcion, solicitud_aprobacion</span></td></tr>
+                <tr><td><span class="mono">CU-08</span></td><td><span class="mono">cliente (activo, fecha_eliminacion_logica, fecha_fin_retencion_fiscal), suscripcion (estado, fecha_baja), factura (saldo_pendiente)</span></td></tr>
+                <tr><td><span class="mono">CU-09, CU-10, CU-11, CU-12</span></td><td><span class="mono">presupuesto, factura, linea_documento, serie_facturacion, periodo_contable, solicitud_aprobacion</span></td></tr>
+                <tr><td><span class="mono">CU-13</span></td><td><span class="mono">remesa, suscripcion, factura, periodo_contable</span> (índice único parcial de idempotencia)</td></tr>
+                <tr><td><span class="mono">CU-14, CU-15, CU-16</span></td><td><span class="mono">movimiento_cobro, conciliacion, factura (saldo_pendiente), cliente (saldo_a_favor), comunicacion, incidencia</span></td></tr>
+                <tr><td><span class="mono">CU-17, CU-18, CU-19</span></td><td><span class="mono">tarea_bandeja, periodo_contable (cerrado, fecha_cierre, id_usuario_cierre, motivo_reapertura), factura, incidencia</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="tab-panel" id="eert-tab-open" role="tabpanel" hidden>
+          <div class="panel-box panel-box--accent">
+            <span class="tag-k">DECISIONES ABIERTAS (ENTREGA 3)</span>
+            <h3>Validaciones pendientes</h3>
+            <ul class="bullets-clean">
+              <li><strong>Particionado de <span class="mono">log_auditoria</span> (<span class="mono">H-04</span>):</strong> evaluar particionado declarativo por rango de <span class="mono">timestamp</span> en PostgreSQL según el volumen real de cientos de miles de eventos.</li>
+              <li><strong>Numeración sin huecos (<span class="mono">H-03</span>):</strong> validar en pruebas de carga (<span class="mono">NFR-04</span>) el bloqueo pesimista <span class="mono">SELECT ... FOR UPDATE</span> sobre <span class="mono">serie_facturacion.ultimo_numero</span> durante la remesa mensual (<span class="mono">CU-13</span>).</li>
+            </ul>
+          </div>
         </div>
       </div>
     </div>
@@ -939,40 +1178,51 @@ body.menu-hidden .deck-show-menu-btn {
     </div>
   </section>
 
-  <!-- 3.2 · Justificación Modelado Dinámico y Matriz de Trazabilidad BCE -->
+  <!-- 3.2 · Justificación Modelado Dinámico, Matriz de Trazabilidad BCE y Navegación Final -->
   <section class="scene" id="s-secuencias-traza" data-block="3" data-label="06 · Diagramas de Secuencia (2/2)" data-title="Justificación BCE y matriz de trazabilidad DS-01..06" aria-labelledby="seq-tr-h">
-    <div class="scene__in cols">
-      <div class="c-5 col-stack" data-a>
-        <div class="section-head">
-          <p class="eyebrow">06 · Diagramas de Secuencia · Justificación Modelado Dinámico (Criterio B · Rúbrica)</p>
-          <h2 id="seq-tr-h">Por qué Secuencias BCE con marcos combinados</h2>
+    <div class="scene__in col-stack">
+      <div class="section-head section-head--wide" data-a>
+        <p class="eyebrow">06 · Diagramas de Secuencia · Justificación Modelado Dinámico (Criterio B · Rúbrica)</p>
+        <h2 id="seq-tr-h">Por qué Secuencias BCE y Matriz de Trazabilidad DS-01 a DS-06</h2>
+      </div>
+      <div class="tab-group" data-tabs data-a-media>
+        <div class="tab-bar" role="tablist" aria-label="Justificación BCE y matriz DS">
+          <button type="button" class="tab-btn" role="tab" aria-selected="true" data-tab-target="seqt-tab-just">Justificación Modelado Dinámico (Criterio B)</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab-target="seqt-tab-mat">Matriz de trazabilidad BCE (DS-01 a DS-06)</button>
         </div>
-        <div class="panel-box panel-box--accent">
-          <span class="tag-k">JUSTIFICACIÓN MODELADO DINÁMICO (CRITERIO B · RÚBRICA)</span>
-          <h3>Criterios de diseño dinámico</h3>
-          <ul class="bullets-clean">
-            <li><strong>Decisión metodológica explícita:</strong> en lugar de diagramas de actividad genéricos, la vista dinámica se ha formalizado mediante <strong>6 Diagramas de Secuencia UML 2.5 BCE</strong> (<span class="mono">DS-01..06</span>) alineados con <span class="mono">G1–G6</span>.</li>
-            <li><strong>Cobertura total de control y excepciones:</strong> los marcos <span class="mono">alt</span>, <span class="mono">opt</span> y <span class="mono">loop</span> con condiciones de guarda explícitas cubren decisiones, flujos alternativos, errores HTTP (<span class="mono">401</span>), aprobaciones <span class="mono">RB-06</span> y pausas <span class="mono">RB-11</span>.</li>
-            <li><strong>Trazabilidad de firmas:</strong> cada línea de vida (<span class="mono">Boundary–Control–Entity</span>) actúa como partición de responsabilidad y valida la compatibilidad exacta de métodos con <span class="mono">class-diagram.puml</span>.</li>
-          </ul>
+        <div class="tab-panel" id="seqt-tab-just" role="tabpanel">
+          <div class="panel-box panel-box--accent">
+            <span class="tag-k">JUSTIFICACIÓN MODELADO DINÁMICO (CRITERIO B · RÚBRICA)</span>
+            <h3>Criterios de diseño dinámico</h3>
+            <ul class="bullets-clean">
+              <li><strong>Decisión metodológica explícita:</strong> en lugar de diagramas de actividad genéricos, la vista dinámica se ha formalizado mediante <strong>6 Diagramas de Secuencia UML 2.5 BCE</strong> (<span class="mono">DS-01..06</span>) alineados con <span class="mono">G1–G6</span>.</li>
+              <li><strong>Cobertura total de control y excepciones:</strong> los marcos <span class="mono">alt</span>, <span class="mono">opt</span> y <span class="mono">loop</span> con condiciones de guarda explícitas cubren decisiones, flujos alternativos, errores HTTP (<span class="mono">401</span>), aprobaciones <span class="mono">RB-06</span> y pausas <span class="mono">RB-11</span>.</li>
+              <li><strong>Trazabilidad de firmas:</strong> cada línea de vida (<span class="mono">Boundary–Control–Entity</span>) actúa como partición de responsabilidad y valida la compatibilidad exacta de métodos con <span class="mono">class-diagram.puml</span>.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="tab-panel" id="seqt-tab-mat" role="tabpanel" hidden>
+          <div class="panel-box tbl-wrap">
+            <span class="tag-k">MATRIZ DE TRAZABILIDAD BCE (DS-01 A DS-06)</span>
+            <h3>Participantes y responsabilidades por escenario integrado</h3>
+            <table class="tbl-data">
+              <thead><tr><th>Diagrama</th><th>Grupo / CU</th><th>Participantes (Boundary / Control / Entity)</th><th>Responsabilidades Clave</th></tr></thead>
+              <tbody>
+                <tr><td><span class="mono">DS-01.puml</span></td><td><strong>G1</strong> · <span class="mono">CU-01..03</span></td><td><span class="mono">Interfaz</span>, <span class="mono">ConfiguracionService</span>, <span class="mono">ConfiguracionSistema</span>, <span class="mono">Usuario</span>, <span class="mono">Delegacion</span>, <span class="mono">LogAuditoria</span></td><td>Validación de umbrales y roles, delegación temporal de cartera y auditoría inmutable.</td></tr>
+                <tr><td><span class="mono">DS-02.puml</span></td><td><strong>G2</strong> · <span class="mono">CU-04..07</span></td><td><span class="mono">Interfaz</span>, <span class="mono">ClienteService</span>, <span class="mono">Cliente</span>, <span class="mono">TramoTarifario</span>, <span class="mono">Suscripcion</span>, <span class="mono">SolicitudAprobacion</span>, <span class="mono">LogAuditoria</span></td><td>Validación de NIF, asignación de tramo, prorrateo (<span class="mono">RB-04</span>) y aprobación por excepción.</td></tr>
+                <tr><td><span class="mono">DS-03.puml</span></td><td><strong>G3</strong> · <span class="mono">CU-09..12</span></td><td><span class="mono">Interfaz</span>, <span class="mono">FacturacionService</span>, <span class="mono">PeriodoContable</span>, <span class="mono">Factura</span>, <span class="mono">SolicitudAprobacion</span>, <span class="mono">LogAuditoria</span></td><td>Control de periodo abierto, sellado SHA-256 y segregación de aprobación (<span class="mono">RB-06</span>).</td></tr>
+                <tr><td><span class="mono">DS-04.puml</span></td><td><strong>G4</strong> · <span class="mono">CU-13,15,16</span></td><td><span class="mono">TaskSchedulerConfig</span>, <span class="mono">FacturacionService</span>, <span class="mono">PeriodoContable</span>, <span class="mono">Remesa</span>, <span class="mono">Factura</span>, <span class="mono">Incidencia</span>, <span class="mono">Comunicacion</span>, <span class="mono">LogAuditoria</span></td><td>Remesa batch idempotente (<span class="mono">NFR-05</span>) y pausa de recobros ante disputas (<span class="mono">RB-11</span>).</td></tr>
+                <tr><td><span class="mono">DS-05.puml</span></td><td><strong>G5</strong> · <span class="mono">CU-08,14</span></td><td><span class="mono">API REST</span>, <span class="mono">IntegracionExternaService</span>, <span class="mono">MovimientoCobro</span>, <span class="mono">Factura</span>, <span class="mono">Conciliacion</span>, <span class="mono">Suscripcion</span>, <span class="mono">Cliente</span>, <span class="mono">LogAuditoria</span></td><td>Idempotencia de cobros, conciliación parcial/excedentes y baja Brain OS con retención a 5 años.</td></tr>
+                <tr><td><span class="mono">DS-06.puml</span></td><td><strong>G6</strong> · <span class="mono">CU-17..19</span></td><td><span class="mono">Interfaz</span>, <span class="mono">InformesCierreService</span>, <span class="mono">TareaBandeja</span>, <span class="mono">Factura</span>, <span class="mono">PeriodoContable</span>, <span class="mono">LogAuditoria</span></td><td>Consulta de tareas/métricas por rol y cierre contable con paquete ZIP para gestoría.</td></tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
-      <div class="c-7 col-stack" data-a-media>
-        <div class="panel-box tbl-wrap">
-          <span class="tag-k">MATRIZ DE TRAZABILIDAD BCE (DS-01 A DS-06)</span>
-          <h3>Participantes y responsabilidades por escenario integrado</h3>
-          <table class="tbl-data">
-            <thead><tr><th>Diagrama</th><th>Grupo / CU</th><th>Participantes (Boundary / Control / Entity)</th><th>Responsabilidades Clave</th></tr></thead>
-            <tbody>
-              <tr><td><span class="mono">DS-01.puml</span></td><td><strong>G1</strong> · <span class="mono">CU-01..03</span></td><td><span class="mono">Interfaz</span>, <span class="mono">ConfiguracionService</span>, <span class="mono">ConfiguracionSistema</span>, <span class="mono">Usuario</span>, <span class="mono">Delegacion</span>, <span class="mono">LogAuditoria</span></td><td>Validación de umbrales y roles, delegación temporal de cartera y auditoría inmutable.</td></tr>
-              <tr><td><span class="mono">DS-02.puml</span></td><td><strong>G2</strong> · <span class="mono">CU-04..07</span></td><td><span class="mono">Interfaz</span>, <span class="mono">ClienteService</span>, <span class="mono">Cliente</span>, <span class="mono">TramoTarifario</span>, <span class="mono">Suscripcion</span>, <span class="mono">SolicitudAprobacion</span>, <span class="mono">LogAuditoria</span></td><td>Validación de NIF, asignación de tramo, prorrateo (<span class="mono">RB-04</span>) y aprobación por excepción.</td></tr>
-              <tr><td><span class="mono">DS-03.puml</span></td><td><strong>G3</strong> · <span class="mono">CU-09..12</span></td><td><span class="mono">Interfaz</span>, <span class="mono">FacturacionService</span>, <span class="mono">PeriodoContable</span>, <span class="mono">Factura</span>, <span class="mono">SolicitudAprobacion</span>, <span class="mono">LogAuditoria</span></td><td>Control de periodo abierto, sellado SHA-256 y segregación de aprobación (<span class="mono">RB-06</span>).</td></tr>
-              <tr><td><span class="mono">DS-04.puml</span></td><td><strong>G4</strong> · <span class="mono">CU-13,15,16</span></td><td><span class="mono">TaskSchedulerConfig</span>, <span class="mono">FacturacionService</span>, <span class="mono">PeriodoContable</span>, <span class="mono">Remesa</span>, <span class="mono">Factura</span>, <span class="mono">Incidencia</span>, <span class="mono">Comunicacion</span>, <span class="mono">LogAuditoria</span></td><td>Remesa batch idempotente (<span class="mono">NFR-05</span>) y pausa de recobros ante disputas (<span class="mono">RB-11</span>).</td></tr>
-              <tr><td><span class="mono">DS-05.puml</span></td><td><strong>G5</strong> · <span class="mono">CU-08,14</span></td><td><span class="mono">API REST</span>, <span class="mono">IntegracionExternaService</span>, <span class="mono">MovimientoCobro</span>, <span class="mono">Factura</span>, <span class="mono">Conciliacion</span>, <span class="mono">Suscripcion</span>, <span class="mono">Cliente</span>, <span class="mono">LogAuditoria</span></td><td>Idempotencia de cobros, conciliación parcial/excedentes y baja Brain OS con retención a 5 años.</td></tr>
-              <tr><td><span class="mono">DS-06.puml</span></td><td><strong>G6</strong> · <span class="mono">CU-17..19</span></td><td><span class="mono">Interfaz</span>, <span class="mono">InformesCierreService</span>, <span class="mono">TareaBandeja</span>, <span class="mono">Factura</span>, <span class="mono">PeriodoContable</span>, <span class="mono">LogAuditoria</span></td><td>Consulta de tareas/métricas por rol y cierre contable con paquete ZIP para gestoría.</td></tr>
-            </tbody>
-          </table>
-        </div>
+      <div class="split-nav-row" data-a-media aria-label="Navegación al cierre del Sprint 2">
+        <a class="split-nav-btn split-nav-btn--secondary" href="sprint-1.html">← Sprint anterior (Sprint 1)</a>
+        <a class="split-nav-btn split-nav-btn--secondary" href="index.html">Pestaña principal del proyecto</a>
+        <a class="split-nav-btn split-nav-btn--primary" href="sprint-3.html">Siguiente sprint (Sprint 3) →</a>
       </div>
     </div>
   </section>
@@ -2295,7 +2545,7 @@ deactivate UI
 <!-- ============================================================ botón "^" esquina inferior izquierda para mostrar menú -->
 <button type="button" class="deck-show-menu-btn" id="deck-show-menu-btn" title="Mostrar menú" aria-label="Mostrar menú">^</button>
 
-<!-- ============================================================ controles inferiores fuera del escenario escalado -->
+<!-- ============================================================ controles inferiores fuera del escenario -->
 <div class="deck-external-ctrl">
   <footer class="deck-ctrl">
     <div class="deck-ctrl__speaker"><span class="deck-ctrl__dot" aria-hidden="true"></span><span id="deck-speaker"></span></div>
@@ -2315,7 +2565,7 @@ deactivate UI
   </footer>
 </div>
 
-<!-- ============================================================ codificador PlantUML → SVG, menú, index.html y fin -->
+<!-- ============================================================ codificador PlantUML → SVG, pestañas, teclas y menú -->
 <script>
 document.addEventListener("DOMContentLoaded", () => {
   const PUML_ALPHABET = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_";
@@ -2405,9 +2655,24 @@ document.addEventListener("DOMContentLoaded", () => {
 
   renderAllPuml();
 
+  /* Controlador genérico de pestañas para todas las diapositivas con [data-tabs] */
+  document.querySelectorAll(".tab-group[data-tabs]").forEach(group => {
+    const buttons = Array.from(group.querySelectorAll(":scope > .tab-bar > .tab-btn"));
+    const panels = Array.from(group.querySelectorAll(":scope > .tab-panel"));
+
+    buttons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        const targetId = btn.getAttribute("data-tab-target");
+        buttons.forEach(b => b.setAttribute("aria-selected", b === btn ? "true" : "false"));
+        panels.forEach(p => {
+          p.hidden = p.id !== targetId;
+        });
+      });
+    });
+  });
+
   const speakerEl = document.getElementById("deck-speaker");
   const nextBtn = document.getElementById("deck-next");
-  const nextLabel = document.getElementById("deck-next-label");
   const hideMenuBtn = document.getElementById("deck-hide-menu-btn");
   const showMenuBtn = document.getElementById("deck-show-menu-btn");
   const scenes = Array.from(document.querySelectorAll(".scene"));
@@ -2429,41 +2694,68 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  function getActiveScene() {
+    return document.querySelector(".scene.is-active") || scenes[0];
+  }
+
   function isLastScene() {
     if (!scenes.length) return false;
-    const active = document.querySelector(".scene.is-active");
-    return active === scenes[scenes.length - 1];
+    return getActiveScene() === scenes[scenes.length - 1];
   }
 
   function syncDeckUI() {
-    const active = document.querySelector(".scene.is-active") || scenes[0];
+    const active = getActiveScene();
     if (active && speakerEl) {
       const b = active.getAttribute("data-block") || "1";
       speakerEl.textContent = blockTitles[b] || `Bloque ${b}`;
     }
-    if (isLastScene() && nextLabel) {
-      nextLabel.textContent = "Fin";
+    if (nextBtn) {
+      nextBtn.style.display = isLastScene() ? "none" : "";
     }
   }
 
-  // En la última diapositiva, pulsar Fin vuelve directamente a index.html
-  if (nextBtn) {
-    nextBtn.addEventListener("click", (ev) => {
-      if (isLastScene()) {
-        ev.preventDefault();
-        ev.stopImmediatePropagation();
-        window.location.href = "index.html";
+  function handleArrowKeys(ev) {
+    const tag = (ev.target && ev.target.tagName) ? ev.target.tagName.toLowerCase() : "";
+    if (tag === "input" || tag === "textarea" || tag === "select" || (ev.target && ev.target.isContentEditable)) {
+      return;
+    }
+
+    if (ev.key === "ArrowDown" || ev.key === "ArrowUp") {
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      const activeScene = getActiveScene();
+      const step = ev.key === "ArrowDown" ? 120 : -120;
+      if (activeScene) {
+        activeScene.scrollTop += step;
       }
-    }, true);
+      return;
+    }
+
+    if ((ev.key === "ArrowRight" || ev.key === " " || ev.key === "PageDown") && isLastScene()) {
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+    }
   }
 
-  syncDeckUI();
-  const obs = new MutationObserver(syncDeckUI);
+  window.addEventListener("keydown", handleArrowKeys, true);
+
+  let lastActiveId = "";
+  function resetScrollOnSlideChange() {
+    const active = getActiveScene();
+    if (active && active.id !== lastActiveId) {
+      lastActiveId = active.id;
+      active.scrollTop = 0;
+    }
+    syncDeckUI();
+  }
+
+  resetScrollOnSlideChange();
+  const obs = new MutationObserver(resetScrollOnSlideChange);
   scenes.forEach(sc => {
     obs.observe(sc, { attributes: true, attributeFilter: ["class"] });
   });
-  window.addEventListener("hashchange", () => setTimeout(syncDeckUI, 50));
-  document.addEventListener("click", () => setTimeout(syncDeckUI, 70));
+  window.addEventListener("hashchange", () => setTimeout(resetScrollOnSlideChange, 50));
+  document.addEventListener("click", () => setTimeout(resetScrollOnSlideChange, 70));
 });
 </script>
 
@@ -2472,7 +2764,7 @@ document.addEventListener("DOMContentLoaded", () => {
   <div class="deck-index__panel" role="dialog" aria-modal="true" aria-labelledby="deck-index-h">
     <div class="deck-index__head"><h2 id="deck-index-h">Índice de la presentación</h2><button class="btn btn--secondary btn--sm" type="button" data-index-close>Cerrar · Esc</button></div>
     <div class="deck-index__cols" id="deck-index-cols"></div>
-    <p class="deck-index__keys muted"><span class="mono">→ / espacio / AvPág</span> siguiente · <span class="mono">← / RePág</span> anterior · <span class="mono">1 2 3</span> bloques · <span class="mono">G</span> índice · <span class="mono">F</span> pantalla completa</p>
+    <p class="deck-index__keys muted"><span class="mono">→ / espacio / AvPág</span> siguiente · <span class="mono">← / RePág</span> anterior · <span class="mono">↑ / ↓</span> desplazar · <span class="mono">1 2 3</span> bloques · <span class="mono">G</span> índice · <span class="mono">F</span> pantalla completa</p>
   </div>
 </div>
 <div class="deck-lightbox" id="deck-lightbox" hidden><img alt=""><button class="btn btn--secondary btn--sm" type="button">Cerrar · Esc</button></div>

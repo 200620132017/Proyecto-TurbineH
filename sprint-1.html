@@ -1,248 +1,2125 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" data-type="software" data-radius="sharp" data-buttons="pill">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>TurbineH — Sprint 1: En mantenimiento</title>
-<meta name="description" content="La documentación del Sprint 1 de TurbineH no está disponible actualmente y se encuentra en mantenimiento.">
+<title>TurbineH — Sprint 1: Seguimiento Scrum, Requisitos y Casos de Uso</title>
+<meta name="description" content="Presentación completa de la Entrega 1 (Sprint 1) de TurbineH: seguimiento Scrum (01/10–16/10/2026), alcance, actores, requisitos BR/UR/FR/NFR, reglas de negocio RB, supuestos, dudas, trazabilidad, glosario y 19 casos de uso en PlantUML.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#0a0d14">
+<meta name="site-kind" content="software">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/system.css">
+<link rel="stylesheet" href="assets/ui/cards.css">
+<link rel="stylesheet" href="assets/motion/motion.css">
+<link rel="stylesheet" href="assets/icons/icon.css">
+<link rel="stylesheet" href="assets/ui/base.css">
+<link rel="stylesheet" href="assets/ui/window/fragment.css">
+<link rel="stylesheet" href="css/page.css">
+<link rel="stylesheet" href="css/deck.css">
 <style>
 :root {
-  --bg: #0a0d14;
-  --surface: #131824;
-  --surface-2: #192030;
-  --border: rgba(233, 237, 243, 0.11);
-  --ink: #e9edf3;
-  --muted: #8891a1;
-  --accent: #5ab9fc;
-  --accent-ink: #0a0d14;
-  --warn: #fbbf24;
-  --font-sans: "Familjen Grotesk", system-ui, -apple-system, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  --p-bg: #0a0d14; --p-surface: #131824; --p-ink: #e9edf3; --p-muted: #8891a1;
+  --p-accent: #5ab9fc; --p-accent-ink: #0a0d14; --p-action: #5ab9fc; --p-action-ink: #0a0d14;
+  --p-inv-bg: #e9edf3; --p-inv-surface: #d7dbe1; --p-inv-ink: #0a0d14; --p-inv-muted: #54575f;
+  --p-inv-accent: #0a0d14; --p-inv-accent-ink: #e9edf3; --p-inv-action: #0a0d14; --p-inv-action-ink: #e9edf3;
+  --font-display: "Familjen Grotesk", system-ui, sans-serif;
+  --font-text: "Familjen Grotesk", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 400;
+  --display-tracking: -0.03em;
+  --display-tracking-xl: -0.04em;
 }
 
-* { box-sizing: border-box; margin: 0; padding: 0; }
-
-html, body {
-  height: 100%;
-  background: var(--bg);
-  color: var(--ink);
-  font-family: var(--font-sans);
-  -webkit-font-smoothing: antialiased;
+/* Área visible delimitada entre barra superior (64px) e inferior (68px) */
+.deck,
+.deck__stage {
+  transform: none !important;
+  width: 100% !important;
+  height: 100vh !important;
+  overflow: hidden !important;
+}
+.deck-bar {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  z-index: 50 !important;
+  height: 64px !important;
+  transform: none !important;
+  background: rgba(10, 13, 20, 0.96) !important;
+  border-bottom: 1px solid rgba(233, 237, 243, 0.14) !important;
+  backdrop-filter: blur(10px);
 }
 
-.topbar {
-  position: fixed;
-  top: 0; left: 0; right: 0;
-  height: 64px;
-  padding: 0 32px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  background: rgba(10, 13, 20, 0.88);
-  backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--border);
-  z-index: 50;
+.deck__scenes {
+  position: fixed !important;
+  top: 64px !important;
+  bottom: 68px !important;
+  left: 0 !important;
+  right: 0 !important;
+  height: auto !important;
+  padding: 0 !important;
+  overflow: hidden !important;
 }
 
-.brand {
-  font-size: 1.15rem;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  color: var(--ink);
-  text-decoration: none;
-  display: flex;
-  align-items: center;
-  gap: 10px;
+.scene {
+  position: absolute !important;
+  inset: 0 !important;
+  height: 100% !important;
+  max-height: 100% !important;
+  display: block !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  scroll-behavior: smooth;
 }
 
-.brand-dot {
-  width: 8px; height: 8px;
-  border-radius: 50%;
-  background: var(--accent);
+.scene:not(.is-active) {
+  display: none !important;
 }
 
-.nav-links {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+.scene__in {
+  height: auto !important;
+  min-height: 0 !important;
+  gap: 24px;
+  padding-top: 28px !important;
+  padding-bottom: 56px !important;
+  font-size: 1.04rem;
 }
 
-.nav-links a {
-  color: var(--muted);
-  text-decoration: none;
-  font-size: 0.9rem;
-  padding: 6px 14px;
+.col-stack,
+.col-stack > *,
+.scene__in > * {
+  flex-shrink: 0 !important;
+  height: auto !important;
+  max-height: none !important;
+}
+
+body.menu-hidden .deck__scenes {
+  top: 0 !important;
+  bottom: 0 !important;
+}
+
+body.menu-hidden .scene__in {
+  padding-top: 32px !important;
+  padding-bottom: 64px !important;
+}
+
+.deck-bar__hide-btn {
+  margin-left: 8px;
+  padding: 5px 10px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  line-height: 1;
+  color: var(--p-ink);
+  background: rgba(233, 237, 243, 0.06);
+  border: 1px solid rgba(233, 237, 243, 0.2);
   border-radius: 999px;
-  transition: 0.2s;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
-.nav-links a:hover, .nav-links a.active {
-  color: var(--ink);
-  background: rgba(233, 237, 243, 0.08);
+.deck-bar__hide-btn:hover {
+  border-color: var(--p-accent);
+  color: var(--p-accent);
 }
 
-.nav-links a.cta {
-  background: var(--accent);
-  color: var(--accent-ink);
-  font-weight: 600;
+body.menu-hidden .deck-bar,
+body.menu-hidden .deck-external-ctrl,
+body.menu-hidden .deck-ctrl {
+  display: none !important;
 }
 
-.nav-links a.cta:hover { filter: brightness(1.08); }
-
-.stage {
-  min-height: 100vh;
-  padding: 96px 24px 48px;
-  display: flex;
+.deck-show-menu-btn {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  z-index: 60;
+  width: 38px;
+  height: 38px;
+  display: none;
   align-items: center;
   justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--p-accent-ink);
+  background: var(--p-accent);
+  border: 1px solid var(--p-accent);
+  border-radius: 999px;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
 }
 
-.status-card {
-  width: 100%;
-  max-width: 680px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 18px;
-  padding: 44px 40px;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  position: relative;
-  overflow: hidden;
+body.menu-hidden .deck-show-menu-btn {
+  display: inline-flex;
 }
 
-.status-card::before {
-  content: "";
-  position: absolute;
-  top: 0; left: 0; right: 0;
-  height: 3px;
-  background: linear-gradient(90deg, var(--warn), var(--accent));
-}
-
-.badge {
+.agenda li > span.mono,
+.agenda li > .mono {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 6px 14px;
+  justify-content: center;
+  min-width: 54px;
+  height: 36px;
+  padding: 0 12px;
   border-radius: 999px;
-  background: rgba(251, 191, 36, 0.12);
-  border: 1px solid rgba(251, 191, 36, 0.3);
-  color: var(--warn);
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
-  width: fit-content;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
-.badge-dot {
-  width: 7px; height: 7px;
-  border-radius: 50%;
-  background: var(--warn);
-}
-
-h1 {
-  font-size: clamp(2rem, 4vw, 2.9rem);
-  font-weight: 500;
-  line-height: 1.1;
-  letter-spacing: -0.03em;
-}
-
-p {
-  font-size: 1.05rem;
-  line-height: 1.6;
-  color: var(--muted);
-}
-
-.meta-box {
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 16px 20px;
-  font-family: var(--font-mono);
-  font-size: 0.82rem;
-  color: var(--muted);
+/* Sistema de pestañas para diapositivas con 2 o más cuadros y módulos CU */
+.tab-group {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 18px;
+  width: 100%;
 }
 
-.meta-box span b {
-  color: var(--ink);
-  font-weight: 500;
-}
-
-.btn-row {
+.tab-bar {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 6px;
+  gap: 8px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(233, 237, 243, 0.14);
 }
 
-.btn {
+.tab-btn {
+  padding: 9px 15px;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  line-height: 1.25;
+  color: var(--p-ink);
+  background: rgba(233, 237, 243, 0.05);
+  border: 1px solid rgba(233, 237, 243, 0.18);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.tab-btn:hover {
+  border-color: var(--p-accent);
+  color: var(--p-accent);
+}
+
+.tab-btn[aria-selected="true"] {
+  background: var(--p-accent);
+  color: var(--p-accent-ink);
+  border-color: var(--p-accent);
+  font-weight: 600;
+}
+
+.tab-panel {
+  width: 100%;
+}
+
+.tab-panel[hidden] {
+  display: none !important;
+}
+
+.panel-box {
+  background: var(--p-surface);
+  border: 1px solid rgba(233, 237, 243, 0.14);
+  padding: 24px 26px;
+  min-width: 0;
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+  font-size: 1.02rem;
+  line-height: 1.55;
+}
+
+.panel-box--accent {
+  border-color: rgba(90, 185, 252, 0.45);
+}
+
+.panel-box h3 {
+  margin: 8px 0 14px;
+  font-size: 1.26rem;
+  line-height: 1.28;
+}
+
+.tag-k {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  letter-spacing: 0.05em;
+  color: var(--p-accent);
+  text-transform: uppercase;
+}
+
+.tbl-wrap {
+  width: 100%;
+  overflow-x: auto !important;
+  overflow-y: visible !important;
+  height: auto !important;
+  max-height: none !important;
+}
+
+.tbl-data {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 1.02rem;
+  line-height: 1.55;
+}
+
+.tbl-data th,
+.tbl-data td {
+  text-align: left;
+  padding: 11px 14px;
+  border-bottom: 1px solid rgba(233, 237, 243, 0.1);
+  vertical-align: top;
+}
+
+.tbl-data th {
+  position: static;
+  background: rgba(233, 237, 243, 0.05);
+  color: var(--p-muted);
+  font-family: var(--font-mono);
+  font-size: 0.86rem;
+  font-weight: 500;
+}
+
+.traza-table {
+  font-size: 1.06rem;
+  line-height: 1.6;
+}
+
+.traza-table th,
+.traza-table td {
+  padding: 13px 16px;
+}
+
+.st-pill {
+  display: inline-block;
+  padding: 3px 10px;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  background: rgba(90, 185, 252, 0.14);
+  color: var(--p-accent);
+  border: 1px solid rgba(90, 185, 252, 0.35);
+  white-space: nowrap;
+}
+
+.bullets-clean {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 14px;
+  font-size: 1.04rem;
+  line-height: 1.56;
+}
+
+.bullets-clean li {
+  padding-left: 16px;
+  border-left: 2px solid rgba(90, 185, 252, 0.45);
+}
+
+.diag-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.diag-btn {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 1px solid rgba(233, 237, 243, 0.16);
+  background: var(--p-surface);
+  cursor: pointer;
+  text-align: left;
+  overflow: hidden;
+  position: relative;
+}
+
+.diag-btn img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: none;
+  object-fit: contain;
+  background: #ffffff;
+  padding: 12px;
+  min-height: 200px;
+}
+
+.diag-status {
+  padding: 9px 14px;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  color: var(--p-accent);
+  background: rgba(10, 13, 20, 0.92);
+  border-top: 1px solid rgba(233, 237, 243, 0.12);
+}
+
+.diag-status--err {
+  color: #fca5a5;
+}
+
+.diag-cap {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 14px;
+  font-size: 0.86rem;
+  color: var(--p-muted);
+  border-top: 1px solid rgba(233, 237, 243, 0.12);
+}
+
+.diag-cap b {
+  color: var(--p-accent);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.cu-spec-box {
+  font-size: 1.02rem;
+  line-height: 1.56;
+}
+
+.cu-spec-box h3 {
+  margin: 6px 0 12px;
+  font-size: 1.24rem;
+}
+
+.cu-spec-box ul {
+  margin: 10px 0 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 7px;
+}
+
+.split-nav-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  justify-content: flex-end;
+  align-items: center;
+  margin-top: 8px;
+  margin-bottom: 12px;
+}
+
+.split-nav-btn {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 12px 22px;
-  border-radius: 999px;
-  font-size: 0.94rem;
+  justify-content: center;
+  gap: 10px;
+  padding: 13px 24px;
+  font-family: var(--font-display);
+  font-size: 1.02rem;
   font-weight: 600;
   text-decoration: none;
-  border: 1px solid transparent;
-  transition: 0.2s;
+  border-radius: 999px;
+  transition: transform 0.15s ease, opacity 0.15s ease;
 }
 
-.btn-primary {
-  background: var(--accent);
-  color: var(--accent-ink);
+.split-nav-btn--primary {
+  background: var(--p-action);
+  color: var(--p-action-ink);
+  border: 1px solid var(--p-action);
 }
 
-.btn-primary:hover { filter: brightness(1.08); transform: translateY(-1px); }
-
-.btn-secondary {
-  background: var(--surface-2);
-  color: var(--ink);
-  border-color: var(--border);
+.split-nav-btn--secondary {
+  background: rgba(233, 237, 243, 0.07);
+  color: var(--p-ink);
+  border: 1px solid rgba(233, 237, 243, 0.24);
 }
 
-.btn-secondary:hover { border-color: var(--accent); }
+.split-nav-btn:hover {
+  transform: translateY(-1px);
+}
 
-@media (max-width: 720px) {
-  .nav-links { display: none; }
-  .status-card { padding: 32px 24px; }
+.deck-external-ctrl {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  height: 68px;
+  display: flex;
+  align-items: center;
+  background: rgba(10, 13, 20, 0.95);
+  border-top: 1px solid rgba(233, 237, 243, 0.14);
+  backdrop-filter: blur(10px);
+}
+
+.deck-external-ctrl .deck-ctrl {
+  position: static;
+  transform: none;
+  width: 100%;
+  margin: 0 auto;
+  max-width: 1440px;
+  padding: 10px 24px;
+}
+
+@media (max-width: 960px) {
+  .diag-layout {
+    grid-template-columns: 1fr;
+  }
+  .split-nav-row {
+    justify-content: stretch;
+  }
+  .split-nav-btn {
+    width: 100%;
+  }
 }
 </style>
 </head>
 <body>
 
-<header class="topbar">
-  <a class="brand" href="index.html"><span class="brand-dot"></span>TurbineH</a>
-  <nav class="nav-links" aria-label="Navegación principal">
-    <a href="index.html">Presentación</a>
-    <a class="active" href="sprint-1.html">Sprint 1 · Análisis</a>
-    <a class="cta" href="sprint-2.html">Sprint 2 · Diseño (Actual)</a>
-    <a href="sprint-3.html">Sprint 3 · Construcción</a>
-  </nav>
-</header>
+<div class="deck" id="deck">
+<div class="deck__stage" id="deck-stage">
 
-<main class="stage">
-  <section class="status-card" aria-labelledby="s1-err-h">
-    <div class="badge"><span class="badge-dot"></span>SPRINT 01 · EN MANTENIMIENTO</div>
-    <h1 id="s1-err-h">Esta sección no está disponible actualmente.</h1>
-    <p>La vista web del <strong>Sprint 1 (Análisis y Casos de Uso)</strong> se encuentra actualmente en mantenimiento, esperamos tenerla activa para las 21:00 del día 2/12/2026.</p>
-    <div class="meta-box">
-      <span><b>Estado:</b> 503 · Módulo en mantenimiento temporal</span>
-      <span><b>Nota:</b> La versión consolidada de los requisitos y cambios ya está integrada en el Sprint 2.</span>
+  <!-- ============================================================ barra superior -->
+  <header class="deck-bar">
+    <a class="nav__logo deck-bar__logo" href="index.html" aria-label="Volver a index.html">TurbineH</a>
+    <nav class="deck-bar__blocks" aria-label="Bloques del Sprint 1">
+      <button class="deck-bar__block" type="button" data-go-block="1"><span class="mono">1</span>Scrum y alcance</button>
+      <button class="deck-bar__block" type="button" data-go-block="2"><span class="mono">2</span>Requisitos y reglas</button>
+      <button class="deck-bar__block" type="button" data-go-block="3"><span class="mono">3</span>Casos de uso y cierre</button>
+    </nav>
+    <div class="deck-bar__where" aria-live="polite">
+      <span class="deck-bar__label mono" id="deck-label"></span>
+      <span class="deck-bar__count mono" id="deck-count"></span>
     </div>
-    <div class="btn-row">
-      <a class="btn btn-primary" href="sprint-2.html">Ir al Sprint 2 (Actual) →</a>
-      <a class="btn btn-secondary" href="index.html">← Volver a la Presentación</a>
+    <button class="deck-bar__hide-btn" type="button" id="deck-hide-menu-btn" title="Ocultar menú superior e inferior" aria-label="Ocultar menú superior e inferior">Ocultar menú</button>
+    <div class="deck-bar__progress" aria-hidden="true"><i id="deck-progress"></i></div>
+  </header>
+
+  <div class="deck__scenes" id="deck-scenes" role="main">
+
+  <!-- ============================================================ BLOQUE 1 · Scrum, Contexto, Alcance y Actores -->
+
+  <!-- 1.1 · Portada Sprint 1 -->
+  <section class="scene scene--hero" id="s-portada" data-block="1" data-label="00 · Portada Sprint 1" data-title="Levantamiento de Requisitos y Casos de Uso · Sprint 1" aria-labelledby="hero-h">
+    <div class="scene__in hero-deck">
+      <a class="pill" data-a><span>Sprint 01 · Análisis de Requisitos, de Dominio y Modelado Formal</span><span class="muted">01/10/2026 – 16/10/2026</span></a>
+      <h1 id="hero-h" data-a><span class="grad">TurbineH — Entrega 1<br><small style="font-size:0.54em;font-weight:400;">Seguimiento Scrum, Requisitos del Sistema y 19 Casos de Uso</small></span></h1>
+      <p class="hero__lead t-lead" data-a>Primera iteración del proyecto <strong>TurbineH</strong> (Grupo Ornitorrincos): definición del sistema de gestión interna independiente para <strong>Brain OS</strong>, formalizando <strong>6 BR, 16 UR, 43 FR, 12 NFR, 11 RB, 6 supuestos, 5 resoluciones</strong> y <strong>19 Casos de Uso (<span class="mono">CU-01..19</span>)</strong> en 5 módulos con diagramas PlantUML.</p>
+      <ol class="agenda" data-a aria-label="Puntos incluidos en la presentación">
+        <li><span class="mono">01–03</span><b>Scrum, alcance y actores</b><small>01/10–16/10 · 25 tareas · 7 actores</small></li>
+        <li><span class="mono">04–07</span><b>Requisitos, NFR y reglas</b><small>43 FR · 12 NFR · 11 RB · supuestos/dudas</small></li>
+        <li><span class="mono">08–13</span><b>5 Módulos CU y cierre</b><small>CU-01..19 (.puml) · trazabilidad · glosario</small></li>
+      </ol>
+      
     </div>
   </section>
-</main>
 
+  <!-- 1.2 · Seguimiento Scrum: Equipo y Semana 1 -->
+  <section class="scene" id="s-scrum-s1" data-block="1" data-label="01 · Scrum y alcance (1/3)" data-title="Equipo Scrum y Seguimiento Semana 1 (01/10–08/10)" aria-labelledby="scrum-s1-h">
+    <div class="scene__in col-stack">
+      <div class="section-head section-head--wide" data-a>
+        <p class="eyebrow">01 · Scrum y alcance · Informe de seguimiento Scrum · Sprint 1 (01/10/2026 – 16/10/2026)</p>
+        <h2 id="scrum-s1-h">Equipo Scrum y Semana 1 <span class="muted">(01/10 – 08/10)</span></h2>
+      </div>
+      <div class="tab-group" data-tabs data-a-media>
+        <div class="tab-bar" role="tablist" aria-label="Secciones de Semana 1">
+          <button type="button" class="tab-btn" role="tab" aria-selected="true" data-tab-target="s1-tab-roles">Roles Scrum (7 miembros)</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab-target="s1-tab-obs">Observaciones Semana 1</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab-target="s1-tab-backlog">Backlog Semana 1 (17 tareas)</button>
+        </div>
+        <div class="tab-panel" id="s1-tab-roles" role="tabpanel">
+          <div class="panel-box panel-box--accent tbl-wrap">
+            <span class="tag-k">ROLES SCRUM (SPRINT 1)</span>
+            <h3>Equipo de trabajo (7 miembros)</h3>
+            <table class="tbl-data">
+              <thead><tr><th>Rol</th><th>Miembro del equipo</th></tr></thead>
+              <tbody>
+                <tr><td>Scrum Master</td><td>Jorge García de Herrera Cortés</td></tr>
+                <tr><td>Development Member</td><td>Cristian Racero Romero</td></tr>
+                <tr><td>Development Member</td><td>Eduardo Varela Tovar</td></tr>
+                <tr><td>Development Member</td><td>Raúl de la Fuente García</td></tr>
+                <tr><td>Development Member</td><td>Darío Sanjuán Romero</td></tr>
+                <tr><td>Development Member</td><td>Fernando García Fernández</td></tr>
+                <tr><td>Development Member</td><td>Alejandro García Ruiz</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="tab-panel" id="s1-tab-obs" role="tabpanel" hidden>
+          <div class="panel-box panel-box--accent">
+            <span class="tag-k">OBSERVACIONES DEL SCRUM MASTER · SEMANA 1</span>
+            <h3>Cierre de la primera semana (17 tareas)</h3>
+            <ul class="bullets-clean">
+              <li><strong>Estado al corte semanal:</strong> <strong>10 completadas (59 %)</strong>, <strong>3 en progreso (18 %)</strong> y <strong>4 pendientes (23 %)</strong>.</li>
+              <li><strong>Célula A (Eduardo, Jorge, Raúl y Darío):</strong> redacción y adaptación de Requisitos Funcionales y primer boceto UML estructural.</li>
+              <li><strong>Célula B (Fernando, Alejandro y Cristian):</strong> Requisitos No Funcionales, documento base de Casos de Uso y configuración de GitHub y Trello.</li>
+              <li><strong>Impacto de la Sesión 2:</strong> incorporación de las nuevas directrices de negocio mediante revisión conjunta de requisitos, trazabilidad y modelos UML.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="tab-panel" id="s1-tab-backlog" role="tabpanel" hidden>
+          <div class="panel-box tbl-wrap">
+            <span class="tag-k">BACKLOG SEMANA 1 (01/10/2026 – 08/10/2026)</span>
+            <h3>Estado de tareas de la primera semana</h3>
+            <table class="tbl-data">
+              <thead><tr><th>Tarea</th><th>Responsables</th><th>Fecha</th><th>Estado</th></tr></thead>
+              <tbody>
+                <tr><td>Reparto de tareas y elección de Scrum Master</td><td>Jorge García de Herrera</td><td>02 oct</td><td><span class="st-pill">Hecha</span></td></tr>
+                <tr><td>Configuración de tablero Trello</td><td>Cristian Racero</td><td>03 oct</td><td><span class="st-pill">Hecha</span></td></tr>
+                <tr><td>Creación de repositorio en GitHub</td><td>Cristian Racero</td><td>03 oct</td><td><span class="st-pill">Hecha</span></td></tr>
+                <tr><td>Revisión inicial del Método del Caso (Sesión 1)</td><td>Todo el equipo</td><td>04 oct</td><td><span class="st-pill">Hecha</span></td></tr>
+                <tr><td>Requisitos funcionales base (Sesión 1)</td><td>Eduardo, Jorge, Raúl, Darío</td><td>05 oct</td><td><span class="st-pill">Hecha</span></td></tr>
+                <tr><td>Requisitos no funcionales base (Sesión 1)</td><td>Fernando, Alejandro, Cristian</td><td>05 oct</td><td><span class="st-pill">Hecha</span></td></tr>
+                <tr><td>Primer boceto UML preliminar</td><td>Raúl, Darío, Jorge, Eduardo</td><td>06 oct</td><td><span class="st-pill">Hecha</span></td></tr>
+                <tr><td>Documento base de Casos de Uso</td><td>Fernando, Alejandro, Cristian</td><td>07 oct</td><td><span class="st-pill">Hecha</span></td></tr>
+                <tr><td>Informe del Scrum Master (Semana 1)</td><td>Jorge García de Herrera</td><td>08 oct</td><td><span class="st-pill">Hecha</span></td></tr>
+                <tr><td>Revisión documental de requisitos tras Sesión 2</td><td>Todo el equipo</td><td>08 oct</td><td><span class="st-pill">Hecha</span></td></tr>
+                <tr><td>Actualización de nuevos Requisitos Funcionales</td><td>Fernando, Alejandro, Cristian</td><td>08 oct</td><td><span class="st-pill">Hecha</span></td></tr>
+                <tr><td>Actualización de nuevos Requisitos No Funcionales</td><td>Eduardo, Jorge, Darío, Raúl</td><td>08 oct</td><td><span class="st-pill">Hecha</span></td></tr>
+                <tr><td>Diagrama UML estructural</td><td>Eduardo, Jorge, Darío, Raúl</td><td>08 oct</td><td><span class="st-pill">Hecha</span></td></tr>
+                <tr><td>Revisión del boceto UML con nuevas reglas</td><td>Todo el equipo</td><td>08 oct</td><td><span class="st-pill">Hecha</span></td></tr>
+                <tr><td>Revisión y trazabilidad requisitos vs. casos de uso</td><td>Todo el equipo</td><td>08 oct</td><td><span class="st-pill">Hecha</span></td></tr>
+                <tr><td>Revisión de actualización de condiciones (Sesión 2)</td><td>Todo el equipo</td><td>08 oct</td><td><span class="st-pill">Hecha</span></td></tr>
+                <tr><td>Diagrama formal de Casos de Uso</td><td>Fernando, Alejandro, Cristian</td><td>08 oct</td><td><span class="st-pill">Hecha</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 1.3 · Seguimiento Scrum: Semana 2 (08/10–16/10) -->
+  <section class="scene" id="s-scrum-s2" data-block="1" data-label="01 · Scrum y alcance (2/3)" data-title="Seguimiento Semana 2 y cierre del Sprint 1 (08/10–16/10)" aria-labelledby="scrum-s2-h">
+    <div class="scene__in col-stack">
+      <div class="section-head section-head--wide" data-a>
+        <p class="eyebrow">01 · Scrum y alcance · Reingeniería, reglas, CU y cierre · 08/10/2026 – 16/10/2026</p>
+        <h2 id="scrum-s2-h">Semana 2 y cierre <span class="muted">(100% completado)</span></h2>
+      </div>
+      <div class="tab-group" data-tabs data-a-media>
+        <div class="tab-bar" role="tablist" aria-label="Secciones de Semana 2">
+          <button type="button" class="tab-btn" role="tab" aria-selected="true" data-tab-target="s2-tab-obs">Observaciones y balance final</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab-target="s2-tab-backlog">Backlog Semana 2 (8 tareas)</button>
+        </div>
+        <div class="tab-panel" id="s2-tab-obs" role="tabpanel">
+          <div class="panel-box panel-box--accent">
+            <span class="tag-k">OBSERVACIONES DEL SCRUM MASTER · SEMANA 2</span>
+            <h3>Balance final del Sprint 1</h3>
+            <ul class="bullets-clean">
+              <li><strong>Avance:</strong> <strong>8 completadas (100 %)</strong>, 0 en progreso y 0 pendientes al cierre del 16/10/2026.</li>
+              <li><strong>Reingeniería de requisitos:</strong> dominio corporativo <span class="mono">@turbine</span>, facturas rectificativas, prorrateos, bajas vía API para Brain OS, <span class="mono">FR-01..43</span>, <span class="mono">NFR-01..12</span> y planificación en 3 fases.</li>
+              <li><strong>Dominio y Casos de Uso:</strong> <span class="mono">RB-01..11</span>, supuestos <span class="mono">A-01..06</span>, dudas <span class="mono">Q-01..05</span>, 19 fichas <span class="mono">CU-01..19</span>, diagramas UML en notación formal OMG y trazabilidad bidireccional.</li>
+              <li><strong>Reparto:</strong> Eduardo, Jorge, Raúl y Darío en FR, trazabilidad, RB y supuestos; Fernando, Alejandro y Cristian en NFR, 19 CU y diagramas UML; revisión conjunta final.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="tab-panel" id="s2-tab-backlog" role="tabpanel" hidden>
+          <div class="panel-box tbl-wrap">
+            <span class="tag-k">BACKLOG SEMANA 2 (08/10/2026 – 16/10/2026)</span>
+            <h3>Tareas de consolidación y entrega final</h3>
+            <table class="tbl-data">
+              <thead><tr><th>Tarea</th><th>Responsables</th><th>Fecha</th><th>Estado</th></tr></thead>
+              <tbody>
+                <tr><td>Revisión documental y análisis de impacto Sesión 2</td><td>Todo el equipo</td><td>09 oct</td><td><span class="st-pill">Hecha</span></td></tr>
+                <tr><td>Readaptación del catálogo de Requisitos Funcionales (FR-01 a FR-43)</td><td>Eduardo, Jorge, Darío, Raúl</td><td>11 oct</td><td><span class="st-pill">Hecha</span></td></tr>
+                <tr><td>Readaptación del catálogo de Requisitos No Funcionales (NFR-01 a NFR-12)</td><td>Fernando, Alejandro, Cristian</td><td>11 oct</td><td><span class="st-pill">Hecha</span></td></tr>
+                <tr><td>Priorización y planificación por fases de desarrollo</td><td>Fernando, Alejandro, Cristian</td><td>12 oct</td><td><span class="st-pill">Hecha</span></td></tr>
+                <tr><td>Especificación formal de los 19 Casos de Uso</td><td>Fernando, Alejandro, Cristian</td><td>13 oct</td><td><span class="st-pill">Hecha</span></td></tr>
+                <tr><td>Matriz de trazabilidad bidireccional (BR, UR, FR, NFR, CU)</td><td>Todo el equipo</td><td>14 oct</td><td><span class="st-pill">Hecha</span></td></tr>
+                <tr><td>Definición formal de Reglas de Negocio (RB-01 a RB-11) y Suposiciones</td><td>Eduardo, Jorge, Darío, Raúl</td><td>16 oct</td><td><span class="st-pill">Hecha</span></td></tr>
+                <tr><td>Diagramas UML finales de Casos de Uso (notación formal OMG)</td><td>Fernando, Alejandro, Cristian</td><td>16 oct</td><td><span class="st-pill">Hecha</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 1.4 · Contexto, Alcance y Actores -->
+  <section class="scene" id="s-alcance" data-block="1" data-label="01 · Scrum y alcance (3/3)" data-title="Objetivo, alcance y actores del sistema" aria-labelledby="alc-h">
+    <div class="scene__in col-stack">
+      <div class="section-head section-head--wide" data-a>
+        <p class="eyebrow">01 · Scrum y alcance · Contexto, alcance y actores (requisitos.md · Secciones 1.1 – 1.3)</p>
+        <h2 id="alc-h">Sistema interno desacoplado para la gestión de acuerdos, facturación y cobros</h2>
+      </div>
+      <div class="tab-group" data-tabs data-a-media>
+        <div class="tab-bar" role="tablist" aria-label="Alcance y actores del sistema">
+          <button type="button" class="tab-btn" role="tab" aria-selected="true" data-tab-target="alc-tab-in">Dentro del alcance</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab-target="alc-tab-out">Fuera del alcance</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab-target="alc-tab-actors">Actores y partes interesadas (7)</button>
+        </div>
+        <div class="tab-panel" id="alc-tab-in" role="tabpanel">
+          <div class="panel-box panel-box--accent">
+            <span class="tag-k">DENTRO DEL ALCANCE</span>
+            <h3>Capacidades de TurbineH</h3>
+            <ul class="bullets-clean">
+              <li><strong>Clientes y suscripciones:</strong> datos fiscales vs. comerciales, múltiples contactos, contactos multientidad, tramos por facturación anual auditada, prorrateos intra-mes y pausas temporales.</li>
+              <li><strong>Catálogo, presupuestos y facturación:</strong> conceptos auxiliares, presupuestos convertibles en facturas puntuales, remesa recurrente idempotente a día 1 (CRON) y facturas rectificativas en serie propia.</li>
+              <li><strong>Aprobaciones, cobros e impagos:</strong> workflow con separación de funciones y suplencias, conciliación pasiva (Stripe simulado / extractos Revolut), pagos parciales, casación manual, incobrables y avisos multicanal con pausas por disputa.</li>
+              <li><strong>API, operativa, informes y auditoría:</strong> endpoint de verificación de deudas para bajas de Brain OS, bandeja diaria, cuadro de mando con objetivos, paquete ZIP para gestoría con cierre contable y log inmutable.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="tab-panel" id="alc-tab-out" role="tabpanel" hidden>
+          <div class="panel-box">
+            <span class="tag-k">FUERA DEL ALCANCE</span>
+            <h3>Límites explícitos del sistema</h3>
+            <ul class="bullets-clean">
+              <li><strong>Pasarela de pago emisora:</strong> no procesa cobros con tarjeta directamente dentro de la aplicación; los cobros se concilian de forma externa o simulada.</li>
+              <li><strong>Portal para clientes externos:</strong> uso estrictamente interno (sin autoservicio ni acceso interactivo para clientes ni chat en tiempo real para soporte externo).</li>
+              <li><strong>Verifactu:</strong> sin integración telemática obligatoria con Verifactu de la Agencia Tributaria; la fiscalidad compleja se canaliza mediante gestoría externa.</li>
+              <li><strong>Tarificación por consumo de tokens:</strong> el modelo es de suscripción plana por tramo de facturación anual, no por consumo de tokens o inferencia de IA.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="tab-panel" id="alc-tab-actors" role="tabpanel" hidden>
+          <div class="panel-box tbl-wrap">
+            <span class="tag-k">ACTORES Y PARTES INTERESADAS (SECCIÓN 1.3)</span>
+            <h3>Perfiles, sistemas y stakeholders</h3>
+            <table class="tbl-data">
+              <thead><tr><th>Actor / Stakeholder</th><th>Descripción</th><th>Intereses principales</th></tr></thead>
+              <tbody>
+                <tr><td>Superadministrador</td><td>Privilegios absolutos de gobernanza técnica y configuración global.</td><td>Tramos, series, entidades emisoras, umbrales, calendarios, backups verificables, sandbox y auditorías.</td></tr>
+                <tr><td>Administrador</td><td>Supervisión financiera y gestión de negocio.</td><td>Censo de clientes, carteras y suplencias, aprobaciones, objetivos, cuadro de mando y cierre de periodos.</td></tr>
+                <tr><td>Usuario Operativo (Lector / Empleado)</td><td>Permisos CRUD circunscritos a su cartera asignada.</td><td>Altas rápidas (&lt;60 s), presupuestos/facturas, conciliación, notas internas e incidencias de su cartera.</td></tr>
+                <tr><td>Reloj del Sistema (CRON)</td><td>Actor temporal para eventos y procesos desatendidos.</td><td>Remesa recurrente a día 1 y cadencias de recordatorios frente al calendario laboral de forma idempotente.</td></tr>
+                <tr><td>Sistema Externo de Gestión (Brain OS)</td><td>Plataforma externa corporativa que consume la API de TurbineH.</td><td>Consultar deudas vivas antes de formalizar la baja de una cuenta en el producto principal.</td></tr>
+                <tr><td>Cliente de Turbine (Stakeholder)</td><td>Empresa destinataria del servicio (sin acceso a la interfaz web).</td><td>Facturas en PDF (español o inglés) con soporte, avisos no intrusivos y vencimientos respetados.</td></tr>
+                <tr><td>Gestoría Externa (Stakeholder)</td><td>Asesoría contable y fiscal externa de Turbine.</td><td>Libros de facturas emitidas, rectificativas y cobros en paquetes (ZIP/CSV) con periodos cerrados.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ BLOQUE 2 · Requisitos de Negocio, Usuario, Funcionales, NFR, Reglas, Supuestos y Dudas -->
+
+  <!-- 2.1 · Requisitos de Negocio (BR-01..06) y Usuario (UR-01..16) -->
+  <section class="scene" id="s-br-ur" data-block="2" data-label="02 · Requisitos y reglas (1/4)" data-title="Requisitos de Negocio (BR-01..06) y de Usuario (UR-01..16)" aria-labelledby="brur-h">
+    <div class="scene__in col-stack">
+      <div class="section-head section-head--wide" data-a>
+        <p class="eyebrow">02 · Requisitos y reglas · Secciones 2 y 3 de requisitos.md</p>
+        <h2 id="brur-h">Requisitos de Negocio y de Usuario</h2>
+      </div>
+      <div class="tab-group" data-tabs data-a-media>
+        <div class="tab-bar" role="tablist" aria-label="Requisitos de Negocio y Usuario">
+          <button type="button" class="tab-btn" role="tab" aria-selected="true" data-tab-target="brur-tab-br">Requisitos de Negocio (BR-01..06)</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab-target="brur-tab-ur">Requisitos de Usuario (UR-01..16)</button>
+        </div>
+        <div class="tab-panel" id="brur-tab-br" role="tabpanel">
+          <div class="panel-box panel-box--accent tbl-wrap">
+            <span class="tag-k">REQUISITOS DE NEGOCIO (BR-01 A BR-06)</span>
+            <h3>Objetivos estratégicos del sistema</h3>
+            <table class="tbl-data">
+              <thead><tr><th>ID</th><th>Requisito de negocio</th></tr></thead>
+              <tbody>
+                <tr><td><span class="mono">BR-01</span></td><td>Automatizar y agilizar el ciclo completo de facturación, cobros e impagos para eliminar la sobrecarga manual de la dirección.</td></tr>
+                <tr><td><span class="mono">BR-02</span></td><td>Sostener el escalado operativo desde una decena hasta miles de clientes sin degradación ni sobredimensión de plantilla.</td></tr>
+                <tr><td><span class="mono">BR-03</span></td><td>Garantizar un modelo de cobro recurrente plano basado en la facturación anual auditada, desvinculado del consumo de tokens.</td></tr>
+                <tr><td><span class="mono">BR-04</span></td><td>Asegurar el cobro íntegro de deudas devengadas antes o durante bajas comerciales, evitando pérdidas en el cese.</td></tr>
+                <tr><td><span class="mono">BR-05</span></td><td>Mantener inalterabilidad y rigor legal absoluto sobre los registros contables históricos frente a errores o manipulaciones.</td></tr>
+                <tr><td><span class="mono">BR-06</span></td><td>Preservar la soberanía y autonomía arquitectónica de las herramientas internas respecto al producto Brain OS.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="tab-panel" id="brur-tab-ur" role="tabpanel" hidden>
+          <div class="panel-box tbl-wrap">
+            <span class="tag-k">REQUISITOS DE USUARIO (UR-01 A UR-16)</span>
+            <h3>Necesidades operativas, de supervisión y de integración</h3>
+            <table class="tbl-data">
+              <thead><tr><th>ID</th><th>Actor</th><th>Requisito de usuario</th></tr></thead>
+              <tbody>
+                <tr><td><span class="mono">UR-01</span></td><td>Operativo / Admin</td><td>Alta de clientes y estructuración de suscripción en menos de 60 segundos.</td></tr>
+                <tr><td><span class="mono">UR-02</span></td><td>Operativo / Admin</td><td>Importación masiva de clientes y contactos desde CSV verificando duplicados y errores.</td></tr>
+                <tr><td><span class="mono">UR-03</span></td><td>Operativo / Admin</td><td>Contactos múltiples por empresa y gestores multientidad sin romper históricos al causar baja.</td></tr>
+                <tr><td><span class="mono">UR-04</span></td><td>Operativo / Admin</td><td>Pausas temporales de suscripciones y campañas asistidas de actualización anual de tarifas.</td></tr>
+                <tr><td><span class="mono">UR-05</span></td><td>Operativo / Admin</td><td>Presupuestos de servicios extraordinarios y conversión a factura puntual al aceptarse.</td></tr>
+                <tr><td><span class="mono">UR-06</span></td><td>Operativo / Admin</td><td>Facturas ordinarias y rectificativas en PDF con estética corporativa, idioma y numeración segura.</td></tr>
+                <tr><td><span class="mono">UR-07</span></td><td>Admin / Superadmin</td><td>Autorizar, rechazar o reasignar excepciones económicas mediante workflow formal.</td></tr>
+                <tr><td><span class="mono">UR-08</span></td><td>Operativo / Admin</td><td>Conciliar cobros de Stripe o bancos (parciales, diferencias, casación manual e incobrables).</td></tr>
+                <tr><td><span class="mono">UR-09</span></td><td>Operativo / Admin</td><td>Supervisar cobros y pausar avisos automáticos ante incidencias o disputas en trámite.</td></tr>
+                <tr><td><span class="mono">UR-10</span></td><td>Operativo / Admin</td><td>Bandeja de trabajo diario centralizada con alertas, cobros, fallos de entrega y tareas.</td></tr>
+                <tr><td><span class="mono">UR-11</span></td><td>Administrador</td><td>Cuadro de mando financiero con KPIs agregados, detalle individual y objetivos periódicos.</td></tr>
+                <tr><td><span class="mono">UR-12</span></td><td>Administrador</td><td>Paquetes periódicos (ZIP con CSVs y PDFs) para gestoría y cierre contable.</td></tr>
+                <tr><td><span class="mono">UR-13</span></td><td>Superadmin</td><td>Configuración global, series, entidades emisoras, calendarios, plantillas, backups y sandbox.</td></tr>
+                <tr><td><span class="mono">UR-14</span></td><td>Admin / Superadmin</td><td>Cuentas de empleados <span class="mono">@turbine</span> y suplencias temporales de carteras.</td></tr>
+                <tr><td><span class="mono">UR-15</span></td><td>Brain OS</td><td>Comprobar telemáticamente si un cliente mantiene obligaciones pendientes antes de la baja.</td></tr>
+                <tr><td><span class="mono">UR-16</span></td><td>Operativo / Admin</td><td>Notas internas en fichas de cliente (equipo con menciones o restringidas de administración).</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2.2 · Requisitos Funcionales (FR-01..43) -->
+  <section class="scene" id="s-fr" data-block="2" data-label="02 · Requisitos y reglas (2/4)" data-title="Requisitos Funcionales (FR-01 a FR-43)" aria-labelledby="fr-h">
+    <div class="scene__in col-stack">
+      <div class="section-head section-head--wide" data-a>
+        <p class="eyebrow">02 · Requisitos y reglas · Sección 4.1 de requisitos.md · 43 Requisitos Funcionales</p>
+        <h2 id="fr-h">Catálogo de Requisitos Funcionales <span class="muted">(FR-01 a FR-43)</span></h2>
+      </div>
+      <div class="tab-group" data-tabs data-a-media>
+        <div class="tab-bar" role="tablist" aria-label="Bloques de Requisitos Funcionales">
+          <button type="button" class="tab-btn" role="tab" aria-selected="true" data-tab-target="fr-tab-1">Configuración, clientes y suscripciones (FR-01..17)</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab-target="fr-tab-2">Facturación, cobros, impagos e informes (FR-18..43)</button>
+        </div>
+        <div class="tab-panel" id="fr-tab-1" role="tabpanel">
+          <div class="panel-box">
+            <span class="tag-k">CONFIGURACIÓN, CLIENTES Y SUSCRIPCIONES (FR-01 A FR-17)</span>
+            <h3>Gobernanza, censo y ciclo de acuerdos</h3>
+            <ul class="bullets-clean">
+              <li><strong>FR-01..03 (Configuración, sandbox y backups):</strong> tramos, umbrales, entidades, vencimiento por defecto (5 días), series, festivos, políticas de backup, sandbox de correo/calendario y prueba verificable de restauración.</li>
+              <li><strong>FR-04..06 (Usuarios, delegaciones y catálogo):</strong> correos estrictos <span class="mono">@turbine</span>, delegaciones temporales con caducidad y reasignación de aprobaciones, y catálogo de conceptos auxiliares.</li>
+              <li><strong>FR-07..11 (Clientes, contactos y CSV):</strong> datos fiscales vs. comerciales, contactos con roles y facturación activa obligatoria, contactos multientidad, trazabilidad de contactos inactivos en facturas históricas, importación CSV con mapeo y alerta de duplicidad de NIF.</li>
+              <li><strong>FR-12..17 (Suscripciones y API de baja):</strong> prorrateo exacto por días naturales restantes, estados (<span class="mono">Pendiente de Activación</span>, <span class="mono">Activo</span>, <span class="mono">Pausado Temporalmente</span>, <span class="mono">Baja</span>), pausas con reactivación, campaña anual de tramos, endpoint <span class="mono">/api/v1/clientes/{id}/estado-baja</span> y reactivación de fichas históricas.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="tab-panel" id="fr-tab-2" role="tabpanel" hidden>
+          <div class="panel-box panel-box--accent">
+            <span class="tag-k">FACTURACIÓN, COBROS, IMPAGOS E INFORMES (FR-18 A FR-43)</span>
+            <h3>Documentos, conciliación, recobros y cierre</h3>
+            <ul class="bullets-clean">
+              <li><strong>FR-18..25 (Presupuestos, facturas y aprobaciones):</strong> presupuestos y conversión atómica a factura, 11 estados de factura, workflow de aprobación sin autoaprobación ni suplentes ausentes, numeración correlativa atómica al pasar a <span class="mono">Emitida</span>, PDFs inmutables multidioma (ES/EN), migración de históricos sin numeración ni envío e imputación a proyectos/centros de coste.</li>
+              <li><strong>FR-26..27 (Remesa CRON y rectificativas):</strong> remesa automática idempotente y reintentable a las 00:00 h del día 1, y facturas rectificativas con serie propia enlazadas a la factura origen.</li>
+              <li><strong>FR-28..32 (Conciliación):</strong> eventos simulados de Stripe y extractos de Revolut con idempotencia, pagos parciales y sobrepagos, casación manual, reversión motivada, notificación al gestor y declaración de saldo incobrable/condonación (<span class="mono">FR-43</span>).</li>
+              <li><strong>FR-33..42 (Avisos, disputas, bandeja, KPIs y auditoría):</strong> avisos día 3, vencimiento día 5 y mora cada 2–3 días por email/WhatsApp (con consentimiento), traslado a día hábil, disputas con pausa de avisos (<span class="mono">FR-36</span>), bandeja diaria, cuadro de mando con objetivos, paquete ZIP y cierre (<span class="mono">FR-39</span>), log inmutable (<span class="mono">FR-40</span>), notas de equipo/admin (<span class="mono">FR-41</span>) y alertas por rebote de correo (<span class="mono">FR-42</span>).</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2.3 · Requisitos No Funcionales (NFR-01..12) y Reglas de Negocio (RB-01..11) -->
+  <section class="scene" id="s-nfr-rb" data-block="2" data-label="02 · Requisitos y reglas (3/4)" data-title="Requisitos No Funcionales (NFR-01..12) y Reglas de Negocio (RB-01..11)" aria-labelledby="nfrrb-h">
+    <div class="scene__in col-stack">
+      <div class="section-head section-head--wide" data-a>
+        <p class="eyebrow">02 · Requisitos y reglas · Secciones 4.2 y 5 de requisitos.md</p>
+        <h2 id="nfrrb-h">Requisitos No Funcionales y Reglas de Negocio</h2>
+      </div>
+      <div class="tab-group" data-tabs data-a-media>
+        <div class="tab-bar" role="tablist" aria-label="Requisitos No Funcionales y Reglas de Negocio">
+          <button type="button" class="tab-btn" role="tab" aria-selected="true" data-tab-target="nfrrb-tab-nfr">Requisitos No Funcionales (NFR-01..12)</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab-target="nfrrb-tab-rb">Reglas de Negocio (RB-01..11)</button>
+        </div>
+        <div class="tab-panel" id="nfrrb-tab-nfr" role="tabpanel">
+          <div class="panel-box tbl-wrap">
+            <span class="tag-k">REQUISITOS NO FUNCIONALES (NFR-01 A NFR-12)</span>
+            <h3>Atributos de calidad y restricciones técnicas</h3>
+            <table class="tbl-data">
+              <thead><tr><th>ID</th><th>Categoría</th><th>Criterio verificable clave</th></tr></thead>
+              <tbody>
+                <tr><td><span class="mono">NFR-01</span></td><td>Rendimiento / Usabilidad</td><td>Alta de cliente estándar y emisión de factura en &lt; 60 segundos.</td></tr>
+                <tr><td><span class="mono">NFR-02</span></td><td>Asincronía</td><td>Tareas masivas (remesas, ZIP anuales) en segundo plano con estado y tolerancia a desconexiones.</td></tr>
+                <tr><td><span class="mono">NFR-03</span></td><td>Precisión Numérica</td><td>Prohibido <span class="mono">float</span>/<span class="mono">double</span>; coma fija o <span class="mono">BigDecimal</span> con redondeo documentado.</td></tr>
+                <tr><td><span class="mono">NFR-04</span></td><td>Escalabilidad</td><td>≥ 10.000 empresas clientes y cientos de miles de facturas históricas con búsquedas indexadas.</td></tr>
+                <tr><td><span class="mono">NFR-05</span></td><td>Idempotencia</td><td>Claves de idempotencia en remesa y webhooks: cero duplicados tras caída o reintento.</td></tr>
+                <tr><td><span class="mono">NFR-06</span></td><td>Seguridad / Privacidad</td><td>TLS/HTTPS, contraseñas con hash robusto y enlaces temporales autenticados con caducidad.</td></tr>
+                <tr><td><span class="mono">NFR-07</span></td><td>Retención Legal</td><td>Borrado lógico preservando registros fiscales 5 años; purga/anonimización posterior sin alterar PDFs.</td></tr>
+                <tr><td><span class="mono">NFR-08</span></td><td>Concurrencia</td><td>Concurrencia optimista alertando del conflicto ante ediciones simultáneas en facturas o clientes.</td></tr>
+                <tr><td><span class="mono">NFR-09</span></td><td>Auditoría Inmutable</td><td>Registro <em>append-only</em> de solo lectura, sin edición ni borrado ni siquiera para administradores.</td></tr>
+                <tr><td><span class="mono">NFR-10</span></td><td>Responsividad</td><td>Interfaz web responsiva en escritorio, tableta y móvil, con accesibilidad y teclado.</td></tr>
+                <tr><td><span class="mono">NFR-11</span></td><td>Marco Tecnológico</td><td>Infraestructura, dependencias, librerías y motor relacional basados en software libre (Open Source).</td></tr>
+                <tr><td><span class="mono">NFR-12</span></td><td>Seguridad de Sesiones</td><td>Cierre por inactividad, invalidación inmediata al suspender usuario y bloqueo ante fallos reiterados.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="tab-panel" id="nfrrb-tab-rb" role="tabpanel" hidden>
+          <div class="panel-box panel-box--accent tbl-wrap">
+            <span class="tag-k">REGLAS DE NEGOCIO (RB-01 A RB-11)</span>
+            <h3>Invariantes funcionales del dominio</h3>
+            <table class="tbl-data">
+              <thead><tr><th>ID</th><th>Regla de negocio</th></tr></thead>
+              <tbody>
+                <tr><td><span class="mono">RB-01</span></td><td><strong>Tarificación por tramo auditado:</strong> cuota mensual según tramo de facturación anual auditada (200 €/mes &lt;1M €, 890 €/mes 1M–5M €, hasta 2.150.000 €/mes &gt;1.000M €); sin cobro por tokens.</td></tr>
+                <tr><td><span class="mono">RB-02</span></td><td><strong>Estabilidad temporal anual:</strong> tarifa mensual inalterable durante un año natural; revisión solo en campañas anuales con validación humana y sin reescritura retroactiva.</td></tr>
+                <tr><td><span class="mono">RB-03</span></td><td><strong>Contratación mes a mes:</strong> suscripciones mensuales sin permanencia a largo plazo.</td></tr>
+                <tr><td><span class="mono">RB-04</span></td><td><strong>Corte a día 1 y prorrateo:</strong> remesa ordinaria el día 1; altas entre días 2 y fin de mes generan prorrateo por días restantes (salvo carencia o inicio futuro).</td></tr>
+                <tr><td><span class="mono">RB-05</span></td><td><strong>Ventana de cobro:</strong> plazo general de 5 días naturales desde emisión; condiciones pactadas (ej. 30 días) prevalecen.</td></tr>
+                <tr><td><span class="mono">RB-06</span></td><td><strong>Separación de funciones:</strong> un operador no puede autoaprobar excepciones o descuentos; resuelve Administrador o Superadministrador.</td></tr>
+                <tr><td><span class="mono">RB-07</span></td><td><strong>Inmutabilidad y rectificativa:</strong> facturas emitidas no se editan ni borran; correcciones en periodos cerrados requieren Factura Rectificativa con serie propia.</td></tr>
+                <tr><td><span class="mono">RB-08</span></td><td><strong>Deuda y cese comercial:</strong> la baja corta futuras cuotas recurrentes desde la fecha efectiva, pero mantiene activo el recobro de deudas devengadas.</td></tr>
+                <tr><td><span class="mono">RB-09</span></td><td><strong>Contacto de facturación:</strong> todo cliente activo debe tener al menos un contacto de facturación para despachar la remesa.</td></tr>
+                <tr><td><span class="mono">RB-10</span></td><td><strong>Prohibición de borrado físico:</strong> bloqueo y borrado lógico mínimo de 5 años en registros fiscales de clientes y facturas.</td></tr>
+                <tr><td><span class="mono">RB-11</span></td><td><strong>Calendario laboral:</strong> avisos automáticos de cobro en fin de semana o festivo se aplazan al siguiente día hábil.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2.4 · Suposiciones (A-01..06) y Dudas Resueltas (Q-01..05) -->
+  <section class="scene" id="s-sup-dudas" data-block="2" data-label="02 · Requisitos y reglas (4/4)" data-title="Suposiciones y decisiones (A-01..06) y Dudas resueltas (Q-01..05)" aria-labelledby="supd-h">
+    <div class="scene__in col-stack">
+      <div class="section-head section-head--wide" data-a>
+        <p class="eyebrow">02 · Requisitos y reglas · Secciones 6 y 7 de requisitos.md</p>
+        <h2 id="supd-h">Suposiciones de análisis y resolución de ambigüedades</h2>
+      </div>
+      <div class="tab-group" data-tabs data-a-media>
+        <div class="tab-bar" role="tablist" aria-label="Suposiciones y Dudas resueltas">
+          <button type="button" class="tab-btn" role="tab" aria-selected="true" data-tab-target="sd-tab-sup">Suposiciones y decisiones (A-01..06)</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab-target="sd-tab-dudas">Dudas resueltas con el cliente (Q-01..05)</button>
+        </div>
+        <div class="tab-panel" id="sd-tab-sup" role="tabpanel">
+          <div class="panel-box tbl-wrap">
+            <span class="tag-k">SUPOSICIONES Y DECISIONES DE ANÁLISIS (A-01 A A-06)</span>
+            <h3>Criterios fijados en la especificación</h3>
+            <table class="tbl-data">
+              <thead><tr><th>ID</th><th>Suposición / decisión</th><th>Justificación</th></tr></thead>
+              <tbody>
+                <tr><td><span class="mono">A-01</span></td><td>Simulación desacoplada de Stripe y Revolut mediante mocks/stubs.</td><td>Sin pasarelas reales en práctica académica; sistema agnóstico ante futuros proveedores.</td></tr>
+                <tr><td><span class="mono">A-02</span></td><td>Autenticación por contraseña corporativa <span class="mono">@turbine</span> sin 2FA obligatorio base.</td><td>Verificación de dominio, contraseñas robustas y sesiones seguras sin exigir doble factor.</td></tr>
+                <tr><td><span class="mono">A-03</span></td><td>Tres roles estrictos (<span class="mono">Superadministrador</span>, <span class="mono">Administrador</span>, <span class="mono">Usuario Operativo</span>).</td><td>Sin perfiles departamentales separados de contabilidad o comercial.</td></tr>
+                <tr><td><span class="mono">A-04</span></td><td>Presupuesto y factura como entidades separadas con enlace de trazabilidad.</td><td>Al aceptarse, el presupuesto origina la factura puntual sin sobrescribirse.</td></tr>
+                <tr><td><span class="mono">A-05</span></td><td>Prorrateo por días naturales exactos del mes de alta.</td><td>Evita meses fijos de 30 días sin coherencia contable (<span class="mono">cuota / días_mes × días_restantes</span>).</td></tr>
+                <tr><td><span class="mono">A-06</span></td><td>Auditoría de negocio separada físicamente de logs técnicos.</td><td>Trazas funcionales legibles e inmutables para administradores frente a logs de depuración.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="tab-panel" id="sd-tab-dudas" role="tabpanel" hidden>
+          <div class="panel-box panel-box--accent tbl-wrap">
+            <span class="tag-k">DUDAS, AMBIGÜEDADES Y CUESTIONES RESUELTAS (Q-01 A Q-05)</span>
+            <h3>Resoluciones acordadas con el cliente</h3>
+            <table class="tbl-data">
+              <thead><tr><th>ID</th><th>Cuestión</th><th>Resolución</th></tr></thead>
+              <tbody>
+                <tr><td><span class="mono">Q-01</span></td><td>¿El rol «Lector» inicial podía editar sus clientes?</td><td>Nombre equívoco: el Usuario Operativo tiene CRUD completo sobre su cartera asignada.</td></tr>
+                <tr><td><span class="mono">Q-02</span></td><td>¿Existen pagos fraccionados como modalidad comercial?</td><td>No como opción comercial pactada, pero sí pagos parciales ante transferencias de menor importe.</td></tr>
+                <tr><td><span class="mono">Q-03</span></td><td>¿Es obligatoria la integración con Verifactu?</td><td>Descartado; la fiscalidad compleja se canaliza mediante gestoría externa con los paquetes ZIP.</td></tr>
+                <tr><td><span class="mono">Q-04</span></td><td>¿Cómo actuar si un cliente pide baja con facturas vivas?</td><td>Se cancela la facturación recurrente futura, pero el recobro continúa activo hasta cobro o incobrable.</td></tr>
+                <tr><td><span class="mono">Q-05</span></td><td>¿Cómo tratar NIF y fiscalidad de empresas extranjeras (ej. EE. UU.)?</td><td>Modelo flexible para identificadores internacionales y divisas; sin cálculo fiscal mundial automático.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ BLOQUE 3 · 5 Módulos de Casos de Uso (CU-01..19), Trazabilidad y Glosario -->
+
+  <!-- 3.1 · Módulo 1: Configuración Global, Catálogos y Usuarios (CU-01..03) -->
+  <section class="scene" id="s-mod-1" data-block="3" data-label="03 · Casos de uso y cierre (1/6)" data-title="Módulo 1 · Configuración Global, Catálogos y Usuarios (CU-01..03)" aria-labelledby="mod1-h">
+    <div class="scene__in col-stack">
+      <div class="section-head section-head--wide" data-a>
+        <p class="eyebrow">03 · Casos de uso y cierre · Módulo 1 de 5 · CU-01 a CU-03</p>
+        <h2 id="mod1-h">Módulo 1 · Configuración Global, Catálogos y Usuarios</h2>
+      </div>
+      <div class="tab-group" data-tabs data-a-media>
+        <div class="tab-bar" role="tablist" aria-label="Pestañas del Módulo 1">
+          <button type="button" class="tab-btn" role="tab" aria-selected="true" data-tab-target="m1-overview">Resumen del módulo</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab-target="m1-cu01" data-load-cu="CU-01">CU-01 · Config y Sandbox</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab-target="m1-cu02" data-load-cu="CU-02">CU-02 · Usuarios y Delegaciones</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab-target="m1-cu03" data-load-cu="CU-03">CU-03 · Catálogo de Conceptos</button>
+        </div>
+        <div class="tab-panel" id="m1-overview" role="tabpanel">
+          <div class="panel-box panel-box--accent">
+            <span class="tag-k">DESCRIPCIÓN DEL MÓDULO 1</span>
+            <h3>Gobernanza técnica, control de acceso y catálogo maestro</h3>
+            <p>Este módulo establece las bases operativas y de seguridad de <strong>TurbineH</strong> antes de iniciar cualquier ciclo comercial o contable. Permite parametrizar las reglas globales del negocio sin tocar código, gestionar el personal interno bajo dominio corporativo y mantener un catálogo ágil de conceptos facturables.</p>
+            <ul class="bullets-clean" style="margin-top:16px;">
+              <li><strong>CU-01 (Configuración global, sandbox y backups):</strong> define tramos anuales auditados, series de facturación, entidades emisoras, vencimiento estándar (5 días), festivos, políticas de copias de seguridad con simulación verificable de restauración y entorno sandbox de correo/calendario.</li>
+              <li><strong>CU-02 (Usuarios internos, roles y delegaciones):</strong> gestiona cuentas <span class="mono">@turbine</span>, asignación de carteras y delegaciones temporales con fecha límite para suplencias y reasignación de aprobaciones.</li>
+              <li><strong>CU-03 (Catálogo ligero de conceptos y tarifas):</strong> mantiene conceptos auxiliares frecuentes (implantaciones, formación, consultoría) con precio orientativo e impuesto por defecto para acelerar presupuestos y facturas puntuales.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="tab-panel" id="m1-cu01" role="tabpanel" hidden data-cu-host="CU-01"></div>
+        <div class="tab-panel" id="m1-cu02" role="tabpanel" hidden data-cu-host="CU-02"></div>
+        <div class="tab-panel" id="m1-cu03" role="tabpanel" hidden data-cu-host="CU-03"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3.2 · Módulo 2: Gestión de Clientes, Contactos y Suscripciones (CU-04..08) -->
+  <section class="scene" id="s-mod-2" data-block="3" data-label="03 · Casos de uso y cierre (2/6)" data-title="Módulo 2 · Gestión de Clientes, Contactos y Suscripciones (CU-04..08)" aria-labelledby="mod2-h">
+    <div class="scene__in col-stack">
+      <div class="section-head section-head--wide" data-a>
+        <p class="eyebrow">03 · Casos de uso y cierre · Módulo 2 de 5 · CU-04 a CU-08</p>
+        <h2 id="mod2-h">Módulo 2 · Gestión de Clientes, Contactos y Suscripciones</h2>
+      </div>
+      <div class="tab-group" data-tabs data-a-media>
+        <div class="tab-bar" role="tablist" aria-label="Pestañas del Módulo 2">
+          <button type="button" class="tab-btn" role="tab" aria-selected="true" data-tab-target="m2-overview">Resumen del módulo</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab-target="m2-cu04" data-load-cu="CU-04">CU-04 · Alta y Prorrateo</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab-target="m2-cu05" data-load-cu="CU-05">CU-05 · Carga CSV</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab-target="m2-cu06" data-load-cu="CU-06">CU-06 · Ficha y Contactos</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab-target="m2-cu07" data-load-cu="CU-07">CU-07 · Suscripción y Tramos</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab-target="m2-cu08" data-load-cu="CU-08">CU-08 · Baja API Brain OS</button>
+        </div>
+        <div class="tab-panel" id="m2-overview" role="tabpanel">
+          <div class="panel-box panel-box--accent">
+            <span class="tag-k">DESCRIPCIÓN DEL MÓDULO 2</span>
+            <h3>Ciclo de vida comercial del cliente e interoperabilidad con Brain OS</h3>
+            <p>Cubre el censo completo de empresas clientes, sus personas de contacto y el ciclo contractual de sus suscripciones recurrentes por tramo anual auditado, incluyendo la API de verificación de deudas para bajas solicitadas desde <strong>Brain OS</strong>.</p>
+            <ul class="bullets-clean" style="margin-top:16px;">
+              <li><strong>CU-04 y CU-05 (Alta individual &lt;60 s y carga masiva CSV):</strong> registro rápido con prorrateo exacto por días naturales en altas intra-mes (<span class="mono">CU-04</span>) e importación masiva con mapeo visual y control de duplicidades (<span class="mono">CU-05</span>).</li>
+              <li><strong>CU-06 (Ficha de cliente, contactos y etiquetas):</strong> separación de datos fiscales y comerciales, contactos multientidad, bajas de contacto sin alterar facturas históricas y notas internas de equipo o confidenciales.</li>
+              <li><strong>CU-07 y CU-08 (Suscripciones, tramos y baja vía API):</strong> pausas temporales motivadas, campaña anual de revisión de tramos (<span class="mono">CU-07</span>) y endpoint <span class="mono">/api/v1/clientes/{id}/estado-baja</span> que corta cuotas futuras y protege el recobro de deudas vivas (<span class="mono">CU-08</span>).</li>
+            </ul>
+          </div>
+        </div>
+        <div class="tab-panel" id="m2-cu04" role="tabpanel" hidden data-cu-host="CU-04"></div>
+        <div class="tab-panel" id="m2-cu05" role="tabpanel" hidden data-cu-host="CU-05"></div>
+        <div class="tab-panel" id="m2-cu06" role="tabpanel" hidden data-cu-host="CU-06"></div>
+        <div class="tab-panel" id="m2-cu07" role="tabpanel" hidden data-cu-host="CU-07"></div>
+        <div class="tab-panel" id="m2-cu08" role="tabpanel" hidden data-cu-host="CU-08"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3.3 · Módulo 3: Facturación, Presupuestos y Obligaciones Fiscales (CU-09..13) -->
+  <section class="scene" id="s-mod-3" data-block="3" data-label="03 · Casos de uso y cierre (3/6)" data-title="Módulo 3 · Facturación, Presupuestos y Obligaciones Fiscales (CU-09..13)" aria-labelledby="mod3-h">
+    <div class="scene__in col-stack">
+      <div class="section-head section-head--wide" data-a>
+        <p class="eyebrow">03 · Casos de uso y cierre · Módulo 3 de 5 · CU-09 a CU-13</p>
+        <h2 id="mod3-h">Módulo 3 · Facturación, Presupuestos y Obligaciones Fiscales</h2>
+      </div>
+      <div class="tab-group" data-tabs data-a-media>
+        <div class="tab-bar" role="tablist" aria-label="Pestañas del Módulo 3">
+          <button type="button" class="tab-btn" role="tab" aria-selected="true" data-tab-target="m3-overview">Resumen del módulo</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab-target="m3-cu09" data-load-cu="CU-09">CU-09 · Presupuestos</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab-target="m3-cu10" data-load-cu="CU-10">CU-10 · Factura e Histórico</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab-target="m3-cu11" data-load-cu="CU-11">CU-11 · Aprobaciones</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab-target="m3-cu12" data-load-cu="CU-12">CU-12 · Rectificativas</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab-target="m3-cu13" data-load-cu="CU-13">CU-13 · Remesa CRON</button>
+        </div>
+        <div class="tab-panel" id="m3-overview" role="tabpanel">
+          <div class="panel-box panel-box--accent">
+            <span class="tag-k">DESCRIPCIÓN DEL MÓDULO 3</span>
+            <h3>Generación documental inmutable, aprobaciones y remesa automática</h3>
+            <p>Orquesta todo el motor de emisión documental y rigor contable de <strong>TurbineH</strong>: presupuestos convertibles, facturas puntuales multidioma, control de excepciones económicas, notas de crédito en serie independiente y facturación recurrente desatendida a día 1.</p>
+            <ul class="bullets-clean" style="margin-top:16px;">
+              <li><strong>CU-09 y CU-10 (Presupuestos, emisión puntual y migración):</strong> creación de presupuestos y conversión atómica a factura (<span class="mono">CU-09</span>); emisión puntual con numeración correlativa atómica, PDF inmutable ES/EN o importación de históricos sin consumir serie (<span class="mono">CU-10</span>).</li>
+              <li><strong>CU-11 y CU-12 (Aprobaciones y rectificativas):</strong> flujo de autorización con separación estricta de funciones ante descuentos o condiciones especiales (<span class="mono">CU-11</span>) y facturas rectificativas en serie propia para subsanar documentos emitidos (<span class="mono">CU-12</span>).</li>
+              <li><strong>CU-13 (Remesa mensual recurrente CRON):</strong> ejecución idempotente y reintentable a las 00:00 h del día 1 para todas las suscripciones activas, aislando incidencias sin frenar el lote.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="tab-panel" id="m3-cu09" role="tabpanel" hidden data-cu-host="CU-09"></div>
+        <div class="tab-panel" id="m3-cu10" role="tabpanel" hidden data-cu-host="CU-10"></div>
+        <div class="tab-panel" id="m3-cu11" role="tabpanel" hidden data-cu-host="CU-11"></div>
+        <div class="tab-panel" id="m3-cu12" role="tabpanel" hidden data-cu-host="CU-12"></div>
+        <div class="tab-panel" id="m3-cu13" role="tabpanel" hidden data-cu-host="CU-13"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3.4 · Módulo 4: Cobros, Conciliación y Recuperación de Impagos (CU-14..16) -->
+  <section class="scene" id="s-mod-4" data-block="3" data-label="03 · Casos de uso y cierre (4/6)" data-title="Módulo 4 · Cobros, Conciliación y Recuperación de Impagos (CU-14..16)" aria-labelledby="mod4-h">
+    <div class="scene__in col-stack">
+      <div class="section-head section-head--wide" data-a>
+        <p class="eyebrow">03 · Casos de uso y cierre · Módulo 4 de 5 · CU-14 a CU-16</p>
+        <h2 id="mod4-h">Módulo 4 · Cobros, Conciliación y Recuperación de Impagos</h2>
+      </div>
+      <div class="tab-group" data-tabs data-a-media>
+        <div class="tab-bar" role="tablist" aria-label="Pestañas del Módulo 4">
+          <button type="button" class="tab-btn" role="tab" aria-selected="true" data-tab-target="m4-overview">Resumen del módulo</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab-target="m4-cu14" data-load-cu="CU-14">CU-14 · Conciliación y Parciales</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab-target="m4-cu15" data-load-cu="CU-15">CU-15 · Avisos y Mora</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab-target="m4-cu16" data-load-cu="CU-16">CU-16 · Incidencias y Disputas</button>
+        </div>
+        <div class="tab-panel" id="m4-overview" role="tabpanel">
+          <div class="panel-box panel-box--accent">
+            <span class="tag-k">DESCRIPCIÓN DEL MÓDULO 4</span>
+            <h3>Seguimiento pasivo de ingresos, recobro inteligente y gestión de disputas</h3>
+            <p>Cierra el circuito financiero tras la emisión de la factura: cruza movimientos externos sin procesar pagos con tarjeta directamente, automatiza recordatorios respetando el calendario laboral y protege la relación comercial cuando existe una disputa abierta.</p>
+            <ul class="bullets-clean" style="margin-top:16px;">
+              <li><strong>CU-14 (Conciliación de cobros y pagos parciales):</strong> ingesta idempotente de eventos simulados de Stripe y extractos de Revolut, gestión de pagos parciales/sobrepagos, casación manual, reversión motivada y declaración de incobrables/condonaciones.</li>
+              <li><strong>CU-15 (Avisos de cobro y gestión de impagos):</strong> cadencia escalonada (cortesía día 3, vencimiento día 5 o pactado, mora cada 2–3 días por email/WhatsApp con consentimiento) aplazando envíos en fines de semana o festivos al siguiente día hábil.</li>
+              <li><strong>CU-16 (Incidencias y disputas de cobro):</strong> registro de reclamaciones con evidencias y fecha límite de revisión que suspende temporalmente los recordatorios automáticos de mora mientras se resuelve la incidencia.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="tab-panel" id="m4-cu14" role="tabpanel" hidden data-cu-host="CU-14"></div>
+        <div class="tab-panel" id="m4-cu15" role="tabpanel" hidden data-cu-host="CU-15"></div>
+        <div class="tab-panel" id="m4-cu16" role="tabpanel" hidden data-cu-host="CU-16"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3.5 · Módulo 5: Informes, Auditoría y Operativa Diaria (CU-17..19) -->
+  <section class="scene" id="s-mod-5" data-block="3" data-label="03 · Casos de uso y cierre (5/6)" data-title="Módulo 5 · Informes, Auditoría y Operativa Diaria (CU-17..19)" aria-labelledby="mod5-h">
+    <div class="scene__in col-stack">
+      <div class="section-head section-head--wide" data-a>
+        <p class="eyebrow">03 · Casos de uso y cierre · Módulo 5 de 5 · CU-17 a CU-19</p>
+        <h2 id="mod5-h">Módulo 5 · Informes, Auditoría y Operativa Diaria</h2>
+      </div>
+      <div class="tab-group" data-tabs data-a-media>
+        <div class="tab-bar" role="tablist" aria-label="Pestañas del Módulo 5">
+          <button type="button" class="tab-btn" role="tab" aria-selected="true" data-tab-target="m5-overview">Resumen del módulo</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab-target="m5-cu17" data-load-cu="CU-17">CU-17 · Bandeja Diaria</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab-target="m5-cu18" data-load-cu="CU-18">CU-18 · Cuadro de Mando</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab-target="m5-cu19" data-load-cu="CU-19">CU-19 · Gestoría y Cierre</button>
+        </div>
+        <div class="tab-panel" id="m5-overview" role="tabpanel">
+          <div class="panel-box panel-box--accent">
+            <span class="tag-k">DESCRIPCIÓN DEL MÓDULO 5</span>
+            <h3>Productividad diaria, analítica financiera y cierre fiscal</h3>
+            <p>Proporciona visibilidad operativa en tiempo real para el equipo, control ejecutivo sobre KPIs y objetivos periódicos para la dirección, y exportación formal auditada para la gestoría externa con bloqueo de periodos contables.</p>
+            <ul class="bullets-clean" style="margin-top:16px;">
+              <li><strong>CU-17 (Bandeja de trabajo diario y notificaciones):</strong> centraliza aprobaciones pendientes, confirmaciones de cobro, rebotes de correo, facturas vencidas y revisiones de tramo agrupadas por urgencia.</li>
+              <li><strong>CU-18 (Cuadro de mando financiero e informes):</strong> métricas semanales, mensuales, trimestrales y anuales de facturado, cobrado, deuda vencida, tiempo medio de cobro y previsión recurrente frente a objetivos, con desglose individual y exportación PDF/CSV.</li>
+              <li><strong>CU-19 (Paquete para gestoría y cierre contable):</strong> genera el archivo ZIP con libros CSV y PDFs del periodo y congela contablemente el mes o trimestre (con reapertura excepcional auditada reservada al Superadministrador).</li>
+            </ul>
+          </div>
+        </div>
+        <div class="tab-panel" id="m5-cu17" role="tabpanel" hidden data-cu-host="CU-17"></div>
+        <div class="tab-panel" id="m5-cu18" role="tabpanel" hidden data-cu-host="CU-18"></div>
+        <div class="tab-panel" id="m5-cu19" role="tabpanel" hidden data-cu-host="CU-19"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3.6 · Matriz de Trazabilidad, Glosario y Navegación Final -->
+  <section class="scene" id="s-traza-glosario" data-block="3" data-label="03 · Casos de uso y cierre (6/6)" data-title="Matriz de trazabilidad y glosario de términos" aria-labelledby="trglo-h">
+    <div class="scene__in col-stack">
+      <div class="section-head section-head--wide" data-a>
+        <p class="eyebrow">03 · Casos de uso y cierre · Secciones 8 y 9 de requisitos.md</p>
+        <h2 id="trglo-h">Trazabilidad BR → UR → FR/NFR → CU y Glosario</h2>
+      </div>
+      <div class="tab-group" data-tabs data-a-media>
+        <div class="tab-bar" role="tablist" aria-label="Trazabilidad y Glosario">
+          <button type="button" class="tab-btn" role="tab" aria-selected="true" data-tab-target="tg-tab-traza">Matriz de trazabilidad (BR → CU)</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab-target="tg-tab-glosario">Glosario del dominio (13 términos)</button>
+        </div>
+        <div class="tab-panel" id="tg-tab-traza" role="tabpanel">
+          <div class="panel-box panel-box--accent tbl-wrap">
+            <span class="tag-k">MATRIZ DE TRAZABILIDAD (SECCIÓN 8)</span>
+            <h3>Vinculación de requisitos de negocio con usuario, sistema y casos de uso</h3>
+            <table class="tbl-data traza-table">
+              <thead><tr><th>BR</th><th>UR asociados</th><th>FR / NFR asociados</th><th>Casos de Uso</th></tr></thead>
+              <tbody>
+                <tr><td><span class="mono">BR-01</span></td><td><span class="mono">UR-01, 05, 06, 08, 10, 16</span></td><td><span class="mono">FR-07, 12, 18..20, 22, 23, 26, 28, 37, 41, 42</span> · <span class="mono">NFR-01, 03</span></td><td><span class="mono">CU-04, 09, 10, 13, 14, 17</span></td></tr>
+                <tr><td><span class="mono">BR-02</span></td><td><span class="mono">UR-01, 02, 10, 11</span></td><td><span class="mono">FR-10, 11, 26, 37, 38</span> · <span class="mono">NFR-02, 04, 05, 08</span></td><td><span class="mono">CU-04, 05, 13, 17, 18</span></td></tr>
+                <tr><td><span class="mono">BR-03</span></td><td><span class="mono">UR-01, 03, 04</span></td><td><span class="mono">FR-06, 08, 09, 12..15</span> · <span class="mono">RB-01..04, 09</span></td><td><span class="mono">CU-01, 04, 06, 07, 13</span></td></tr>
+                <tr><td><span class="mono">BR-04</span></td><td><span class="mono">UR-04, 08, 09, 15</span></td><td><span class="mono">FR-13, 14, 16, 33..36, 43</span> · <span class="mono">RB-05, 08, 11</span></td><td><span class="mono">CU-07, 08, 14, 15, 16</span></td></tr>
+                <tr><td><span class="mono">BR-05</span></td><td><span class="mono">UR-06..08, 11..13</span></td><td><span class="mono">FR-01, 03, 20..22, 24, 25, 27, 29..32, 39, 40, 43</span> · <span class="mono">NFR-06, 07, 09</span> · <span class="mono">RB-06, 07, 10</span></td><td><span class="mono">CU-01, 10..12, 14, 18, 19</span></td></tr>
+                <tr><td><span class="mono">BR-06</span></td><td><span class="mono">UR-13, 14, 15</span></td><td><span class="mono">FR-01, 02, 04, 05, 16</span> · <span class="mono">NFR-10..12</span></td><td><span class="mono">CU-01, 02, 03, 08</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="tab-panel" id="tg-tab-glosario" role="tabpanel" hidden>
+          <div class="panel-box tbl-wrap">
+            <span class="tag-k">GLOSARIO (SECCIÓN 9)</span>
+            <h3>Términos clave del dominio TurbineH</h3>
+            <table class="tbl-data">
+              <thead><tr><th>Término</th><th>Definición</th></tr></thead>
+              <tbody>
+                <tr><td>Acuerdo Comercial / Suscripción</td><td>Relación contractual mensual entre Turbine y un cliente que fija fecha de inicio, tarifa, condiciones de cobro y comercial asignado.</td></tr>
+                <tr><td>Borrado Lógico</td><td>Marcar un registro como inactivo o bloqueado sin eliminarlo físicamente para preservarlo legalmente.</td></tr>
+                <tr><td>Brain OS</td><td>Plataforma de orquestación agéntica de IA que constituye el producto comercial de Turbine.</td></tr>
+                <tr><td>Casación de Cobro</td><td>Vincular y conciliar un movimiento bancario o evento de pago con su factura pendiente.</td></tr>
+                <tr><td>Concurrencia Optimista</td><td>Detecta colisiones de guardado simultáneo mediante versiones sin bloquear lecturas.</td></tr>
+                <tr><td>Factura Rectificativa</td><td>Documento con serie independiente para corregir o anular importes de una factura emitida.</td></tr>
+                <tr><td>Idempotencia</td><td>Propiedad por la cual ejecuciones repetidas de un proceso automático no duplican registros ni alteran el resultado.</td></tr>
+                <tr><td>Prorrateo</td><td>Cálculo proporcional de la cuota por días naturales restantes entre el alta y el fin de mes.</td></tr>
+                <tr><td>RBAC</td><td>Control de acceso basado en roles (<span class="mono">Superadministrador</span>, <span class="mono">Administrador</span>, <span class="mono">Usuario Operativo</span>).</td></tr>
+                <tr><td>Remesa Mensual</td><td>Proceso por lotes el día 1 a las 00:00 h para emitir facturas recurrentes de clientes activos.</td></tr>
+                <tr><td>Sandbox</td><td>Entorno aislado para simular avisos y verificar calendarios antes de pasar a producción.</td></tr>
+                <tr><td>Separación de Funciones</td><td>Quien crea una excepción económica o descuento no puede autoaprobarla.</td></tr>
+                <tr><td>TurbineH</td><td>Sistema administrativo interno independiente de facturación y seguimiento de cobros de Turbine.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="split-nav-row" data-a-media aria-label="Navegación al cierre del Sprint 1">
+        <a class="split-nav-btn split-nav-btn--secondary" href="index.html">← Pestaña principal del proyecto</a>
+        <a class="split-nav-btn split-nav-btn--primary" href="sprint-2.html">Siguiente sprint (Sprint 2) →</a>
+      </div>
+    </div>
+  </section>
+
+  </div>
+
+</div>
+</div>
+
+<!-- ============================================================ fuentes .puml de los 19 Casos de Uso (CU-01 a CU-19) -->
+<script type="text/plain" id="puml-cu01">
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Superadministrador" as Superadmin
+
+rectangle "CU-01" {
+    usecase "CU-01: Configurar parámetros globales,\npolíticas del sistema y copias de seguridad" as CU01
+    usecase "Validar en entorno Sandbox" as Sandbox
+    usecase "Verificar mecanismo de\nrestauración de backup" as Backup
+    usecase "Alertar fallo crítico de contingencia" as AlertaFallo
+    usecase "Registrar log inmutable de auditoría" as Audit
+}
+
+Superadmin --> CU01
+
+CU01 ..> Sandbox : <<include>>
+CU01 ..> Backup : <<include>>
+CU01 ..> Audit : <<include>>
+
+AlertaFallo ..> CU01 : <<extend>>\n(fallo en restauración de backup)
+@enduml
+</script>
+
+<script type="text/plain" id="puml-cu02">
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Superadministrador" as Superadmin
+actor "Administrador" as Admin
+
+Superadmin -|> Admin
+
+rectangle "CU-02" {
+    usecase "CU-02: Gestionar usuarios internos,\nroles y delegaciones temporales" as CU02
+    usecase "Formalizar delegación temporal" as Delegacion
+    usecase "Registrar log inmutable de auditoría" as Audit
+}
+
+Admin --> CU02
+
+Delegacion ..> CU02 : <<extend>>\n(ausencia programada)
+CU02 ..> Audit : <<include>>
+@enduml
+</script>
+
+<script type="text/plain" id="puml-cu03">
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Superadministrador" as Superadmin
+actor "Administrador" as Admin
+
+Superadmin -|> Admin
+
+rectangle "CU-03" {
+    usecase "CU-03: Gestionar catálogo ligero\nde conceptos y tarifas" as CU03
+    usecase "Registrar log inmutable de auditoría" as Audit
+}
+
+Admin --> CU03
+
+CU03 ..> Audit : <<include>>
+@enduml
+</script>
+
+<script type="text/plain" id="puml-cu04">
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Superadministrador" as Superadmin
+actor "Administrador" as Admin
+actor "Usuario Operativo" as Operativo
+
+Superadmin -|> Admin
+Admin -|> Operativo
+
+rectangle "CU-04" {
+    usecase "CU-04: Dar de alta cliente y acuerdo\ncomercial (con prorrateo)" as CU04
+    usecase "Expedir factura de prorrateo" as Prorrateo
+    usecase "Registrar log inmutable de auditoría" as Audit
+}
+
+Operativo --> CU04
+
+Prorrateo ..> CU04 : <<extend>>\n(alta intra-mes)
+CU04 ..> Audit : <<include>>
+@enduml
+</script>
+
+<script type="text/plain" id="puml-cu05">
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Superadministrador" as Superadmin
+actor "Administrador" as Admin
+actor "Usuario Operativo" as Operativo
+
+Superadmin -|> Admin
+Admin -|> Operativo
+
+rectangle "CU-05" {
+    usecase "CU-05: Importar clientes de\nforma masiva (CSV)" as CU05
+    usecase "Registrar log inmutable de auditoría" as Audit
+}
+
+Operativo --> CU05
+
+CU05 ..> Audit : <<include>>
+@enduml
+</script>
+
+<script type="text/plain" id="puml-cu06">
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Superadministrador" as Superadmin
+actor "Administrador" as Admin
+actor "Usuario Operativo" as Operativo
+
+Superadmin -|> Admin
+Admin -|> Operativo
+
+rectangle "CU-06" {
+    usecase "CU-06: Gestionar ficha de cliente,\ncontactos y etiquetas" as CU06
+    usecase "Registrar log inmutable de auditoría" as Audit
+}
+
+Operativo --> CU06
+
+CU06 ..> Audit : <<include>>
+@enduml
+</script>
+
+<script type="text/plain" id="puml-cu07">
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Superadministrador" as Superadmin
+actor "Administrador" as Admin
+actor "Usuario Operativo" as Operativo
+
+Superadmin -|> Admin
+Admin -|> Operativo
+
+rectangle "CU-07" {
+    usecase "CU-07: Gestionar estado de suscripción\ny campaña anual de tramos" as CU07
+    usecase "Ejecutar campaña anual de\nrevisión de tramos" as Campana
+    usecase "Registrar log inmutable de auditoría" as Audit
+}
+
+Operativo --> CU07
+
+CU07 ..> Campana : <<include>>
+CU07 ..> Audit : <<include>>
+@enduml
+</script>
+
+<script type="text/plain" id="puml-cu08">
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Sistema Externo de Gestión\n(Brain OS)" as BrainOS <<System>>
+
+rectangle "CU-08" {
+    usecase "CU-08: Consultar estado de cobro\npara baja externa (API)" as CU08
+}
+
+BrainOS --> CU08
+@enduml
+</script>
+
+<script type="text/plain" id="puml-cu09">
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Superadministrador" as Superadmin
+actor "Administrador" as Admin
+actor "Usuario Operativo" as Operativo
+
+Superadmin -|> Admin
+Admin -|> Operativo
+
+rectangle "CU-09" {
+    usecase "CU-09: Gestionar presupuestos\ny conversión a factura" as CU09
+    usecase "Convertir presupuesto aceptado\nen factura puntual" as Convertir
+    usecase "Registrar log inmutable de auditoría" as Audit
+}
+
+Operativo --> CU09
+
+Convertir ..> CU09 : <<extend>>\n(conformidad registrada)
+CU09 ..> Audit : <<include>>
+@enduml
+</script>
+
+<script type="text/plain" id="puml-cu10">
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Superadministrador" as Superadmin
+actor "Administrador" as Admin
+actor "Usuario Operativo" as Operativo
+
+Superadmin -|> Admin
+Admin -|> Operativo
+
+rectangle "CU-10" {
+    usecase "CU-10: Emitir factura puntual\no migrar histórico" as CU10
+    usecase "Importar factura histórica\n(sin numeración nueva)" as Migrar
+    usecase "CU-11: Gestionar workflow de aprobación\nde condiciones económicas" as CU11
+    usecase "Registrar log inmutable de auditoría" as Audit
+}
+
+Operativo --> CU10
+Admin --> Migrar
+
+Migrar ..> CU10 : <<extend>>\n(proceso de migración)
+CU10 ..> CU11 : <<include>>
+CU10 ..> Audit : <<include>>
+@enduml
+</script>
+
+<script type="text/plain" id="puml-cu11">
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Superadministrador" as Superadmin
+actor "Administrador" as Admin
+
+Superadmin -|> Admin
+
+rectangle "CU-11" {
+    usecase "CU-11: Gestionar workflow de aprobación\nde condiciones económicas" as CU11
+    usecase "Registrar log inmutable de auditoría" as Audit
+}
+
+Admin --> CU11
+
+CU11 ..> Audit : <<include>>
+@enduml
+</script>
+
+<script type="text/plain" id="puml-cu12">
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Superadministrador" as Superadmin
+actor "Administrador" as Admin
+
+Superadmin -|> Admin
+
+rectangle "CU-12" {
+    usecase "CU-12: Emitir factura rectificativa\n(Nota de crédito)" as CU12
+    usecase "Registrar log inmutable de auditoría" as Audit
+}
+
+Admin --> CU12
+
+CU12 ..> Audit : <<include>>
+@enduml
+</script>
+
+<script type="text/plain" id="puml-cu13">
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Reloj del Sistema\n(CRON)" as Cron <<System>>
+
+rectangle "CU-13" {
+    usecase "CU-13: Generar remesa mensual recurrente" as CU13
+    usecase "Generar tarea urgente\nen bandeja del gestor" as AlertaRemesa
+    usecase "Registrar log inmutable de auditoría" as Audit
+}
+
+Cron --> CU13
+
+AlertaRemesa ..> CU13 : <<extend>>\n(incidencia fiscal o contacto ausente)
+CU13 ..> Audit : <<include>>
+@enduml
+</script>
+
+<script type="text/plain" id="puml-cu14">
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Superadministrador" as Superadmin
+actor "Administrador" as Admin
+actor "Usuario Operativo" as Operativo
+
+Superadmin -|> Admin
+Admin -|> Operativo
+
+rectangle "CU-14" {
+    usecase "CU-14: Conciliar movimientos de cobro\ny pagos parciales" as CU14
+    usecase "Casación manual de apuntes ambiguos" as CasacionManual
+    usecase "Reversión de conciliación por error" as Reversion
+    usecase "Declarar saldo incobrable o condonación" as Condonacion
+    usecase "Registrar log inmutable de auditoría" as Audit
+}
+
+Operativo --> CU14
+Admin --> Reversion
+Admin --> Condonacion
+
+CasacionManual ..> CU14 : <<extend>>\n(movimiento sin referencia)
+Reversion ..> CU14 : <<extend>>\n(error de casación detectado)
+Condonacion ..> CU14 : <<extend>>\n(deuda fallida / acuerdo extraordinario)
+CU14 ..> Audit : <<include>>
+@enduml
+</script>
+
+<script type="text/plain" id="puml-cu15">
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Superadministrador" as Superadmin
+actor "Administrador" as Admin
+actor "Usuario Operativo" as Operativo
+actor "Reloj del Sistema" as Cron <<System>>
+
+Superadmin -|> Admin
+Admin -|> Operativo
+
+rectangle "CU-15" {
+    usecase "CU-15: Notificar avisos de cobro y\ngestión de impagos (Multicanal)" as CU15
+    usecase "Suspender avisos temporalmente\npor disputa abierta" as SuspenderDisputa
+    usecase "Anotar fallo y generar tarea\nurgente en la bandeja del gestor" as ReboteCorreo
+    usecase "Registrar log inmutable de auditoría" as Audit
+}
+
+Cron --> CU15
+Operativo --> CU15
+
+SuspenderDisputa ..> CU15 : <<extend>>\n(disputa abierta CU-16)
+ReboteCorreo ..> CU15 : <<extend>>\n(error en la entrega / rebote)
+CU15 ..> Audit : <<include>>
+@enduml
+</script>
+
+<script type="text/plain" id="puml-cu16">
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Superadministrador" as Superadmin
+actor "Administrador" as Admin
+actor "Usuario Operativo" as Operativo
+
+Superadmin -|> Admin
+Admin -|> Operativo
+
+rectangle "CU-16" {
+    usecase "CU-16: Gestionar incidencias y\ndisputas de cobro" as CU16
+    usecase "Generar alerta urgente por\nvencimiento sin resolución" as AlertaVencimiento
+    usecase "Registrar log inmutable de auditoría" as Audit
+}
+
+Operativo --> CU16
+
+AlertaVencimiento ..> CU16 : <<extend>>\n(plazo de revisión vencido)
+CU16 ..> Audit : <<include>>
+@enduml
+</script>
+
+<script type="text/plain" id="puml-cu17">
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Superadministrador" as Superadmin
+actor "Administrador" as Admin
+actor "Usuario Operativo" as Operativo
+
+Superadmin -|> Admin
+Admin -|> Operativo
+
+rectangle "CU-17" {
+    usecase "CU-17: Operar bandeja de trabajo diario\ny notificaciones internas" as CU17
+}
+
+Operativo --> CU17
+@enduml
+</script>
+
+<script type="text/plain" id="puml-cu18">
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Superadministrador" as Superadmin
+actor "Administrador" as Admin
+
+Superadmin -|> Admin
+
+rectangle "CU-18" {
+    usecase "CU-18: Consultar cuadro de mando\nfinanciero e informes" as CU18
+    usecase "Exportar informe en PDF/CSV" as Exportar
+    usecase "Registrar log inmutable de auditoría" as Audit
+}
+
+Admin --> CU18
+
+Exportar ..> CU18 : <<extend>>\n(solicitud de descarga)
+CU18 ..> Audit : <<include>>
+@enduml
+</script>
+
+<script type="text/plain" id="puml-cu19">
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Superadministrador" as Superadmin
+actor "Administrador" as Admin
+
+Superadmin -|> Admin
+
+rectangle "CU-19" {
+    usecase "CU-19: Exportar paquete periódico para\ngestoría y cierre contable" as CU19
+    usecase "Reabrir periodo contable cerrado" as Reabrir
+    usecase "Registrar log inmutable de auditoría" as Audit
+}
+
+Admin --> CU19
+Superadmin --> Reabrir
+
+Reabrir ..> CU19 : <<extend>>\n(excepción / justificación obligatoria)
+CU19 ..> Audit : <<include>>
+@enduml
+</script>
+
+<!-- ============================================================ botón "^" esquina inferior izquierda para mostrar menú -->
+<button type="button" class="deck-show-menu-btn" id="deck-show-menu-btn" title="Mostrar menú" aria-label="Mostrar menú">^</button>
+
+<!-- ============================================================ controles inferiores fuera del escenario -->
+<div class="deck-external-ctrl">
+  <footer class="deck-ctrl">
+    <div class="deck-ctrl__speaker"><span class="deck-ctrl__dot" aria-hidden="true"></span><span id="deck-speaker"></span></div>
+    <div class="deck-ctrl__steps" id="deck-steps" aria-hidden="true"></div>
+    <div class="deck-ctrl__btns">
+      <button class="btn btn--secondary deck-ctrl__icon" type="button" id="deck-index-btn" title="Índice (G)" aria-label="Índice de escenas">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg>
+      </button>
+      <button class="btn btn--secondary deck-ctrl__icon" type="button" id="deck-full-btn" title="Pantalla completa (F)" aria-label="Pantalla completa">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg>
+      </button>
+      <button class="btn btn--secondary deck-ctrl__icon" type="button" id="deck-prev" title="Anterior (←)" aria-label="Anterior">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg>
+      </button>
+      <button class="btn btn--primary deck-ctrl__next" type="button" id="deck-next" title="Siguiente (→ o espacio)"><span id="deck-next-label">Siguiente</span><svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></button>
+    </div>
+  </footer>
+</div>
+
+<!-- ============================================================ renderizador PlantUML, pestañas, CU-01..19, teclas y menú -->
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const PUML_ALPHABET = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_";
+
+  function encode6bit(b) {
+    return PUML_ALPHABET.charAt(b & 0x3f);
+  }
+
+  function append3bytes(b1, b2, b3) {
+    const c1 = b1 >> 2;
+    const c2 = ((b1 & 0x3) << 4) | (b2 >> 4);
+    const c3 = ((b2 & 0xf) << 2) | (b3 >> 6);
+    const c4 = b3 & 0x3f;
+    return encode6bit(c1) + encode6bit(c2) + encode6bit(c3) + encode6bit(c4);
+  }
+
+  function encodePlantUmlBytes(bytes) {
+    let res = "";
+    for (let i = 0; i < bytes.length; i += 3) {
+      if (i + 2 === bytes.length) {
+        res += append3bytes(bytes[i], bytes[i + 1], 0);
+      } else if (i + 1 === bytes.length) {
+        res += append3bytes(bytes[i], 0, 0);
+      } else {
+        res += append3bytes(bytes[i], bytes[i + 1], bytes[i + 2]);
+      }
+    }
+    return res;
+  }
+
+  async function deflateRaw(utf8Bytes) {
+    if (typeof CompressionStream !== "undefined") {
+      const cs = new CompressionStream("deflate-raw");
+      const writer = cs.writable.getWriter();
+      writer.write(utf8Bytes);
+      writer.close();
+      const buf = await new Response(cs.readable).arrayBuffer();
+      return new Uint8Array(buf);
+    }
+    throw new Error("CompressionStream no disponible en este navegador");
+  }
+
+  const svgUrlCache = new Map();
+
+  async function getSvgUrlForCu(cuCode) {
+    const key = cuCode.toLowerCase().replace("-", "");
+    if (svgUrlCache.has(key)) return svgUrlCache.get(key);
+    const scriptEl = document.getElementById(`puml-${key}`);
+    if (!scriptEl) throw new Error(`No existe fuente para ${cuCode}`);
+    const utf8 = new TextEncoder().encode((scriptEl.textContent || "").trim());
+    const compressed = await deflateRaw(utf8);
+    const url = `https://www.plantuml.com/plantuml/svg/${encodePlantUmlBytes(compressed)}`;
+    svgUrlCache.set(key, url);
+    return url;
+  }
+
+  const CU_DATA = {
+    "CU-01": {
+      mod: "MÓDULO 1 · CONFIGURACIÓN GLOBAL, CATÁLOGOS Y USUARIOS",
+      title: "CU-01: Configurar parámetros globales, políticas del sistema y copias de seguridad",
+      actors: "Superadministrador",
+      desc: "Regula tramos tarifarios, series, entidades emisoras, umbrales, vencimiento por defecto (5 días), festivos, políticas de copias de seguridad con simulación de restauración, sandbox de comunicaciones y plantillas ES/EN.",
+      pre: "Autenticación con rol Superadministrador.",
+      post: "Parámetros vigentes para futuras operaciones sin alterar históricos.",
+      flows: [
+        "Accede a Configuración Global, revisa bloques configurables e introduce modificaciones.",
+        "Valida en Sandbox (correo de prueba y previsualización de calendario) y verifica restauración de backup.",
+        "Valida coherencia, guarda configuración y anota auditoría inmutable (excepciones: datos inválidos, fallo en restauración o cancelación)."
+      ]
+    },
+    "CU-02": {
+      mod: "MÓDULO 1 · CONFIGURACIÓN GLOBAL, CATÁLOGOS Y USUARIOS",
+      title: "CU-02: Gestionar usuarios internos, roles y delegaciones temporales",
+      actors: "Superadministrador, Administrador",
+      desc: "Administra el personal (@turbine), roles, carteras asignadas y delegaciones temporales con caducidad automática para suplencias o reasignación de aprobaciones.",
+      pre: "Autenticación como Superadministrador o Administrador.",
+      post: "Cuentas creadas, editadas o suspendidas, y delegaciones activadas.",
+      flows: [
+        "Consulta empleados, rol, estado de cuenta, sesiones y cartera asignada.",
+        "Registra o edita empleado (@turbine) y, si aplica, define delegación temporal con sustituto y fecha límite.",
+        "Valida dominio @turbine y unicidad, envía activación y audita (excepciones: correo inválido/duplicado o revocar único Superadmin)."
+      ]
+    },
+    "CU-03": {
+      mod: "MÓDULO 1 · CONFIGURACIÓN GLOBAL, CATÁLOGOS Y USUARIOS",
+      title: "CU-03: Gestionar catálogo ligero de conceptos y tarifas",
+      actors: "Administrador (heredado por Superadministrador)",
+      desc: "Mantiene conceptos auxiliares frecuentes (despliegues, formación, consultoría, hardware) con precio orientativo e IVA por defecto para presupuestos y facturas puntuales.",
+      pre: "Autenticación con rol Administrador o superior.",
+      post: "Conceptos disponibles sin alterar documentos ya expedidos.",
+      flows: [
+        "Despliega el catálogo con código, descripción, importe orientativo e impuesto.",
+        "Crea o edita un concepto validando coherencia numérica.",
+        "Persiste el concepto y registra la operación en auditoría (excepción: importe negativo o campos vacíos)."
+      ]
+    },
+    "CU-04": {
+      mod: "MÓDULO 2 · GESTIÓN DE CLIENTES, CONTACTOS Y SUSCRIPCIONES",
+      title: "CU-04: Dar de alta cliente y acuerdo comercial (con prorrateo)",
+      actors: "Administrador, Superadministrador, Usuario Operativo (cartera)",
+      desc: "Registra un nuevo cliente corporativo en menos de 60 segundos con datos fiscales/comerciales, contactos (y contacto de facturación obligatorio), idioma ES/EN y tramo tarifario, emitiendo prorrateo si el alta es intra-mes.",
+      pre: "Sesión activa del operador.",
+      post: "Cliente en Activo o Pendiente de Activación y factura de prorrateo emitida si procede.",
+      flows: [
+        "Completa datos mercantiles, al menos un contacto (con facturación obligatoria), tramo, método de cobro y plazo (5 o 30 días).",
+        "Valida identificador fiscal y, si inicia tras el día 1, calcula y previsualiza prorrateo por días naturales restantes, genera PDF y envía por correo.",
+        "Guarda cliente, activa suscripción y programa ciclo íntegro el día 1 (excepciones: NIF duplicado o inicio diferido/exención)."
+      ]
+    },
+    "CU-05": {
+      mod: "MÓDULO 2 · GESTIÓN DE CLIENTES, CONTACTOS Y SUSCRIPCIONES",
+      title: "CU-05: Importar clientes de forma masiva (Carga CSV con mapeo)",
+      actors: "Administrador, Superadministrador, Usuario Operativo (cartera)",
+      desc: "Procesa archivos CSV de clientes y contactos mediante mapeo visual de columnas, validación previa en memoria, detección de duplicidades e informe de descartes.",
+      pre: "Disponer del archivo CSV estructurado.",
+      post: "Cuentas válidas creadas en Activo y log de lote archivado en auditoría.",
+      flows: [
+        "Carga el CSV y asigna columnas en el asistente de mapeo.",
+        "Revisa la validación previa en memoria (conformes, duplicidades e inconsistencias).",
+        "Aprueba la importación del subconjunto válido y descarga el informe de errores (excepción: archivo corrupto o cabeceras incompatibles)."
+      ]
+    },
+    "CU-06": {
+      mod: "MÓDULO 2 · GESTIÓN DE CLIENTES, CONTACTOS Y SUSCRIPCIONES",
+      title: "CU-06: Gestionar ficha de cliente, contactos y etiquetas",
+      actors: "Administrador, Superadministrador, Usuario Operativo (cartera)",
+      desc: "Consulta cronología, edita datos fiscales/comerciales, gestiona contactos (desactivándolos sin romper facturas históricas y vinculando multientidad), etiquetas y notas internas de equipo o confidenciales.",
+      pre: "Cliente existente en cartera autorizada.",
+      post: "Ficha actualizada y modificaciones anotadas en auditoría.",
+      flows: [
+        "Visualiza datos fiscales/comerciales, contactos, etiquetas, notas internas, saldo y cronología.",
+        "Actualiza datos, añade/vincula/desactiva contactos o registra nota de equipo (@menciones) o confidencial de administración.",
+        "Valida bloqueos y concurrencia optimista, guarda y audita (excepciones: eliminar único contacto de facturación o conflicto de concurrencia)."
+      ]
+    },
+    "CU-07": {
+      mod: "MÓDULO 2 · GESTIÓN DE CLIENTES, CONTACTOS Y SUSCRIPCIONES",
+      title: "CU-07: Gestionar estado de suscripción y campaña anual de tramos",
+      actors: "Administrador, Superadministrador, Usuario Operativo (cartera)",
+      desc: "Gestiona pausas temporales motivadas con fecha de reactivación y la campaña anual de revisión de tramos según facturación auditada declarada o pública, con aprobación humana.",
+      pre: "Suscripción existente vinculada al cliente.",
+      post: "Estado o tramos actualizados sin reescribir facturas históricas.",
+      flows: [
+        "En pausa temporal: fija motivo y fecha estimada de reactivación congelando cuotas futuras sin anular deudas previas.",
+        "En campaña anual: contrasta facturación anual auditada, proyecta tramo y aprueba cambio con fecha de efecto.",
+        "Actualiza cuotas futuras y conserva intactas las anteriores (excepciones: fecha de reactivación cumplida o datos pendientes)."
+      ]
+    },
+    "CU-08": {
+      mod: "MÓDULO 2 · GESTIÓN DE CLIENTES, CONTACTOS Y SUSCRIPCIONES",
+      title: "CU-08: Consultar estado de cobro para baja externa (API)",
+      actors: "Sistema Externo de Gestión / Brain OS (<<System>>)",
+      desc: "Endpoint de API para consultar si un cliente tiene deudas antes de tramitar su baja: si deuda = 0 aplica borrado lógico con retención a 5 años; si deuda > 0 corta recurrencia futura y mantiene el recobro.",
+      pre: "Autenticación válida mediante API Key de servicio.",
+      post: "Respuesta JSON estandarizada y estado actualizado en TurbineH.",
+      flows: [
+        "Recibe petición en /api/v1/clientes/{id}/estado-baja y valida la API Key.",
+        "Si saldo pendiente = 0: cancela suscripción, aplica borrado lógico a 5 años y responde 200 OK.",
+        "Si saldo pendiente > 0: corta cuotas futuras, mantiene recobro activo y responde 409 Conflict (excepciones: 401 no autorizado o 404 inexistente)."
+      ]
+    },
+    "CU-09": {
+      mod: "MÓDULO 3 · FACTURACIÓN, PRESUPUESTOS Y OBLIGACIONES FISCALES",
+      title: "CU-09: Gestionar presupuestos y conversión a factura",
+      actors: "Administrador, Superadministrador, Usuario Operativo (cartera)",
+      desc: "Redacta presupuestos de servicios extraordinarios, los envía, registra su aceptación con evidencia y los convierte en factura puntual conservando trazabilidad.",
+      pre: "Cliente en estado activo.",
+      post: "Presupuesto registrado y, si se acepta, factura puntual generada.",
+      flows: [
+        "Crea presupuesto con líneas de catálogo o manuales, calcula totales y genera PDF.",
+        "Envía el presupuesto y, al registrar aceptación con evidencia, pulsa «Convertir a Factura».",
+        "Genera la factura puntual reutilizando líneas y vinculando el presupuesto (excepción: presupuesto rechazado o caducado)."
+      ]
+    },
+    "CU-10": {
+      mod: "MÓDULO 3 · FACTURACIÓN, PRESUPUESTOS Y OBLIGACIONES FISCALES",
+      title: "CU-10: Emitir factura puntual o migrar histórico",
+      actors: "Administrador, Superadministrador, Usuario Operativo (cartera)",
+      desc: "Emite facturas puntuales multidioma (ES/EN) imputadas a proyecto/centro de coste con evaluación de aprobación (CU-11) o importa facturas históricas escaneadas sin consumir numeración ni enviar avisos.",
+      pre: "Cliente activo en la cartera del operador.",
+      post: "Factura en Pendiente de Aprobación, Emitida, Enviada o Migrada.",
+      flows: [
+        "En emisión puntual: selecciona cliente, entidad, idioma y centro de coste, añade líneas y, si supera umbrales, invoca CU-11.",
+        "Asigna número correlativo atómico al pasar a Emitida, genera PDF y envía por correo.",
+        "En migración histórica: registra número original, fecha y PDF escaneado como Migrada/Histórica sin numeración nueva ni envío."
+      ]
+    },
+    "CU-11": {
+      mod: "MÓDULO 3 · FACTURACIÓN, PRESUPUESTOS Y OBLIGACIONES FISCALES",
+      title: "CU-11: Gestionar workflow de aprobación de condiciones económicas",
+      actors: "Administrador, Superadministrador",
+      desc: "Revisión y autorización formal de descuentos extraordinarios, cambios de vencimiento o importes sensibles garantizando separación de funciones.",
+      pre: "Documento en Pendiente de Aprobación; revisor de jerarquía superior al solicitante.",
+      post: "Solicitud Aprobada (libera emisión) o Rechazada (devuelve a borrador).",
+      flows: [
+        "Consulta solicitudes pendientes con solicitante, cliente, importe, descuento y justificación.",
+        "Aprueba liberando la emisión o rechaza con motivo obligatorio devolviendo a borrador.",
+        "Registra marca temporal, aprobador y resolución en auditoría; deriva a suplente o Superadmin si hay ausencia o conflicto."
+      ]
+    },
+    "CU-12": {
+      mod: "MÓDULO 3 · FACTURACIÓN, PRESUPUESTOS Y OBLIGACIONES FISCALES",
+      title: "CU-12: Emitir factura rectificativa (Nota de crédito)",
+      actors: "Administrador (heredado por Superadministrador)",
+      desc: "Subsanación de errores, devoluciones o compensaciones en periodos cerrados mediante factura rectificativa con serie propia vinculada a la factura origen.",
+      pre: "Factura original emitida, enviada o cobrada.",
+      post: "Rectificativa emitida en serie propia, PDF generado y saldo ajustado.",
+      flows: [
+        "Selecciona factura de origen, indica motivo legal e importe a compensar (total o parcial).",
+        "Valida bases y reserva numeración en la serie rectificativa con referencia al origen.",
+        "Reajusta saldo del cliente, envía PDF y audita (excepción: importe a rectificar superior al original)."
+      ]
+    },
+    "CU-13": {
+      mod: "MÓDULO 3 · FACTURACIÓN, PRESUPUESTOS Y OBLIGACIONES FISCALES",
+      title: "CU-13: Generar remesa mensual recurrente",
+      actors: "Reloj del Sistema (CRON) (<<System>>)",
+      desc: "Proceso por lotes automático, reintentable e idempotente a las 00:00 h del día 1 para emitir cuotas recurrentes de suscripciones activas, generar PDFs ES/EN, despachar correos y emitir cargos simulados.",
+      pre: "El reloj del sistema alcanza el día 1 del mes a las 00:00 h.",
+      post: "Lote de facturas Emitidas, cargos emitidos y resumen registrado.",
+      flows: [
+        "Recupera suscripciones Activas y verifica idempotencia por periodo antes de emitir.",
+        "Calcula cuota por tramo e impuestos, asigna número correlativo, fija vencimiento, genera PDF ES/EN, envía correo y emite cargo simulado.",
+        "Registra resumen en auditoría y notifica a Administradores (excepciones: aísla incidencia fiscal/contacto o reanuda sin duplicar tras caída)."
+      ]
+    },
+    "CU-14": {
+      mod: "MÓDULO 4 · COBROS, CONCILIACIÓN Y RECUPERACIÓN DE IMPAGOS",
+      title: "CU-14: Conciliar movimientos de cobro y pagos parciales",
+      actors: "Administrador, Superadministrador, Usuario Operativo (cartera)",
+      desc: "Concilia cobros de Stripe simulado o extractos de Revolut con idempotencia, pagos parciales, sobrepagos, casación manual, reversión motivada y declaración de incobrables/condonación.",
+      pre: "Facturas en estado Emitida, Enviada o Vencida.",
+      post: "Facturas actualizadas (Cobrada, Parcialmente Conciliada o Anulada/Incobrable) y notificación interna.",
+      flows: [
+        "En casación directa: valida importe, divisa, fecha y referencia, marca Cobrada, detiene mora y notifica al gestor.",
+        "Soporta pago parcial (Parcialmente Conciliada y aviso de diferencia), casación manual de apuntes ambiguos y descartes por idempotencia.",
+        "Permite reversión motivada por Administrador y declaración de saldo incobrable/condonación con autorización y apunte compensatorio."
+      ]
+    },
+    "CU-15": {
+      mod: "MÓDULO 4 · COBROS, CONCILIACIÓN Y RECUPERACIÓN DE IMPAGOS",
+      title: "CU-15: Notificar avisos de cobro y gestión de impagos (Multicanal)",
+      actors: "Reloj del Sistema (<<System>>), Usuario Operativo, Administrador",
+      desc: "Protocolo escalonado de avisos (cortesía día 3, vencimiento día 5 o pactado, mora cada 2–3 días por email/WhatsApp con consentimiento), respetando festivos/fines de semana y pausas por disputa.",
+      pre: "Facturas pendientes próximas a vencer o con plazo superado.",
+      post: "Avisos enviados, entrega registrada y alertas a dirección y gestor en mora.",
+      flows: [
+        "Evalúa facturas pendientes y calendario laboral, trasladando envíos en no laborables al siguiente día hábil.",
+        "Clasifica cortesía (día 3), término (día 5/pactado) o mora (cada 2–3 días) y verifica consentimiento del canal.",
+        "Envía mensaje, registra entrega y alerta a dirección y gestor (excepciones: pausa por disputa CU-16 o rebote/fallo de entrega)."
+      ]
+    },
+    "CU-16": {
+      mod: "MÓDULO 4 · COBROS, CONCILIACIÓN Y RECUPERACIÓN DE IMPAGOS",
+      title: "CU-16: Gestionar incidencias y disputas de cobro",
+      actors: "Administrador, Superadministrador, Usuario Operativo (cartera)",
+      desc: "Abre incidencias o disputas sobre factura o cliente permitiendo pausar recordatorios automáticos con fecha límite de revisión, adjuntar evidencias y documentar resolución.",
+      pre: "Cliente o factura identificados en el sistema.",
+      post: "Incidencia registrada, recordatorios pausados durante la revisión y expediente documentado.",
+      flows: [
+        "Abre incidencia/disputa indicando tipo, gravedad, descripción, responsable y fecha prevista de revisión.",
+        "Activa pausa de recordatorios automáticos, adjunta evidencias y pasa a En Disputa / Seguimiento Pausado.",
+        "Al cerrar con informe de resolución, reanuda el ciclo ordinario (excepción: alerta urgente a Admin si vence el plazo sin resolver)."
+      ]
+    },
+    "CU-17": {
+      mod: "MÓDULO 5 · INFORMES, AUDITORÍA Y OPERATIVA DIARIA",
+      title: "CU-17: Operar bandeja de trabajo diario y notificaciones internas",
+      actors: "Administrador, Usuario Operativo",
+      desc: "Panel central diario con aprobaciones pendientes, confirmaciones de cobro, facturas vencidas o rebotes de correo y reactivaciones/revisiones de tramo.",
+      pre: "Autenticación válida en la plataforma.",
+      post: "Ítems consultados y resueltos actualizando su estado a leído o atendido.",
+      flows: [
+        "Muestra la bandeja personalizada agrupada por urgencia operativa.",
+        "Accede al contexto del elemento seleccionado en mínimos clics.",
+        "Marca la notificación como Atendida / Resuelta y la archiva del panel activo."
+      ]
+    },
+    "CU-18": {
+      mod: "MÓDULO 5 · INFORMES, AUDITORÍA Y OPERATIVA DIARIA",
+      title: "CU-18: Consultar cuadro de mando financiero e informes",
+      actors: "Administrador (heredado por Superadministrador)",
+      desc: "Cuadro de mando analítico (semanal, mensual, trimestral, anual) con facturado, cobrado, deuda vencida, tiempo medio de cobro, objetivos, previsión recurrente, desglose y exportación PDF/CSV.",
+      pre: "Autenticación como Administrador o Superadministrador.",
+      post: "Métricas conciliadas con desglose individual y exportación auditada.",
+      flows: [
+        "Aplica filtros temporales, de responsable, sector o país y consulta KPIs frente a objetivos.",
+        "Despliega el detalle individual de facturas que justifican cada cifra agregada.",
+        "Exporta a PDF o CSV con metadatos y auditoría (excepción: procesamiento en segundo plano si es de gran volumen)."
+      ]
+    },
+    "CU-19": {
+      mod: "MÓDULO 5 · INFORMES, AUDITORÍA Y OPERATIVA DIARIA",
+      title: "CU-19: Exportar paquete periódico para gestoría y cierre contable",
+      actors: "Administrador (heredado por Superadministrador)",
+      desc: "Genera paquete ZIP con CSVs y PDFs (facturas ordinarias, rectificativas y cobros) del mes o trimestre y formaliza el cierre contable del periodo.",
+      pre: "Rol Administrador con privilegios de cierre contable.",
+      post: "Paquete descargado, versión registrada y periodo cerrado frente a modificaciones ordinarias.",
+      flows: [
+        "Selecciona mes o trimestre natural y revisa el balance preliminar.",
+        "Genera y descarga el ZIP con CSVs y PDFs y confirma el Cierre del Periodo Contable.",
+        "Congela documentos del periodo y audita (excepción: reapertura excepcional solo por Superadministrador con justificación)."
+      ]
+    }
+  };
+
+  /* Inyectar estructura de diagrama + especificación dentro de cada pestaña CU-01..19 */
+  document.querySelectorAll("[data-cu-host]").forEach(host => {
+    const cuCode = host.getAttribute("data-cu-host");
+    const info = CU_DATA[cuCode];
+    if (!info) return;
+
+    const flowsHtml = info.flows.map(f => `<li>${f}</li>`).join("");
+    host.innerHTML = `
+      <div class="diag-layout">
+        <button type="button" class="diag-btn" data-cu-btn="${cuCode}" data-lightbox-alt="${info.title}">
+          <img data-cu-img="${cuCode}" alt="${info.title} (renderizado desde ${cuCode}.md)">
+          <span class="diag-status" data-cu-status="${cuCode}">Pulsa la pestaña para renderizar ${cuCode} (.puml → SVG)...</span>
+          <span class="diag-cap"><span>${cuCode}.md · Notación OMG en PlantUML</span><b>Clic para ampliar ↗</b></span>
+        </button>
+        <div class="panel-box panel-box--accent cu-spec-box">
+          <span class="tag-k">${info.mod}</span>
+          <h3>${info.title}</h3>
+          <p><strong>Actor(es):</strong> ${info.actors}</p>
+          <p>${info.desc}</p>
+          <p><strong>Precondición:</strong> ${info.pre}</p>
+          <p><strong>Postcondición:</strong> ${info.post}</p>
+          <p><strong>Flujo principal y excepciones:</strong></p>
+          <ul>${flowsHtml}</ul>
+        </div>
+      </div>
+    `;
+  });
+
+  const loadedDiagrams = new Set();
+
+  async function ensureCuDiagramLoaded(cuCode) {
+    if (!cuCode || loadedDiagrams.has(cuCode)) return;
+    loadedDiagrams.add(cuCode);
+
+    const imgEl = document.querySelector(`[data-cu-img="${cuCode}"]`);
+    const statusEl = document.querySelector(`[data-cu-status="${cuCode}"]`);
+    const boxBtn = document.querySelector(`[data-cu-btn="${cuCode}"]`);
+
+    if (statusEl) {
+      statusEl.textContent = `Renderizando ${cuCode} (.puml → SVG)...`;
+      statusEl.classList.remove("diag-status--err");
+    }
+
+    try {
+      const svgUrl = await getSvgUrlForCu(cuCode);
+      if (boxBtn) boxBtn.setAttribute("data-lightbox", svgUrl);
+      if (imgEl) {
+        imgEl.onload = () => {
+          if (statusEl) {
+            statusEl.textContent = `Renderizado OK (${cuCode}) · Clic para ampliar`;
+            statusEl.classList.remove("diag-status--err");
+          }
+        };
+        imgEl.onerror = () => {
+          loadedDiagrams.delete(cuCode);
+          if (statusEl) {
+            statusEl.textContent = `Error al cargar ${cuCode} desde plantuml.com`;
+            statusEl.classList.add("diag-status--err");
+          }
+        };
+        imgEl.src = svgUrl;
+      }
+    } catch (err) {
+      loadedDiagrams.delete(cuCode);
+      if (statusEl) {
+        statusEl.textContent = err.message;
+        statusEl.classList.add("diag-status--err");
+      }
+    }
+  }
+
+  /* Controlador genérico de pestañas para todas las diapositivas */
+  document.querySelectorAll("[data-tabs]").forEach(group => {
+    const buttons = Array.from(group.querySelectorAll(":scope > .tab-bar > .tab-btn"));
+    const panels = Array.from(group.querySelectorAll(":scope > .tab-panel"));
+
+    buttons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        const targetId = btn.getAttribute("data-tab-target");
+        buttons.forEach(b => b.setAttribute("aria-selected", b === btn ? "true" : "false"));
+        panels.forEach(p => {
+          p.hidden = p.id !== targetId;
+        });
+        const cuCode = btn.getAttribute("data-load-cu");
+        if (cuCode) {
+          ensureCuDiagramLoaded(cuCode);
+        }
+      });
+    });
+  });
+
+  const speakerEl = document.getElementById("deck-speaker");
+  const nextBtn = document.getElementById("deck-next");
+  const prevBtn = document.getElementById("deck-prev");
+  const hideMenuBtn = document.getElementById("deck-hide-menu-btn");
+  const showMenuBtn = document.getElementById("deck-show-menu-btn");
+  const scenes = Array.from(document.querySelectorAll(".scene"));
+  const blockTitles = {
+    "1": "Bloque 1 · Scrum y alcance",
+    "2": "Bloque 2 · Requisitos y reglas",
+    "3": "Bloque 3 · Casos de uso y cierre"
+  };
+
+  if (hideMenuBtn) {
+    hideMenuBtn.addEventListener("click", () => {
+      document.body.classList.add("menu-hidden");
+    });
+  }
+
+  if (showMenuBtn) {
+    showMenuBtn.addEventListener("click", () => {
+      document.body.classList.remove("menu-hidden");
+    });
+  }
+
+  function getActiveScene() {
+    return document.querySelector(".scene.is-active") || scenes[0];
+  }
+
+  function isLastScene() {
+    if (!scenes.length) return false;
+    return getActiveScene() === scenes[scenes.length - 1];
+  }
+
+  function syncDeckUI() {
+    const active = getActiveScene();
+    if (active && speakerEl) {
+      const b = active.getAttribute("data-block") || "1";
+      speakerEl.textContent = blockTitles[b] || `Bloque ${b}`;
+    }
+    /* En la diapositiva final ocultamos el botón azul claro de siguiente/volver al inicio */
+    if (nextBtn) {
+      nextBtn.style.display = isLastScene() ? "none" : "";
+    }
+  }
+
+  function handleArrowKeys(ev) {
+    const tag = (ev.target && ev.target.tagName) ? ev.target.tagName.toLowerCase() : "";
+    if (tag === "input" || tag === "textarea" || tag === "select" || (ev.target && ev.target.isContentEditable)) {
+      return;
+    }
+
+    if (ev.key === "ArrowDown" || ev.key === "ArrowUp") {
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      const activeScene = getActiveScene();
+      const step = ev.key === "ArrowDown" ? 120 : -120;
+      if (activeScene) {
+        activeScene.scrollTop += step;
+      }
+      return;
+    }
+
+    // En la última diapositiva bloqueamos ArrowRight / Espacio para que deck.js no vuelva al inicio
+    if ((ev.key === "ArrowRight" || ev.key === " " || ev.key === "PageDown") && isLastScene()) {
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+    }
+    // Para el resto de casos, NO llamamos a stopImmediatePropagation() para que js/deck.js avance/retroceda normalmente
+  }
+
+  window.addEventListener("keydown", handleArrowKeys, true);
+
+  let lastActiveId = "";
+  function resetScrollOnSlideChange() {
+    const active = getActiveScene();
+    if (active && active.id !== lastActiveId) {
+      lastActiveId = active.id;
+      active.scrollTop = 0;
+    }
+    syncDeckUI();
+  }
+
+  resetScrollOnSlideChange();
+  const obs = new MutationObserver(resetScrollOnSlideChange);
+  scenes.forEach(sc => {
+    obs.observe(sc, { attributes: true, attributeFilter: ["class"] });
+  });
+  window.addEventListener("hashchange", () => setTimeout(resetScrollOnSlideChange, 50));
+  document.addEventListener("click", () => setTimeout(resetScrollOnSlideChange, 70));
+});
+</script>
+
+<!-- índice de escenas (G) y visor de imágenes -->
+<div class="deck-index" id="deck-index" hidden>
+  <div class="deck-index__panel" role="dialog" aria-modal="true" aria-labelledby="deck-index-h">
+    <div class="deck-index__head"><h2 id="deck-index-h">Índice de la presentación</h2><button class="btn btn--secondary btn--sm" type="button" data-index-close>Cerrar · Esc</button></div>
+    <div class="deck-index__cols" id="deck-index-cols"></div>
+    <p class="deck-index__keys muted"><span class="mono">→ / espacio / AvPág</span> siguiente · <span class="mono">← / RePág</span> anterior · <span class="mono">↑ / ↓</span> desplazar · <span class="mono">1 2 3</span> bloques · <span class="mono">G</span> índice · <span class="mono">F</span> pantalla completa</p>
+  </div>
+</div>
+<div class="deck-lightbox" id="deck-lightbox" hidden><img alt=""><button class="btn btn--secondary btn--sm" type="button">Cerrar · Esc</button></div>
+
+<script type="module" src="assets/system.js"></script>
+<script type="module" src="assets/motion/motion.js"></script>
+<script defer src="js/deck.js"></script>
 </body>
 </html>
