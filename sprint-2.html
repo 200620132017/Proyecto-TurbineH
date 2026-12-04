@@ -717,7 +717,7 @@ body.menu-hidden .deck-show-menu-btn {
         <div class="tab-panel" id="arq-tab-diag" role="tabpanel">
           <div class="col-stack" style="display:flex;flex-direction:column;gap:20px;">
             <div class="panel-box">
-              <p><strong>Monolito modular cliente-servidor en 3 niveles lógicos de uso administrativo interno:</strong> exclusivo para personal autorizado de Turbine (<span class="mono">Usuario Operativo</span>, <span class="mono">Administrador</span> y <span class="mono">Superadministrador</span>, sin portal de clientes). La <strong>Interfaz Web Interna</strong> (HTML/CSS) conecta vía HTTPS/TLS con <strong>API REST / Controladores</strong> (validación, RBAC y API Keys), que junto al <strong>Planificador CRON</strong> (remesas día 1, avisos y disputas) invocan el <strong>Núcleo de Negocio</strong> en <strong>Java 17 / Spring Boot 3.3.4</strong>. Persiste con transacciones ACID y aritmética exacta (<span class="mono">NUMERIC</span>) en <strong>PostgreSQL</strong>, custodia PDFs sellados con <strong>SHA-256</strong> y backups en <strong>Almacenamiento de Archivos</strong>, e integra adaptadores externos con <strong>Brain OS</strong>, <strong>Stripe/Revolut</strong> y <strong>Correo/WhatsApp</strong>.</p>
+              <p><strong>Monolito modular cliente-servidor en 3 niveles lógicos de uso administrativo interno:</strong> exclusivo para personal autorizado de Turbine (<span class="mono">Usuario Operativo</span>, <span class="mono">Administrador</span> y <span class="mono">Superadministrador</span>, sin portal de clientes)[cite: 19, 23]. La <strong>Interfaz Web Interna</strong> (HTML/CSS) conecta vía HTTPS/TLS con <strong>API REST / Controladores</strong> (autenticación, RBAC y endpoints), que junto al <strong>Planificador de Tareas</strong> (CRON + cola de trabajos) invocan la <strong>Capa de Lógica de Negocio</strong> (<span class="mono">M1–M5</span>) y la <strong>Capa de Acceso a Datos</strong> en el servidor backend[cite: 19, 23]. Persiste con transacciones ACID y aritmética exacta (<span class="mono">NUMERIC</span>) en <strong>PostgreSQL</strong> (datos de negocio y log de auditoría <em>append-only</em>), custodia PDFs sellados con <strong>SHA-256</strong> y backups en <strong>Almacenamiento de Archivos</strong>, e integra servicios externos/simulados con <strong>Brain OS</strong>, <strong>Stripe / Revolut</strong> y <strong>Correo / WhatsApp</strong>[cite: 19, 23].</p>
             </div>
             <button type="button" class="diag-btn" data-puml-target="puml-arq" data-lightbox-alt="Diagrama de Arquitectura del Sistema (TurbineH)">
               <img data-puml-img="puml-arq" alt="Diagrama de Arquitectura del Sistema TurbineH (renderizado desde .puml)">
@@ -733,13 +733,13 @@ body.menu-hidden .deck-show-menu-btn {
             <table class="tbl-data">
               <thead><tr><th>Componente / Nodo</th><th>Responsabilidad Principal</th><th>Relaciones e Interfaces</th></tr></thead>
               <tbody>
-                <tr><td>Interfaz Web Interna</td><td>Presentación de datos, formularios operativos/administrativos, bandeja de trabajo, cuadro de mando e importación controlada de CSV y extractos bancarios.</td><td>Comunica exclusivamente con <strong>API REST / Controladores</strong> sobre HTTPS / TLS.</td></tr>
-                <tr><td>API REST / Controladores</td><td>Exposición de endpoints internos (UI) y externos (integraciones), validación sintáctica inicial y control de acceso basado en roles (<strong>RBAC</strong>) y API Keys.</td><td>Conecta Interfaz Web, <strong>Brain OS</strong> (<span class="mono">GET /api/v1/clientes/{id}/estado-baja</span>) y <strong>Stripe / Revolut</strong> con el Núcleo.</td></tr>
-                <tr><td>Planificador de Tareas (CRON)</td><td>Ejecución automatizada y desatendida con cola de trabajos: remesa mensual día 1 (<span class="mono">CU-13</span>), avisos escalonados (<span class="mono">CU-15</span>) y vencimiento de disputas (<span class="mono">CU-16</span>).</td><td>Invoca flujos programados del Núcleo (<span class="mono">TaskSchedulerConfig → FacturacionService</span>).</td></tr>
-                <tr><td>Núcleo de Negocio</td><td>Implementación de reglas de dominio (<span class="mono">RB-01..RB-11</span>), flujos de aprobación, cálculos financieros y orquestación transaccional en módulos <span class="mono">M1–M5</span>.</td><td>Consume <strong>PostgreSQL</strong>, <strong>Almacenamiento de Archivos</strong> y adaptadores de mensajería.</td></tr>
-                <tr><td>Base de Datos Relacional (PostgreSQL)</td><td>Persistencia transaccional con integridad referencial, aritmética decimal exacta (<span class="mono">NUMERIC / BigDecimal</span>), bloqueo optimista (<span class="mono">version_concurrencia</span>), borrado lógico a 5 años y auditoría <em>append-only</em> (<span class="mono">NFR-09</span>).</td><td>Accedida por el Núcleo de Negocio mediante JDBC / ORM (JPA / Hibernate).</td></tr>
-                <tr><td>Almacenamiento de Archivos</td><td>Custodia cifrada e inmutable de PDFs legales sellados con huella <strong>SHA-256</strong> (<span class="mono">hash_integridad_pdf</span>), justificantes y paquetes ZIP de gestoría, con backups y pruebas de restauración aisladas (<span class="mono">FR-03</span>).</td><td>Lectura y escritura controlada desde el Núcleo de Negocio.</td></tr>
-                <tr><td>Servicios Externos / Simulados</td><td><strong>Brain OS</strong> (consulta de estado y bajas), <strong>Stripe / Revolut</strong> (webhooks simulados de cobro y extractos) y <strong>Correo / WhatsApp</strong> (envío de facturas y avisos previo consentimiento).</td><td>Integrados mediante API REST (entradas) y SMTP / API de mensajería (salidas).</td></tr>
+                <tr><td>Interfaz Web Interna</td><td>Presentación de datos, formularios de gestión operativa y administrativa, bandeja de trabajo, cuadro de mando e importación controlada de ficheros CSV y extractos bancarios.</td><td>Se comunica exclusivamente con <strong>API REST / Controladores</strong> sobre HTTPS / TLS.</td></tr>
+                <tr><td>API REST / Controladores</td><td>Exposición de endpoints internos (UI) y externos (integraciones), validación sintáctica inicial y control de acceso basado en roles (<strong>RBAC</strong>) y API Keys.</td><td>Conecta <strong>Interfaz Web Interna</strong>, <strong>Brain OS</strong> (<span class="mono">/api/v1/clientes/{id}/estado-baja</span>) y <strong>Stripe / Revolut</strong> (webhooks simulados) con el <strong>Núcleo de Negocio</strong>.</td></tr>
+                <tr><td>Planificador de Tareas (CRON)</td><td>Ejecución automatizada y desatendida de procesos periódicos con cola de trabajos: remesa mensual día 1 (<span class="mono">CU-13</span>), avisos escalonados de cobro (<span class="mono">CU-15</span>) y revisión de vencimiento de disputas (<span class="mono">CU-16</span>).</td><td>Invoca los flujos programados del <strong>Núcleo de Negocio</strong> (<span class="mono">TaskSchedulerConfig → FacturacionService</span>).</td></tr>
+                <tr><td>Núcleo de Negocio</td><td>Implementación de las reglas de dominio (<span class="mono">RB-01..RB-11</span>), flujos de aprobación, cálculos financieros y orquestación transaccional a través de los módulos <span class="mono">M1–M5</span>.</td><td>Consume <strong>Base de Datos Relacional</strong>, <strong>Almacenamiento de Archivos</strong> y adaptadores de <strong>Correo / WhatsApp</strong>.</td></tr>
+                <tr><td>Base de Datos Relacional (PostgreSQL)</td><td>Persistencia transaccional con integridad referencial, aritmética decimal exacta (<span class="mono">NUMERIC / BigDecimal</span>), bloqueo optimista (<span class="mono">version_concurrencia</span>), borrado lógico con retención de 5 años y registro de auditoría <em>append-only</em> inmutable (<span class="mono">NFR-09</span>).</td><td>Accedida por el <strong>Núcleo de Negocio</strong> mediante JDBC / ORM (JPA / Hibernate).</td></tr>
+                <tr><td>Almacenamiento de Archivos</td><td>Custodia cifrada e inmutable de documentos binarios: PDFs legales sellados con huella <strong>SHA-256</strong> (<span class="mono">hash_integridad_pdf</span>), justificantes y paquetes ZIP para gestoría, con copias de seguridad y pruebas de restauración en entorno aislado (<span class="mono">FR-03</span>).</td><td>Lectura y escritura controlada desde el <strong>Núcleo de Negocio</strong>.</td></tr>
+                <tr><td>Servicios Externos / Simulados</td><td><strong>Brain OS</strong> (plataforma agéntica), <strong>Stripe / Revolut</strong> (webhooks simulados / extractos) y <strong>Correo / WhatsApp</strong> (entrega de facturas y avisos).</td><td>Integrados mediante <strong>API REST</strong> (entradas) y SMTP / API desde el <strong>Núcleo de Negocio</strong> (salidas).</td></tr>
               </tbody>
             </table>
           </div>
@@ -757,13 +757,13 @@ body.menu-hidden .deck-show-menu-btn {
       </div>
       <div class="panel-box panel-box--accent" data-a-media>
         <ul class="bullets-clean">
-          <li><strong>Monolito modular frente a microservicios:</strong> emitir una factura exige validar periodo abierto, asignar número correlativo sin saltos, sellar PDF y auditar en una sola transacción ACID local sin latencia de red ni inconsistencia eventual, manteniendo fronteras limpias entre <span class="mono">M1–M5</span>.</li>
-          <li><strong>Separación interfaz interna / API / núcleo de negocio:</strong> desacopla vistas HTML/CSS y canales de entrada (navegador, CRON, webhooks) de las reglas del dominio para evolucionar canales sin tocar la lógica financiera.</li>
-          <li><strong>Uso administrativo interno exclusivo (sin portal cliente):</strong> ajusta el sistema al alcance real de Turbine, reduce superficie de exposición y mantiene el control de datos fiscales en manos del personal autorizado.</li>
-          <li><strong>Aritmética decimal (<span class="mono">BigDecimal / NUMERIC</span>) frente a punto flotante:</strong> evita errores de redondeo binario en prorrateos, impuestos, conciliaciones y saldos contables.</li>
-          <li><strong>Persistencia con retención a 5 años y auditoría <em>append-only</em> (<span class="mono">NFR-09</span>):</strong> protege la integridad fiscal (<span class="mono">fecha_fin_retencion_fiscal</span>) y restringe <span class="mono">log_auditoria</span> solo a <span class="mono">INSERT</span>, impidiendo borrados retroactivos incluso a administradores.</li>
-          <li><strong>Idempotencia en remesas y webhooks (<span class="mono">NFR-05</span>):</strong> evita duplicar facturas mensuales (<span class="mono">suscripcion + anio_mes</span>) o aplicar dos veces un cobro externo (<span class="mono">id_evento_externo</span>) ante reintentos.</li>
-          <li><strong>Abstracción de dependencias externas:</strong> Brain OS, Stripe/Revolut y Email/WhatsApp operan tras adaptadores del backend para simularlos en sandbox sin reescribir el núcleo.</li>
+          <li><strong>Monolito modular frente a microservicios:</strong> dado el alcance de herramienta administrativa interna de Turbine y la fuerte cohesión transaccional entre suscripciones, numeración legal correlativa, conciliaciones y cierres contables, un <strong>monolito modular en Spring Boot</strong> garantiza transacciones ACID locales sin la complejidad operativa, latencia de red ni inconsistencia eventual de una arquitectura distribuida, manteniendo fronteras limpias entre <span class="mono">M1–M5</span>.</li>
+          <li><strong>Separación entre interfaz interna, API/servicios y núcleo de negocio:</strong> desacopla las vistas HTML/CSS y los canales de entrada (navegador interno, CRON y webhooks/API externa) de las reglas del dominio, facilitando modificar la interfaz o añadir integraciones sin alterar la lógica de facturación, conciliación o cierres.</li>
+          <li><strong>Uso administrativo interno exclusivo frente a autoservicio del cliente:</strong> se descarta un portal de autoservicio para clientes finales para ajustar el sistema a su alcance real de herramienta de gestión interna de Turbine, reduciendo superficie de exposición y manteniendo el control de datos fiscales y contactos en manos del personal autorizado.</li>
+          <li><strong>Aritmética decimal (<span class="mono">BigDecimal / NUMERIC</span>) frente a punto flotante (<span class="mono">float/double</span>):</strong> imprescindible en importes, prorrateos, impuestos, conciliaciones y saldos para evitar errores de redondeo binario y descuadres contables.</li>
+          <li><strong>Persistencia relacional con borrado lógico, retención de 5 años y auditoría <em>append-only</em> (<span class="mono">NFR-09</span>):</strong> los datos fiscales y contables exigen integridad referencial, trazabilidad y retención legal de 5 años (<span class="mono">fecha_fin_retencion_fiscal</span>), mientras que la tabla de auditoría se restringe exclusivamente a inserción (<span class="mono">INSERT</span>), impidiendo modificaciones o borrados retroactivos incluso para administradores.</li>
+          <li><strong>Idempotencia en remesas y webhooks (<span class="mono">NFR-05</span>):</strong> evita duplicar facturas mensuales (<span class="mono">suscripcion + anio_mes</span>) o aplicar dos veces un mismo movimiento externo (<span class="mono">id_evento_externo</span>) ante reintentos de red o ejecuciones repetidas del planificador.</li>
+          <li><strong>Abstracción de dependencias externas y alternativas:</strong> la integración con <strong>Brain OS</strong>, las pasarelas/extractos (<strong>Stripe / Revolut</strong>) y los canales de notificación (<strong>correo / WhatsApp</strong>) se abstraen detrás de interfaces/adaptadores del backend, permitiendo simularlas en entornos de prueba sin reescribir el núcleo del dominio.</li>
         </ul>
       </div>
     </div>
@@ -784,7 +784,7 @@ body.menu-hidden .deck-show-menu-btn {
         <div class="tab-panel" id="comp-tab-diag" role="tabpanel">
           <div class="col-stack" style="display:flex;flex-direction:column;gap:20px;">
             <div class="panel-box">
-              <p><strong>Descomposición acíclica en 5 módulos cohesivos (<span class="mono">M1–M5</span>) y servicios transversales:</strong> <strong>M1 · Configuración y Usuarios</strong> (<span class="mono">CFG, USR, CAT</span>) gobierna parámetros, roles RBAC y catálogo; <strong>M2 · Clientes y Suscripciones</strong> (<span class="mono">CLI, SUB, BAJA</span>) gestiona altas, prorrateos y bajas de Brain OS; <strong>M3 · Facturación</strong> (<span class="mono">QUO, INV, APR, RUN</span>) controla presupuestos, facturas, rectificativas, aprobaciones <span class="mono">RB-06</span> y remesas día 1; <strong>M4 · Cobros e Impagos</strong> (<span class="mono">REC, DUN, DIS</span>) resuelve conciliaciones, sobrepagos, recobros y disputas; y <strong>M5 · Operativa e Informes</strong> (<span class="mono">INBOX, DASH, CLOSE</span>) cubre bandeja diaria, KPIs y cierre ZIP para gestoría (solo lectura sobre <span class="mono">M2–M4</span>), apoyados transversalmente por <strong>Auditoría <em>append-only</em></strong>, <strong>Idempotencia</strong> y <span class="mono">BigDecimal</span>.</p>
+              <p><strong>Descomposición en 5 módulos funcionales (<span class="mono">M1–M5</span>) y servicios transversales:</strong> <strong>M1 Configuración y usuarios</strong> (<span class="mono">CFG, USR, CAT</span>) agrupa configuración global/sandbox, usuarios/delegaciones y catálogo de conceptos[cite: 17, 23]; <strong>M2 Clientes y suscripciones</strong> (<span class="mono">CLI, SUB, BAJA</span>) gestiona clientes/contactos, suscripciones/tramos y estado de baja vía API[cite: 17, 23]; <strong>M3 Facturación</strong> (<span class="mono">QUO, INV, APR, RUN</span>) cubre presupuestos, facturas/rectificativas, aprobaciones y remesa mensual[cite: 17, 23]; <strong>M4 Cobros e impagos</strong> (<span class="mono">REC, DUN, DIS</span>) abarca conciliación de cobros, avisos de cobro e incidencias/disputas[cite: 17, 23]; y <strong>M5 Operativa e informes</strong> (<span class="mono">INBOX, DASH, CLOSE</span>) comprende bandeja de trabajo, cuadro de mando y cierre/gestoría[cite: 17, 23], apoyados por los <strong>Servicios transversales</strong> (auditoría inmutable <span class="mono">NFR-09</span>, idempotencia, notificaciones internas y <span class="mono">BigDecimal</span>)[cite: 17, 23].</p>
             </div>
             <button type="button" class="diag-btn" data-puml-target="puml-comp" data-lightbox-alt="Diagrama de Componentes del Núcleo de Negocio (M1–M5)">
               <img data-puml-img="puml-comp" alt="Diagrama de Componentes del Núcleo de Negocio TurbineH (renderizado desde .puml)">
@@ -800,12 +800,12 @@ body.menu-hidden .deck-show-menu-btn {
             <table class="tbl-data">
               <thead><tr><th>Módulo / Subcomponentes</th><th>Servicio en Diseño</th><th>Responsabilidad Funcional y Dependencias</th></tr></thead>
               <tbody>
-                <tr><td>M1 · Configuración y usuarios<br><span class="mono muted">CFG, USR, CAT</span></td><td><span class="mono">ConfiguracionService</span><br><span class="muted">(G1 / DS-01)</span></td><td>Parámetros globales y sandbox (<span class="mono">CU-01</span>), usuarios internos, roles RBAC y delegaciones temporales (<span class="mono">CU-02</span>), y catálogo de conceptos/tramos (<span class="mono">CU-03</span>). Consultado por <span class="mono">M2–M4</span>; registra auditoría inmutable.</td></tr>
-                <tr><td>M2 · Clientes y suscripciones<br><span class="mono muted">CLI, SUB, BAJA</span></td><td><span class="mono">ClienteService</span> / <span class="mono">IntegracionExternaService</span><br><span class="muted">(G2, G5 / DS-02, DS-05)</span></td><td>Alta y mantenimiento de clientes/contactos (<span class="mono">CU-04..06</span>), ciclo de suscripciones y prorrateo (<span class="mono">CU-07</span>), y bajas desde Brain OS verificando deuda viva y retención 5 años (<span class="mono">CU-08</span>). <span class="mono">CLI → SUB → INV / APR</span>.</td></tr>
-                <tr><td>M3 · Facturación<br><span class="mono muted">QUO, INV, APR, RUN</span></td><td><span class="mono">FacturacionService</span><br><span class="muted">(G3, G4 / DS-03, DS-04)</span></td><td>Presupuestos y conversión (<span class="mono">CU-09</span>), emisión de facturas/rectificativas (<span class="mono">CU-10, CU-12</span>), aprobaciones con segregación <span class="mono">RB-06</span> (<span class="mono">CU-11</span>) y remesa mensual día 1 (<span class="mono">CU-13</span>). <span class="mono">INV</span> valida en <span class="mono">APR</span> y periodo abierto en <span class="mono">CLOSE</span>.</td></tr>
-                <tr><td>M4 · Cobros e impagos<br><span class="mono muted">REC, DUN, DIS</span></td><td><span class="mono">IntegracionExternaService</span> / <span class="mono">FacturacionService</span><br><span class="muted">(G4, G5 / DS-04, DS-05)</span></td><td>Conciliación de cobros, pagos parciales, excedentes a saldo a favor y reversiones (<span class="mono">CU-14</span>), avisos escalonados (<span class="mono">CU-15</span>) y disputas (<span class="mono">RB-11</span>, <span class="mono">CU-16</span>). <span class="mono">REC</span> actualiza <span class="mono">INV</span>; <span class="mono">DIS</span> pausa avisos en <span class="mono">DUN</span>.</td></tr>
-                <tr><td>M5 · Operativa e informes<br><span class="mono muted">INBOX, DASH, CLOSE</span></td><td><span class="mono">InformesCierreService</span><br><span class="muted">(G6 / DS-06)</span></td><td>Bandeja de trabajo diaria y alertas (<span class="mono">CU-17</span>), cuadro de mando e informes (<span class="mono">CU-18</span>) y cierre contable con paquete ZIP para gestoría (<span class="mono">CU-19</span>). Consulta <span class="mono">M2–M4</span> en solo lectura y bloquea periodos.</td></tr>
-                <tr><td>Servicios Transversales</td><td><span class="mono">LogAuditoria</span> y utilidades</td><td>Auditoría inmutable <em>append-only</em> (<span class="mono">NFR-09</span>), control de idempotencia (<span class="mono">NFR-05</span>), notificaciones internas y aritmética exacta (<span class="mono">BigDecimal</span>) invocados por todo el núcleo.</td></tr>
+                <tr><td>M1 Configuración y usuarios<br><span class="mono muted">CFG, USR, CAT</span></td><td><span class="mono">ConfiguracionService</span><br><span class="muted">(G1 / DS-01.puml)</span></td><td>Configuración global y entorno sandbox (<span class="mono">CU-01</span>), usuarios internos, roles RBAC y delegaciones temporales de cartera (<span class="mono">CU-02</span>), y catálogo de conceptos y tramos tarifarios (<span class="mono">CU-03</span>). Consultado por módulos operativos (<span class="mono">M2–M4</span>).</td></tr>
+                <tr><td>M2 Clientes y suscripciones<br><span class="mono muted">CLI, SUB, BAJA</span></td><td><span class="mono">ClienteService</span> e <span class="mono">IntegracionExternaService</span><br><span class="muted">(G2, G5 / DS-02.puml, DS-05.puml)</span></td><td>Alta y mantenimiento de clientes, contactos y permisos (<span class="mono">CU-04–CU-06</span>), suscripciones, tramos y prorrateo (<span class="mono">CU-04, CU-07</span>), y bajas desde Brain OS (<span class="mono">CU-08</span>). <span class="mono">CLI → SUB</span>; <span class="mono">SUB → INV, APR</span>; <span class="mono">BAJA → SUB, INV, CLI</span> (borrado lógico inmutable si deuda = 0, retención 5 años).</td></tr>
+                <tr><td>M3 Facturación<br><span class="mono muted">QUO, INV, APR, RUN</span></td><td><span class="mono">FacturacionService</span><br><span class="muted">(G3, G4 / DS-03.puml, DS-04.puml)</span></td><td>Presupuestos y conversión (<span class="mono">CU-09</span>), facturas y rectificativas (<span class="mono">CU-10, CU-12</span>), aprobaciones (<span class="mono">CU-11</span>) y remesa mensual (<span class="mono">CU-13</span>). <span class="mono">QUO → INV</span>; <span class="mono">INV → APR, CLOSE</span>; <span class="mono">RUN → SUB, INV, INBOX</span> (alerta incidencia fiscal).</td></tr>
+                <tr><td>M4 Cobros e impagos<br><span class="mono muted">REC, DUN, DIS</span></td><td><span class="mono">IntegracionExternaService</span> y <span class="mono">FacturacionService</span><br><span class="muted">(G4, G5 / DS-04.puml, DS-05.puml)</span></td><td>Conciliación de cobros (<span class="mono">CU-14</span>), avisos de cobro (<span class="mono">CU-15</span>) e incidencias y disputas (<span class="mono">CU-16</span>). <span class="mono">REC → INV</span> (concilia saldo y estado); <span class="mono">DUN → INV, INBOX</span> (alerta rebote de envío); <span class="mono">DIS → DUN</span> (pausa avisos).</td></tr>
+                <tr><td>M5 Operativa e informes<br><span class="mono muted">INBOX, DASH, CLOSE</span></td><td><span class="mono">InformesCierreService</span><br><span class="muted">(G6 / DS-06.puml)</span></td><td>Bandeja de trabajo (<span class="mono">CU-17</span>), cuadro de mando (<span class="mono">CU-18</span>) y cierre y gestoría (<span class="mono">CU-19</span>). <span class="mono">DASH</span> y <span class="mono">CLOSE</span> consultan agregados de <span class="mono">M2, M3</span> y <span class="mono">M4</span> en modo lectura (<span class="mono">CLOSE</span> además bloquea periodos).</td></tr>
+                <tr><td>Servicios transversales</td><td><span class="mono">LogAuditoria</span> y utilidades de dominio</td><td>Infraestructura compartida por todos los módulos: auditoría inmutable (<span class="mono">NFR-09</span>), idempotencia, notificaciones internas y aritmética decimal (<span class="mono">BigDecimal</span>).</td></tr>
               </tbody>
             </table>
           </div>
@@ -832,14 +832,14 @@ body.menu-hidden .deck-show-menu-btn {
             <span class="tag-k">MATRIZ DE TRAZABILIDAD COMPLETA (G1–G6)</span>
             <h3>Vinculación de casos de uso con módulos, secuencias e infraestructura</h3>
             <table class="tbl-data">
-              <thead><tr><th>Grupo Funcional</th><th>Casos de Uso</th><th>Módulo(s)</th><th>Secuencia</th><th>Infraestructura Implicada</th></tr></thead>
+              <thead><tr><th>Grupo Funcional</th><th>Casos de Uso</th><th>Módulo(s)</th><th>Diagrama de Secuencia</th><th>Componentes e Infraestructura Implicados</th></tr></thead>
               <tbody>
-                <tr><td>G1 · Gobernanza y Catálogo</td><td><span class="mono">CU-01, CU-02, CU-03</span></td><td><strong>M1</strong> (<span class="mono">CFG, USR, CAT</span>)</td><td><span class="mono">DS-01.puml</span></td><td>UI Web, API REST (RBAC Superadmin/Admin), <span class="mono">ConfiguracionService</span>, PostgreSQL (<span class="mono">log_auditoria</span>), Archivos (backups <span class="mono">FR-03</span>).</td></tr>
-                <tr><td>G2 · Clientes y Suscripciones</td><td><span class="mono">CU-04, CU-05, CU-06, CU-07</span></td><td><strong>M2</strong> (<span class="mono">CLI, SUB</span>) + <strong>M3</strong> (<span class="mono">APR</span>)</td><td><span class="mono">DS-02.puml</span></td><td>UI Web, API REST, <span class="mono">ClienteService</span>, PostgreSQL (<span class="mono">cliente, suscripcion, tramo_tarifario, solicitud_aprobacion</span>).</td></tr>
-                <tr><td>G3 · Documentos Comerciales</td><td><span class="mono">CU-09, CU-10, CU-11, CU-12</span></td><td><strong>M3</strong> (<span class="mono">QUO, INV, APR</span>)</td><td><span class="mono">DS-03.puml</span></td><td>UI Web, API REST, <span class="mono">FacturacionService</span>, PostgreSQL (<span class="mono">factura, periodo_contable, solicitud_aprobacion</span>), PDF + SHA-256.</td></tr>
-                <tr><td>G4 · Automatización y Recobros</td><td><span class="mono">CU-13, CU-15, CU-16</span></td><td><strong>M3</strong> (<span class="mono">RUN</span>) + <strong>M4</strong> (<span class="mono">DUN, DIS</span>)</td><td><span class="mono">DS-04.puml</span></td><td>Planificador CRON, <span class="mono">FacturacionService</span>, PostgreSQL (<span class="mono">remesa, factura, incidencia</span>), Correo / WhatsApp, Archivos.</td></tr>
-                <tr><td>G5 · Integraciones Externas</td><td><span class="mono">CU-08, CU-14</span></td><td><strong>M2</strong> (<span class="mono">BAJA</span>) + <strong>M4</strong> (<span class="mono">REC</span>)</td><td><span class="mono">DS-05.puml</span></td><td>API REST (API Key/Token), <span class="mono">IntegracionExternaService</span>, Brain OS, Stripe/Revolut, PostgreSQL (<span class="mono">movimiento_cobro, conciliacion, cliente</span>).</td></tr>
-                <tr><td>G6 · Operativa e Informes</td><td><span class="mono">CU-17, CU-18, CU-19</span></td><td><strong>M5</strong> (<span class="mono">INBOX, DASH, CLOSE</span>)</td><td><span class="mono">DS-06.puml</span></td><td>UI Web, API REST, <span class="mono">InformesCierreService</span>, PostgreSQL (<span class="mono">tarea_bandeja, factura, periodo_contable</span>), Archivos (ZIP gestoría).</td></tr>
+                <tr><td>G1 · Gobernanza y Catálogo</td><td><span class="mono">CU-01, CU-02, CU-03</span></td><td><strong>M1</strong> (<span class="mono">CFG, USR, CAT</span>)</td><td><span class="mono">DS-01.puml</span></td><td>Interfaz Web Interna, API REST (RBAC Superadmin/Admin), <span class="mono">ConfiguracionService</span>, PostgreSQL (<span class="mono">log_auditoria</span>), Almacenamiento de Archivos (respaldos y restauración <span class="mono">FR-03</span>).</td></tr>
+                <tr><td>G2 · Clientes y Suscripciones</td><td><span class="mono">CU-04, CU-05, CU-06, CU-07</span></td><td><strong>M2</strong> (<span class="mono">CLI, SUB</span>) + <strong>M3</strong> (<span class="mono">APR</span>)</td><td><span class="mono">DS-02.puml</span></td><td>Interfaz Web Interna, API REST, <span class="mono">ClienteService</span>, PostgreSQL (<span class="mono">cliente, suscripcion, tramo_tarifario, solicitud_aprobacion, log_auditoria</span>).</td></tr>
+                <tr><td>G3 · Documentos Comerciales</td><td><span class="mono">CU-09, CU-10, CU-11, CU-12</span></td><td><strong>M3</strong> (<span class="mono">QUO, INV, APR</span>)</td><td><span class="mono">DS-03.puml</span></td><td>Interfaz Web Interna, API REST, <span class="mono">FacturacionService</span>, PostgreSQL (<span class="mono">factura, periodo_contable, solicitud_aprobacion</span>), Almacenamiento de Archivos (PDF + SHA-256).</td></tr>
+                <tr><td>G4 · Automatización y Recobros</td><td><span class="mono">CU-13, CU-15, CU-16</span></td><td><strong>M3</strong> (<span class="mono">RUN</span>) + <strong>M4</strong> (<span class="mono">DUN, DIS</span>)</td><td><span class="mono">DS-04.puml</span></td><td>Planificador de Tareas (CRON), <span class="mono">FacturacionService</span>, PostgreSQL (<span class="mono">remesa, factura, incidencia</span>), Correo / WhatsApp, Almacenamiento de Archivos.</td></tr>
+                <tr><td>G5 · Integraciones Externas</td><td><span class="mono">CU-08, CU-14</span></td><td><strong>M2</strong> (<span class="mono">BAJA</span>) + <strong>M4</strong> (<span class="mono">REC</span>)</td><td><span class="mono">DS-05.puml</span></td><td>API REST (API Key / Token), <span class="mono">IntegracionExternaService</span>, Brain OS (<span class="mono">/api/v1/clientes/{id}/estado-baja</span>), Stripe / Revolut, PostgreSQL (<span class="mono">movimiento_cobro, conciliacion, cliente</span>).</td></tr>
+                <tr><td>G6 · Operativa e Informes</td><td><span class="mono">CU-17, CU-18, CU-19</span></td><td><strong>M5</strong> (<span class="mono">INBOX, DASH, CLOSE</span>)</td><td><span class="mono">DS-06.puml</span></td><td>Interfaz Web Interna, API REST, <span class="mono">InformesCierreService</span>, PostgreSQL (<span class="mono">tarea_bandeja, factura, periodo_contable</span>), Almacenamiento de Archivos (ZIP gestoría).</td></tr>
               </tbody>
             </table>
           </div>
@@ -849,9 +849,9 @@ body.menu-hidden .deck-show-menu-btn {
             <span class="tag-k">BLOQUE E RÚBRICA · CADENA DE TRAZABILIDAD 1 (FLUJO CON EXCEPCIÓN RB-06)</span>
             <h3>Emisión de factura fuera de umbral y aprobación</h3>
             <ul class="bullets-clean">
-              <li><strong>Requisitos y Reglas:</strong> <span class="mono">FR-22, FR-23, FR-25</span> y regla de segregación de funciones <span class="mono">RB-06</span> (<span class="mono">idAdmin != idUser</span>).</li>
+              <li><strong>Requisitos y Reglas:</strong> <span class="mono">FR-22, FR-23, FR-25</span> y regla de segregación de funciones <span class="mono">RB-06</span> (<span class="mono">idAdmin &lt;&gt; idUser</span>).</li>
               <li><strong>Casos de Uso:</strong> <span class="mono">CU-10</span> (Emitir factura) + <span class="mono">«extend» CU-11</span> (Aprobar excepción).</li>
-              <li><strong>Clases y Operaciones (<span class="mono">class-diagram.puml</span>):</strong> <span class="mono">PeriodoContable</span>, <span class="mono">Factura.calcularTotal()</span>, <span class="mono">SolicitudAprobacion.aprobar(aprobador)</span>, <span class="mono">LogAuditoria</span>.</li>
+              <li><strong>Clases y Operaciones (<span class="mono">class-diagram.puml</span>):</strong> <span class="mono">PeriodoContable.verificarPeriodoAbierto</span>, <span class="mono">DocumentoComercial.calcularTotal</span>, <span class="mono">Factura.emitirYSellarPdf</span>, <span class="mono">SolicitudAprobacion.aprobar</span>, <span class="mono">LogAuditoria.registrarEventoInmutable</span>.</li>
               <li><strong>Flujo Dinámico y Módulo:</strong> <span class="mono">DS-03.puml</span> (bloque <span class="mono">alt [supera el umbral]</span>) → <span class="mono">FacturacionService</span> en <strong>M3 (<span class="mono">INV, APR</span>)</strong> + tablas <span class="mono">factura, solicitud_aprobacion, log_auditoria</span> (<span class="mono">CHECK RB-06</span>). <strong>Resultado: 100% Coherente.</strong></li>
             </ul>
           </div>
@@ -863,7 +863,7 @@ body.menu-hidden .deck-show-menu-btn {
             <ul class="bullets-clean">
               <li><strong>Requisitos y Reglas:</strong> <span class="mono">FR-16, NFR-07</span> (retención legal 5 años), <span class="mono">RB-08</span> (corte inmediato de cuotas futuras), <span class="mono">RB-10</span> (sin borrado físico).</li>
               <li><strong>Caso de Uso:</strong> <span class="mono">CU-08</span> (Gestionar estado de baja vía API REST).</li>
-              <li><strong>Clases y Operaciones (<span class="mono">class-diagram.puml</span>):</strong> <span class="mono">Suscripcion.darDeBaja()</span>, <span class="mono">Cliente.calcularDeudaViva()</span>, <span class="mono">Cliente.aplicarBorradoLogico()</span>, <span class="mono">LogAuditoria</span>.</li>
+              <li><strong>Clases y Operaciones (<span class="mono">class-diagram.puml</span>):</strong> <span class="mono">Suscripcion.darDeBaja</span>, <span class="mono">Cliente.calcularDeudaViva</span>, <span class="mono">Cliente.aplicarBorradoLogico</span>, <span class="mono">LogAuditoria.registrarEventoInmutable</span>.</li>
               <li><strong>Flujo Dinámico y Módulo:</strong> <span class="mono">DS-05.puml</span> (bifurcación <span class="mono">alt [deudaViva == 0]</span> vs. <span class="mono">[deudaViva &gt; 0]</span>) → <span class="mono">IntegracionExternaService</span> en <strong>M2 (<span class="mono">BAJA</span>)</strong> + tablas <span class="mono">cliente, suscripcion, factura</span>. <strong>Resultado: 100% Coherente.</strong></li>
             </ul>
           </div>
@@ -894,8 +894,8 @@ body.menu-hidden .deck-show-menu-btn {
         <div class="tab-panel" id="cl-tab-res" role="tabpanel" hidden>
           <div class="panel-box panel-box--accent">
             <span class="tag-k">MODELO DE DOMINIO ORIENTADO A OBJETOS PURO</span>
-            <h3>22 clases y 4 enumerados (sin anotaciones Spring/JPA)</h3>
-            <p><strong>Modelo de dominio orientado a objetos puro (22 clases y 4 enumerados, sin anotaciones Spring/JPA):</strong> estructurado en tres niveles cohesivos sin clases "Dios" (la orquestación transaccional recae en los 5 servicios de <span class="mono">DS-01..06</span>): <strong>1) Gobernanza</strong> (<span class="mono">ConfiguracionSistema</span>, <span class="mono">TramoTarifario</span>, <span class="mono">Usuario</span>, <span class="mono">Delegacion</span>); <strong>2) Clientes y Suscripciones</strong> (<span class="mono">Cliente</span> con composición 1:1 sobre <span class="mono">DatosFiscales</span>, clase de asociación <span class="mono">ContactoCliente</span> para roles y consentimiento WhatsApp, y <span class="mono">Suscripcion</span> con <span class="mono">calcularProrrateo()</span>); y <strong>3) Documentos y Cobros</strong>, articulado en torno a la clase abstracta <span class="mono">DocumentoComercial</span> (<span class="mono">Presupuesto</span>, <span class="mono">Factura</span>, <span class="mono">FacturaRectificativa</span>), <span class="mono">SolicitudAprobacion</span>, <span class="mono">PeriodoContable</span>, <span class="mono">Remesa</span>, <span class="mono">Conciliacion</span>, <span class="mono">Incidencia</span> y <span class="mono">LogAuditoria</span>, usando <span class="mono">BigDecimal</span> y <span class="mono">versionConcurrencia</span>.</p>
+            <h3>22 clases y 4 enumerados (organizados en paquetes del dominio)</h3>
+            <p><strong>Modelo de dominio orientado a objetos puro (22 clases y 4 enumerados, sin anotaciones Spring/JPA):</strong> organizado visualmente en cinco paquetes alineados con los componentes del sistema[cite: 18, 22]. Incluye <strong>Enumerados del Dominio</strong> (<span class="mono">RolUsuario</span>, <span class="mono">EstadoSuscripcion</span>, <span class="mono">EstadoFactura</span>, <span class="mono">CanalComunicacion</span>), <strong>M1 · Gobernanza, Tarifas y Usuarios</strong> (<span class="mono">ConfiguracionSistema</span> con <span class="mono">actualizarParametros</span>, <span class="mono">TramoTarifario</span>, <span class="mono">Usuario</span>, <span class="mono">Delegacion</span> y <span class="mono">LogAuditoria</span> con <span class="mono">registrarEventoInmutable</span>), <strong>M2 · Clientes, Contactos y Suscripciones</strong> (<span class="mono">Cliente</span> con <span class="mono">calcularDeudaViva</span>, <span class="mono">abonarSaldoAFavor</span> y <span class="mono">aplicarBorradoLogico</span>; <span class="mono">DatosFiscales</span>; <span class="mono">Contacto</span>; <span class="mono">ContactoCliente</span>; y <span class="mono">Suscripcion</span> con <span class="mono">calcularProrrateo</span> y <span class="mono">darDeBaja</span>), <strong>M3 · Facturación, Presupuestos y Cierre</strong> (<span class="mono">DocumentoComercial</span> abstracta, <span class="mono">LineaDocumento</span>, <span class="mono">SolicitudAprobacion</span>, <span class="mono">Presupuesto</span>, <span class="mono">Factura</span> con <span class="mono">emitirYSellarPdf</span>, <span class="mono">FacturaRectificativa</span>, <span class="mono">Remesa</span> y <span class="mono">PeriodoContable</span> con <span class="mono">verificarPeriodoAbierto</span>, <span class="mono">cerrar</span> y <span class="mono">reabrir</span>) y <strong>M4 · Cobros, Conciliación e Impagos</strong> (<span class="mono">MovimientoCobro</span>, <span class="mono">Conciliacion</span>, <span class="mono">Comunicacion</span> e <span class="mono">Incidencia</span> con <span class="mono">tieneDisputaConPausaActiva</span>)[cite: 18, 22].</p>
           </div>
         </div>
       </div>
@@ -919,10 +919,10 @@ body.menu-hidden .deck-show-menu-btn {
             <span class="tag-k">ESTRUCTURA ORIENTADA A OBJETOS Y REGLAS ENCAPSULADAS</span>
             <h3>Jerarquía, relaciones e integridad financiera</h3>
             <ul class="bullets-clean">
-              <li><strong>Jerarquía <span class="mono">DocumentoComercial</span>:</strong> clase abstracta padre de <span class="mono">Presupuesto</span>, <span class="mono">Factura</span> y <span class="mono">FacturaRectificativa</span>. Comparte <span class="mono">calcularTotal()</span>, <span class="mono">versionConcurrencia</span> y líneas, especializando <span class="mono">numeroSerieLegal</span>, <span class="mono">rutaPdfInmutable</span>, <span class="mono">hashIntegridadPdf</span> y <span class="mono">EstadoFactura</span> (11 estados).</li>
+              <li><strong>Jerarquía <span class="mono">DocumentoComercial</span>:</strong> clase abstracta padre de <span class="mono">Presupuesto</span>, <span class="mono">Factura</span> y <span class="mono">FacturaRectificativa</span>. Comparte <span class="mono">calcularTotal()</span>, <span class="mono">versionConcurrencia</span> y líneas, especializando <span class="mono">numeroSerieLegal</span>, <span class="mono">rutaPdfInmutable</span>, <span class="mono">hashIntegridadPdf</span>, <span class="mono">emitirYSellarPdf(...)</span> y <span class="mono">EstadoFactura</span> (11 estados).</li>
               <li><strong>Composiciones (<span class="mono">*--</span>) vs. Agregaciones (<span class="mono">o--</span>):</strong> <span class="mono">Cliente *-- DatosFiscales</span> (1:1), <span class="mono">DocumentoComercial *-- LineaDocumento</span> (1..*), y <span class="mono">Factura *-- Comunicacion</span> (0..*); frente a agregaciones <span class="mono">ConfiguracionSistema o-- TramoTarifario</span> y <span class="mono">Factura o-- Remesa</span> (permite facturas puntuales).</li>
               <li><strong>Clases de asociación N:M:</strong> <span class="mono">ContactoCliente</span> encapsula <span class="mono">roles</span>, <span class="mono">activo</span> y <span class="mono">consentimientoWhatsapp</span>; <span class="mono">Conciliacion</span> soporta pagos parciales (<span class="mono">PARCIALMENTE_CONCILIADA</span>), multi-factura y <span class="mono">revertir(admin, motivo)</span>.</li>
-              <li><strong>Blindaje financiero y legal:</strong> <span class="mono">BigDecimal</span> en todos los importes, <span class="mono">versionConcurrencia</span> optimista, y <span class="mono">Cliente.calcularDeudaViva()</span> + <span class="mono">aplicarBorradoLogico()</span> con retención fiscal de 5 años.</li>
+              <li><strong>Blindaje financiero y legal:</strong> <span class="mono">BigDecimal</span> en todos los importes, <span class="mono">versionConcurrencia</span> optimista, <span class="mono">Cliente.abonarSaldoAFavor(...)</span>, y <span class="mono">Cliente.calcularDeudaViva()</span> + <span class="mono">aplicarBorradoLogico()</span> con retención fiscal de 5 años.</li>
             </ul>
           </div>
         </div>
@@ -931,10 +931,10 @@ body.menu-hidden .deck-show-menu-btn {
             <span class="tag-k">CONSISTENCIA CON EER POSTGRESQL Y SECUENCIAS BCE</span>
             <h3>Transformación OO → Relacional y alineación de firmas</h3>
             <ul class="bullets-clean">
-              <li><strong>Value Objects embebidos:</strong> <span class="mono">DatosFiscales</span> no genera tabla propia; sus columnas fiscales se integran directamente en la tabla <span class="mono">cliente</span>.</li>
-              <li><strong>Herencia híbrida en SQL:</strong> <span class="mono">DocumentoComercial</span> desaparece como tabla; <span class="mono">Presupuesto</span> va a <span class="mono">presupuesto</span>, mientras <span class="mono">Factura</span> y <span class="mono">FacturaRectificativa</span> se consolidan en <span class="mono">factura</span> (<span class="mono">tipo_documento</span> + <span class="mono">id_factura_origen</span>).</li>
-              <li><strong>Enumerados y asociaciones:</strong> <span class="mono">RolUsuario</span>, <span class="mono">EstadoSuscripcion</span>, <span class="mono">EstadoFactura</span> y <span class="mono">CanalComunicacion</span> se validan con <span class="mono">CHECK</span> sobre <span class="mono">VARCHAR</span>; las clases de asociación pasan a tablas puente.</li>
-              <li><strong>Coherencia exacta con secuencias (<span class="mono">DS-01..06</span>):</strong> todos los métodos de dominio (<span class="mono">delegarCartera</span>, <span class="mono">calcularProrrateo</span>, <span class="mono">calcularTotal</span>, <span class="mono">aprobar</span>, <span class="mono">calcularSaldoPendiente</span>, <span class="mono">calcularDeudaViva</span>, <span class="mono">cerrar</span>) coinciden literalmente.</li>
+              <li><strong>Value Objects embebidos:</strong> <span class="mono">DatosFiscales</span> no genera tabla propia; sus atributos se integran como columnas fiscales dentro de la tabla <span class="mono">cliente</span>.</li>
+              <li><strong>Herencia híbrida en SQL:</strong> <span class="mono">DocumentoComercial</span> desaparece como tabla; <span class="mono">Presupuesto</span> va a <span class="mono">presupuesto</span>, mientras <span class="mono">Factura</span> y <span class="mono">FacturaRectificativa</span> se consolidan en <span class="mono">factura</span> (<span class="mono">tipo_documento</span> y FK <span class="mono">id_factura_origen</span>), y <span class="mono">LineaDocumento</span> usa <span class="mono">CHECK XOR</span> entre <span class="mono">id_factura</span> e <span class="mono">id_presupuesto</span>.</li>
+              <li><strong>Enumerados y asociaciones:</strong> <span class="mono">RolUsuario</span>, <span class="mono">EstadoSuscripcion</span>, <span class="mono">EstadoFactura</span> y <span class="mono">CanalComunicacion</span> se validan con <span class="mono">CHECK</span> sobre <span class="mono">VARCHAR</span>; <span class="mono">ContactoCliente</span> y <span class="mono">Conciliacion</span> pasan a tablas intermedias (<span class="mono">cliente_contacto</span> y <span class="mono">conciliacion</span>).</li>
+              <li><strong>Coherencia exacta con secuencias (<span class="mono">DS-01..06</span>):</strong> todos los métodos de dominio (<span class="mono">actualizarParametros</span>, <span class="mono">delegarCartera</span>, <span class="mono">registrarEventoInmutable</span>, <span class="mono">calcularProrrateo</span>, <span class="mono">calcularTotal</span>, <span class="mono">emitirYSellarPdf</span>, <span class="mono">aprobar</span>, <span class="mono">verificarPeriodoAbierto</span>, <span class="mono">calcularSaldoPendiente</span>, <span class="mono">abonarSaldoAFavor</span>, <span class="mono">calcularDeudaViva</span>, <span class="mono">aplicarBorradoLogico</span>, <span class="mono">tieneDisputaConPausaActiva</span>, <span class="mono">cerrar</span>) coinciden literalmente.</li>
             </ul>
           </div>
         </div>
@@ -953,12 +953,12 @@ body.menu-hidden .deck-show-menu-btn {
         <table class="tbl-data">
           <thead><tr><th>Casos de Uso</th><th>Clases y Operaciones Implicadas</th><th>Justificación en el Dominio</th></tr></thead>
           <tbody>
-            <tr><td><span class="mono">CU-01, CU-02, CU-03</span></td><td><span class="mono">ConfiguracionSistema</span>, <span class="mono">TramoTarifario</span>, <span class="mono">Usuario.delegarCartera</span>, <span class="mono">Delegacion.estaVigente</span>, <span class="mono">LogAuditoria</span></td><td>Parametrización global, gestión de tramos tarifarios, delegación temporal de cartera y trazabilidad inmutable.</td></tr>
-            <tr><td><span class="mono">CU-04, CU-05, CU-06, CU-07</span></td><td><span class="mono">Cliente</span>, <span class="mono">DatosFiscales</span>, <span class="mono">Contacto</span>, <span class="mono">ContactoCliente</span>, <span class="mono">Suscripcion.calcularProrrateo</span>, <span class="mono">SolicitudAprobacion</span></td><td>Alta de clientes, contactos/roles y consentimiento WhatsApp, asignación de tramo, prorrateo inicial (<span class="mono">RB-04</span>) y aprobación de excepciones.</td></tr>
-            <tr><td><span class="mono">CU-08</span></td><td><span class="mono">Cliente.calcularDeudaViva</span>, <span class="mono">Cliente.aplicarBorradoLogico</span>, <span class="mono">Suscripcion</span></td><td>Verificación de deuda viva ante bajas de Brain OS, corte de cuotas futuras (<span class="mono">BAJA</span>) y retención fiscal a 5 años.</td></tr>
-            <tr><td><span class="mono">CU-09, CU-10, CU-11, CU-12</span></td><td><span class="mono">DocumentoComercial.calcularTotal</span>, <span class="mono">LineaDocumento.calcularSubtotal</span>, <span class="mono">Presupuesto.convertirAFactura</span>, <span class="mono">Factura.calcularSaldoPendiente</span>, <span class="mono">FacturaRectificativa</span>, <span class="mono">SolicitudAprobacion.aprobar/rechazar</span></td><td>Emisión de presupuestos, facturas puntuales y rectificativas en periodo abierto, conversión de presupuestos y aprobación por umbral (<span class="mono">RB-06</span>).</td></tr>
-            <tr><td><span class="mono">CU-13</span></td><td><span class="mono">Remesa</span>, <span class="mono">Suscripcion</span>, <span class="mono">Factura</span>, <span class="mono">PeriodoContable</span></td><td>Generación periódica e idempotente de facturas recurrentes sobre suscripciones activas en periodo abierto.</td></tr>
-            <tr><td><span class="mono">CU-14, CU-15, CU-16</span></td><td><span class="mono">MovimientoCobro</span>, <span class="mono">Conciliacion.revertir</span>, <span class="mono">Factura.calcularSaldoPendiente</span>, <span class="mono">Cliente.saldoAFavor</span>, <span class="mono">Comunicacion</span>, <span class="mono">Incidencia</span></td><td>Conciliación de cobros parciales/totales y excedentes a saldo a favor, avisos de cobro y pausa por disputas abiertas (<span class="mono">RB-11</span>).</td></tr>
+            <tr><td><span class="mono">CU-01, CU-02, CU-03</span></td><td><span class="mono">ConfiguracionSistema.actualizarParametros</span>, <span class="mono">TramoTarifario</span>, <span class="mono">Usuario.delegarCartera</span>, <span class="mono">Delegacion.estaVigente</span>, <span class="mono">LogAuditoria.registrarEventoInmutable</span></td><td>Parametrización global, gestión de tramos tarifarios, delegación temporal de cartera y trazabilidad inmutable.</td></tr>
+            <tr><td><span class="mono">CU-04, CU-05, CU-06, CU-07</span></td><td><span class="mono">Cliente</span>, <span class="mono">DatosFiscales</span>, <span class="mono">Contacto</span>, <span class="mono">ContactoCliente</span>, <span class="mono">Suscripcion.calcularProrrateo</span>, <span class="mono">SolicitudAprobacion</span></td><td>Alta de clientes, gestión de contactos/roles y consentimiento WhatsApp, asignación de tramo, prorrateo inicial (<span class="mono">RB-04</span>) y aprobación de condiciones excepcionales.</td></tr>
+            <tr><td><span class="mono">CU-08</span></td><td><span class="mono">Cliente.calcularDeudaViva</span>, <span class="mono">Cliente.aplicarBorradoLogico</span>, <span class="mono">Suscripcion.darDeBaja</span></td><td>Verificación de deuda viva ante solicitudes de baja externa (Brain OS), corte de cuotas futuras (<span class="mono">BAJA</span>) y retención fiscal a 5 años.</td></tr>
+            <tr><td><span class="mono">CU-09, CU-10, CU-11, CU-12</span></td><td><span class="mono">DocumentoComercial.calcularTotal</span>, <span class="mono">LineaDocumento.calcularSubtotal</span>, <span class="mono">Presupuesto.convertirAFactura</span>, <span class="mono">Factura.emitirYSellarPdf</span>, <span class="mono">Factura.calcularSaldoPendiente</span>, <span class="mono">FacturaRectificativa</span>, <span class="mono">SolicitudAprobacion.aprobar/rechazar</span>, <span class="mono">PeriodoContable.verificarPeriodoAbierto</span></td><td>Emisión y sellado de presupuestos, facturas puntuales y rectificativas en periodo abierto, conversión de presupuestos y control de aprobación por umbral (<span class="mono">RB-06</span>).</td></tr>
+            <tr><td><span class="mono">CU-13</span></td><td><span class="mono">Remesa</span>, <span class="mono">Suscripcion</span>, <span class="mono">Factura.emitirYSellarPdf</span>, <span class="mono">PeriodoContable.verificarPeriodoAbierto</span></td><td>Generación periódica e idempotente de facturas recurrentes sobre suscripciones activas en periodo abierto.</td></tr>
+            <tr><td><span class="mono">CU-14, CU-15, CU-16</span></td><td><span class="mono">MovimientoCobro</span>, <span class="mono">Conciliacion.revertir</span>, <span class="mono">Factura.calcularSaldoPendiente</span>, <span class="mono">Cliente.abonarSaldoAFavor</span>, <span class="mono">Comunicacion</span>, <span class="mono">Incidencia.tieneDisputaConPausaActiva</span></td><td>Conciliación de cobros parciales/totales y excedentes a saldo a favor, avisos de cobro/impago y pausa de recordatorios por disputas abiertas (<span class="mono">RB-11</span>).</td></tr>
             <tr><td><span class="mono">CU-17, CU-18, CU-19</span></td><td><span class="mono">PeriodoContable.cerrar/reabrir</span>, <span class="mono">Factura</span>, <span class="mono">FacturaRectificativa</span>, <span class="mono">Incidencia</span></td><td>Consulta operativa, agregación de métricas de cuadro de mando y cierre/reapertura controlada de periodos contables.</td></tr>
           </tbody>
         </table>
@@ -1121,10 +1121,10 @@ body.menu-hidden .deck-show-menu-btn {
           <button class="tab" role="tab" id="t6" aria-selected="false" aria-controls="tp6 ts6" tabindex="-1"><span class="mono">DS-06</span> Cierre</button>
         </div>
         <div class="tabpanels" data-a>
-          <div role="tabpanel" id="tp1" aria-labelledby="t1"><p class="tp__cu"><span>CU-01</span><span>CU-02</span><span>CU-03</span></p><p><strong>DS-01 · G1 Configuración, Usuarios y Delegaciones:</strong> El administrador solicita actualizar parámetros globales o delegar temporalmente una cartera. <span class="mono">ConfiguracionService</span> valida umbrales, retención y fechas, comprobando el rol (<span class="mono">SUPERADMINISTRADOR</span> para <span class="mono">CU-01</span>; <span class="mono">ADMINISTRADOR+</span> para <span class="mono">CU-02/03</span>). Si es válido (<span class="mono">alt</span>), actualiza <span class="mono">ConfiguracionSistema</span>, crea opcionalmente (<span class="mono">opt</span>) la instancia <span class="mono">Delegacion</span> mediante <span class="mono">Usuario.delegarCartera(...)</span> y deja traza inmutable en <span class="mono">LogAuditoria</span>; sin permisos corta el flujo.</p></div>
-          <div role="tabpanel" id="tp2" aria-labelledby="t2" hidden><p class="tp__cu"><span>CU-04</span><span>CU-05</span><span>CU-06</span><span>CU-07</span></p><p><strong>DS-02 · G2 Alta de Clientes y Suscripciones:</strong> El usuario operativo introduce datos fiscales, facturación anual auditada y condiciones. <span class="mono">ClienteService</span> verifica que el NIF no esté duplicado (<span class="mono">FR-11</span>). Si es válido (<span class="mono">alt</span>), instancia <span class="mono">Cliente</span>, obtiene la cuota en <span class="mono">TramoTarifario</span> (<span class="mono">RB-01</span>) y crea <span class="mono">Suscripcion</span> ejecutando <span class="mono">calcularProrrateo(...)</span> (<span class="mono">RB-04</span>: día 2 a fin de mes). Si hay condiciones excepcionales (<span class="mono">opt</span>), genera <span class="mono">SolicitudAprobacion</span> dejando la suscripción en <span class="mono">PENDIENTE_ACTIVACION</span> y audita en <span class="mono">LogAuditoria</span>.</p></div>
-          <div role="tabpanel" id="tp3" aria-labelledby="t3" hidden><p class="tp__cu"><span>CU-09</span><span>CU-10</span><span>CU-11</span><span>CU-12</span></p><p><strong>DS-03 · G3 Emisión de Documentos Comerciales y Aprobación:</strong> El usuario operativo solicita emitir una <span class="mono">Factura</span>, conversión de <span class="mono">Presupuesto</span> o <span class="mono">FacturaRectificativa</span>. <span class="mono">FacturacionService</span> comprueba en <span class="mono">PeriodoContable</span> que el periodo esté abierto (<span class="mono">cerrado == false</span>) y calcula el total con <span class="mono">BigDecimal</span>. Dentro de umbral (<span class="mono">alt</span>), asigna <span class="mono">numeroSerieLegal</span> sin huecos, sella el PDF con SHA-256 (<span class="mono">EMITIDA</span>) y audita. Si supera umbral (<span class="mono">CU-11</span>), crea <span class="mono">SolicitudAprobacion</span> (<span class="mono">PENDIENTE_APROBACION</span>) que debe aprobar otro <span class="mono">Administrador</span> (<span class="mono">RB-06</span>: <span class="mono">idAdmin != idUser</span>) antes de emitir y sellar.</p></div>
-          <div role="tabpanel" id="tp4" aria-labelledby="t4" hidden><p class="tp__cu"><span>CU-13</span><span>CU-15</span><span>CU-16</span></p><p><strong>DS-04 · G4 Procesos Automáticos de Remesa y Recobros:</strong> El planificador <span class="mono">CRON</span> (<span class="mono">TaskSchedulerConfig</span>) dispara el ciclo automático día 1 a las 00:00 sobre <span class="mono">FacturacionService</span>. Para la remesa (<span class="mono">CU-13</span>), verifica periodo abierto, crea <span class="mono">Remesa</span> e itera (<span class="mono">loop</span>) sobre suscripciones <span class="mono">ACTIVA</span> con idempotencia (<span class="mono">NFR-05</span>: <span class="mono">suscripcion + anioMes</span>) emitiendo facturas selladas con SHA-256. Para recobros (<span class="mono">CU-15/16</span>), revisa facturas <span class="mono">VENCIDA</span>: si <span class="mono">Incidencia</span> tiene disputa abierta (<span class="mono">pausaRecordatoriosCobro == true</span>, <span class="mono">RB-11</span>) suspende el aviso; si no, envía <span class="mono">Comunicacion</span> por Email/WhatsApp y audita el lote.</p></div>
+          <div role="tabpanel" id="tp1" aria-labelledby="t1"><p class="tp__cu"><span>CU-01</span><span>CU-02</span><span>CU-03</span></p><p><strong>DS-01 · G1 Configuración, Usuarios y Catálogo:</strong> <span class="mono">ConfiguracionService</span> valida umbrales, retención y autorización por rol (<span class="mono">SUPERADMINISTRADOR</span> para parámetros globales <span class="mono">CU-01</span>; <span class="mono">ADMINISTRADOR+</span> para usuarios, delegaciones <span class="mono">CU-02</span> y catálogo/tramos <span class="mono">CU-03</span>). Si es válido (<span class="mono">alt</span>), actualiza <span class="mono">ConfiguracionSistema</span>, gestiona opcionalmente (<span class="mono">opt</span>) usuarios y crea <span class="mono">Delegacion</span> mediante <span class="mono">Usuario.delegarCartera(...)</span>, actualiza catálogo o <span class="mono">TramoTarifario</span> con control optimista (<span class="mono">versionConcurrencia</span>) y deja traza inmutable en <span class="mono">LogAuditoria</span>.</p></div>
+          <div role="tabpanel" id="tp2" aria-labelledby="t2" hidden><p class="tp__cu"><span>CU-04</span><span>CU-05</span><span>CU-06</span><span>CU-07</span></p><p><strong>DS-02 · G2 Alta de Clientes y Suscripciones:</strong> <span class="mono">ClienteService</span> valida datos fiscales, NIF único (<span class="mono">FR-11</span>) y permisos sobre cartera (<span class="mono">CU-04/06</span>). Si es válido (<span class="mono">alt</span>), instancia <span class="mono">Cliente</span> (<span class="mono">DatosFiscales</span>), asocia opcionalmente (<span class="mono">opt</span>) <span class="mono">Contacto</span> y <span class="mono">ContactoCliente</span> con roles y <span class="mono">consentimientoWhatsapp</span> (<span class="mono">CU-05</span>), consulta <span class="mono">TramoTarifario</span> (<span class="mono">RB-01</span>) y crea <span class="mono">Suscripcion</span> ejecutando <span class="mono">calcularProrrateo(...)</span> (<span class="mono">RB-04</span>, <span class="mono">CU-07</span>). Ante condiciones excepcionales genera <span class="mono">SolicitudAprobacion</span> (<span class="mono">PENDIENTE_ACTIVACION</span>) y registra en <span class="mono">LogAuditoria</span>.</p></div>
+          <div role="tabpanel" id="tp3" aria-labelledby="t3" hidden><p class="tp__cu"><span>CU-09</span><span>CU-10</span><span>CU-11</span><span>CU-12</span></p><p><strong>DS-03 · G3 Emisión de Documentos Comerciales y Aprobación:</strong> <span class="mono">FacturacionService</span> comprueba en <span class="mono">PeriodoContable</span> que el mes esté abierto (<span class="mono">cerrado == false</span>) y desglosa tres ramas (<span class="mono">alt</span>): <strong>1) <span class="mono">CU-09</span>:</strong> crea <span class="mono">Presupuesto</span> y <span class="mono">LineaDocumento</span>, pudiendo convertirlo vía <span class="mono">convertirAFactura()</span>; <strong>2) <span class="mono">CU-10/11</span>:</strong> emite <span class="mono">Factura</span> puntual con <span class="mono">SerieFacturacion</span> y sellado SHA-256 (<span class="mono">EMITIDA</span>), o bloquea en <span class="mono">PENDIENTE_APROBACION</span> si supera umbral exigiendo aprobación de otro <span class="mono">Administrador</span> (<span class="mono">RB-06</span>: <span class="mono">idAdmin != idUser</span>); y <strong>3) <span class="mono">CU-12</span>:</strong> crea <span class="mono">FacturaRectificativa</span> vinculada a la factura origen.</p></div>
+          <div role="tabpanel" id="tp4" aria-labelledby="t4" hidden><p class="tp__cu"><span>CU-13</span><span>CU-15</span><span>CU-16</span></p><p><strong>DS-04 · G4 Procesos Automáticos de Remesa y Recobros:</strong> El <span class="mono">CRON</span> (<span class="mono">TaskSchedulerConfig</span>) dispara el ciclo sobre <span class="mono">FacturacionService</span>. Para la remesa (<span class="mono">CU-13</span>), verifica <span class="mono">PeriodoContable</span> abierto, crea <span class="mono">Remesa</span> e itera (<span class="mono">loop</span>) sobre cada <span class="mono">Suscripcion ACTIVA</span>: comprueba idempotencia (<span class="mono">NFR-05</span>: <span class="mono">suscripcion + anioMes</span>), bloquea <span class="mono">SerieFacturacion</span> sin huecos y genera <span class="mono">Factura</span> sellada con SHA-256 (aislando fallos parciales). Para recobros (<span class="mono">CU-15/16</span>), evalúa <span class="mono">Incidencia</span> en cada factura <span class="mono">VENCIDA</span>: si <span class="mono">pausaRecordatoriosCobro == true</span> (<span class="mono">RB-11</span>) suspende el aviso; si no, envía <span class="mono">Comunicacion</span> por canal autorizado.</p></div>
           <div role="tabpanel" id="tp5" aria-labelledby="t5" hidden><p class="tp__cu"><span>CU-08</span><span>CU-14</span></p><p><strong>DS-05 · G5 Integraciones Externas: Cobros y Bajas Brain OS:</strong> <span class="mono">IntegracionExternaService</span> valida el Token/API Key (<span class="mono">401 Unauthorized</span> si falla) y enruta: <strong>1) Webhook de Cobro (<span class="mono">CU-14</span>):</strong> verifica idempotencia por <span class="mono">id_evento_externo</span> en <span class="mono">MovimientoCobro</span>; si es nuevo, crea <span class="mono">Conciliacion</span>, actualiza <span class="mono">Factura</span> a <span class="mono">COBRADA</span> o <span class="mono">PARCIALMENTE_CONCILIADA</span> y abona excedentes en <span class="mono">Cliente.saldoAFavor</span>. <strong>2) Baja Brain OS (<span class="mono">CU-08</span>):</strong> pasa <span class="mono">Suscripcion</span> a <span class="mono">BAJA</span> y evalúa <span class="mono">Cliente.calcularDeudaViva()</span>; si <span class="mono">deuda == 0</span> aplica borrado lógico a 5 años; si <span class="mono">deuda &gt; 0</span> bloquea la baja devolviendo las facturas pendientes.</p></div>
           <div role="tabpanel" id="tp6" aria-labelledby="t6" hidden><p class="tp__cu"><span>CU-17</span><span>CU-18</span><span>CU-19</span></p><p><strong>DS-06 · G6 Bandeja de Trabajo, Cuadro de Mando y Cierre Contable:</strong> <span class="mono">InformesCierreService</span> comprueba permisos por operación (<span class="mono">USUARIO_OPERATIVO/ADMIN</span> para bandeja; solo <span class="mono">ADMINISTRADOR</span> para cuadro de mando y cierre). En <span class="mono">CU-17</span> consulta <span class="mono">TareaBandeja</span>; en <span class="mono">CU-18</span> calcula métricas agregadas; y en <span class="mono">CU-19</span> verifica cero documentos en <span class="mono">BORRADOR</span> o <span class="mono">PENDIENTE_APROBACION</span>, recopila facturas y rectificativas del mes, ejecuta <span class="mono">PeriodoContable.cerrar(...)</span> congelando modificaciones futuras, audita en <span class="mono">LogAuditoria</span> y genera el paquete ZIP versionado para gestoría.</p></div>
         </div>
@@ -1132,7 +1132,7 @@ body.menu-hidden .deck-show-menu-btn {
       <div class="c-7" data-a-media>
         <div class="panel-box seqframe">
           <div role="tabpanel" id="ts1" aria-label="Secuencia DS-01">
-            <button type="button" class="diag-btn" data-puml-target="puml-ds01" data-lightbox-alt="DS-01 · G1 Configuración, Usuarios y Delegaciones (CU-01, CU-02, CU-03)">
+            <button type="button" class="diag-btn" data-puml-target="puml-ds01" data-lightbox-alt="DS-01 · G1 Configuración, Usuarios y Catálogo (CU-01, CU-02, CU-03)">
               <img data-puml-img="puml-ds01" alt="Diagrama de Secuencia DS-01 (renderizado desde .puml)">
               <span class="diag-status" data-puml-status="puml-ds01">Renderizando DS-01_G1_Configuracion_Usuarios_Catalogo (.puml → SVG)...</span>
               <span class="diag-cap"><span>DS-01_G1_Configuracion_Usuarios_Catalogo · Renderizado desde .puml</span><b>Clic para ampliar ↗</b></span>
@@ -1208,12 +1208,12 @@ body.menu-hidden .deck-show-menu-btn {
             <table class="tbl-data">
               <thead><tr><th>Diagrama</th><th>Grupo / CU</th><th>Participantes (Boundary / Control / Entity)</th><th>Responsabilidades Clave</th></tr></thead>
               <tbody>
-                <tr><td><span class="mono">DS-01.puml</span></td><td><strong>G1</strong> · <span class="mono">CU-01..03</span></td><td><span class="mono">Interfaz</span>, <span class="mono">ConfiguracionService</span>, <span class="mono">ConfiguracionSistema</span>, <span class="mono">Usuario</span>, <span class="mono">Delegacion</span>, <span class="mono">LogAuditoria</span></td><td>Validación de umbrales y roles, delegación temporal de cartera y auditoría inmutable.</td></tr>
-                <tr><td><span class="mono">DS-02.puml</span></td><td><strong>G2</strong> · <span class="mono">CU-04..07</span></td><td><span class="mono">Interfaz</span>, <span class="mono">ClienteService</span>, <span class="mono">Cliente</span>, <span class="mono">TramoTarifario</span>, <span class="mono">Suscripcion</span>, <span class="mono">SolicitudAprobacion</span>, <span class="mono">LogAuditoria</span></td><td>Validación de NIF, asignación de tramo, prorrateo (<span class="mono">RB-04</span>) y aprobación por excepción.</td></tr>
-                <tr><td><span class="mono">DS-03.puml</span></td><td><strong>G3</strong> · <span class="mono">CU-09..12</span></td><td><span class="mono">Interfaz</span>, <span class="mono">FacturacionService</span>, <span class="mono">PeriodoContable</span>, <span class="mono">Factura</span>, <span class="mono">SolicitudAprobacion</span>, <span class="mono">LogAuditoria</span></td><td>Control de periodo abierto, sellado SHA-256 y segregación de aprobación (<span class="mono">RB-06</span>).</td></tr>
-                <tr><td><span class="mono">DS-04.puml</span></td><td><strong>G4</strong> · <span class="mono">CU-13,15,16</span></td><td><span class="mono">TaskSchedulerConfig</span>, <span class="mono">FacturacionService</span>, <span class="mono">PeriodoContable</span>, <span class="mono">Remesa</span>, <span class="mono">Factura</span>, <span class="mono">Incidencia</span>, <span class="mono">Comunicacion</span>, <span class="mono">LogAuditoria</span></td><td>Remesa batch idempotente (<span class="mono">NFR-05</span>) y pausa de recobros ante disputas (<span class="mono">RB-11</span>).</td></tr>
-                <tr><td><span class="mono">DS-05.puml</span></td><td><strong>G5</strong> · <span class="mono">CU-08,14</span></td><td><span class="mono">API REST</span>, <span class="mono">IntegracionExternaService</span>, <span class="mono">MovimientoCobro</span>, <span class="mono">Factura</span>, <span class="mono">Conciliacion</span>, <span class="mono">Suscripcion</span>, <span class="mono">Cliente</span>, <span class="mono">LogAuditoria</span></td><td>Idempotencia de cobros, conciliación parcial/excedentes y baja Brain OS con retención a 5 años.</td></tr>
-                <tr><td><span class="mono">DS-06.puml</span></td><td><strong>G6</strong> · <span class="mono">CU-17..19</span></td><td><span class="mono">Interfaz</span>, <span class="mono">InformesCierreService</span>, <span class="mono">TareaBandeja</span>, <span class="mono">Factura</span>, <span class="mono">PeriodoContable</span>, <span class="mono">LogAuditoria</span></td><td>Consulta de tareas/métricas por rol y cierre contable con paquete ZIP para gestoría.</td></tr>
+                <tr><td><span class="mono">DS-01.puml</span></td><td><strong>G1</strong> · <span class="mono">CU-01..03</span></td><td><span class="mono">Interfaz</span>, <span class="mono">ConfiguracionService</span>, <span class="mono">ConfiguracionSistema</span>, <span class="mono">Usuario</span>, <span class="mono">Delegacion</span>, <span class="mono">TramoTarifario</span>, <span class="mono">LogAuditoria</span></td><td>Validación de umbrales y roles RBAC, gestión de usuarios/delegaciones, catálogo/tramos con bloqueo optimista y auditoría inmutable.</td></tr>
+                <tr><td><span class="mono">DS-02.puml</span></td><td><strong>G2</strong> · <span class="mono">CU-04..07</span></td><td><span class="mono">Interfaz</span>, <span class="mono">ClienteService</span>, <span class="mono">Cliente</span>, <span class="mono">Contacto</span>, <span class="mono">ContactoCliente</span>, <span class="mono">TramoTarifario</span>, <span class="mono">Suscripcion</span>, <span class="mono">SolicitudAprobacion</span>, <span class="mono">LogAuditoria</span></td><td>Validación de NIF, alta/edición de cliente y contactos (<span class="mono">consentimientoWhatsapp</span>), asignación de tramo, prorrateo (<span class="mono">RB-04</span>) y aprobación por excepción.</td></tr>
+                <tr><td><span class="mono">DS-03.puml</span></td><td><strong>G3</strong> · <span class="mono">CU-09..12</span></td><td><span class="mono">Interfaz</span>, <span class="mono">FacturacionService</span>, <span class="mono">PeriodoContable</span>, <span class="mono">Presupuesto</span>, <span class="mono">SerieFacturacion</span>, <span class="mono">Factura</span>, <span class="mono">LineaDocumento</span>, <span class="mono">FacturaRectificativa</span>, <span class="mono">SolicitudAprobacion</span>, <span class="mono">LogAuditoria</span></td><td>Control de periodo abierto, presupuestos y conversión, serie legal sin huecos, sellado SHA-256, segregación de aprobación (<span class="mono">RB-06</span>) y rectificativas.</td></tr>
+                <tr><td><span class="mono">DS-04.puml</span></td><td><strong>G4</strong> · <span class="mono">CU-13,15,16</span></td><td><span class="mono">TaskSchedulerConfig</span>, <span class="mono">FacturacionService</span>, <span class="mono">PeriodoContable</span>, <span class="mono">Remesa</span>, <span class="mono">Suscripcion</span>, <span class="mono">SerieFacturacion</span>, <span class="mono">Factura</span>, <span class="mono">Incidencia</span>, <span class="mono">Comunicacion</span>, <span class="mono">LogAuditoria</span></td><td>Remesa batch idempotente (<span class="mono">NFR-05</span>) con aislamiento de fallos y pausa de recobros ante disputas (<span class="mono">RB-11</span>).</td></tr>
+                <tr><td><span class="mono">DS-05.puml</span></td><td><strong>G5</strong> · <span class="mono">CU-08,14</span></td><td><span class="mono">API REST</span>, <span class="mono">IntegracionExternaService</span>, <span class="mono">MovimientoCobro</span>, <span class="mono">Factura</span>, <span class="mono">Conciliacion</span>, <span class="mono">Suscripcion</span>, <span class="mono">Cliente</span>, <span class="mono">LogAuditoria</span></td><td>Idempotencia de cobros, conciliación parcial/excedentes a saldo a favor y baja Brain OS con retención a 5 años.</td></tr>
+                <tr><td><span class="mono">DS-06.puml</span></td><td><strong>G6</strong> · <span class="mono">CU-17..19</span></td><td><span class="mono">Interfaz</span>, <span class="mono">InformesCierreService</span>, <span class="mono">TareaBandeja</span>, <span class="mono">Factura</span>, <span class="mono">PeriodoContable</span>, <span class="mono">LogAuditoria</span></td><td>Consulta de tareas/métricas por rol y cierre contable inmutable con paquete ZIP para gestoría.</td></tr>
               </tbody>
             </table>
           </div>
@@ -1421,12 +1421,14 @@ skinparam classAttributeIconSize 0
 skinparam defaultFontSize 10
 skinparam monochrome true
 skinparam backgroundColor white
-skinparam nodesep 25
-skinparam ranksep 35
+skinparam linetype ortho
+skinparam packageStyle rectangle
+skinparam nodesep 35
+skinparam ranksep 45
 top to bottom direction
 
-' === ENUMS (referenciados como tipos en atributos) ===
-together {
+' === PAQUETE 1: ENUMERADOS DE DOMINIO ===
+package "Enumerados del Dominio" {
     enum RolUsuario {
         SUPERADMINISTRADOR
         ADMINISTRADOR
@@ -1457,240 +1459,256 @@ together {
     }
 }
 
-' === NIVEL SUPERIOR: GOBERNANZA Y USUARIOS ===
-class ConfiguracionSistema {
-- idConfiguracion: Long
-- diasVencimientoDefecto: Integer
-- cadenciaRecobroDias: Integer
-- umbralImporteAprobacion: BigDecimal
-- umbralDescuentoPorcentaje: BigDecimal
-- anosRetencionLegal: Integer
+' === PAQUETE 2: GOBERNANZA, TARIFAS Y USUARIOS ===
+package "M1 · Gobernanza, Tarifas y Usuarios" {
+    class ConfiguracionSistema {
+        - idConfiguracion: Long
+        - diasVencimientoDefecto: Integer
+        - cadenciaRecobroDias: Integer
+        - umbralImporteAprobacion: BigDecimal
+        - umbralDescuentoPorcentaje: BigDecimal
+        - anosRetencionLegal: Integer
+        + actualizarParametros(...): void
+    }
+
+    class TramoTarifario {
+        - idTramo: Long
+        - facturacionMinima: BigDecimal
+        - facturacionMaxima: BigDecimal
+        - cuotaMensual: BigDecimal
+        - activo: boolean
+    }
+
+    class Usuario {
+        - idUsuario: Long
+        - emailCorporativo: String
+        - rol: RolUsuario
+        - activo: boolean
+        + delegarCartera(sustituto: Usuario, inicio: LocalDate, fin: LocalDate): Delegacion
+    }
+
+    class Delegacion {
+        - idDelegacion: Long
+        - fechaInicio: LocalDate
+        - fechaFin: LocalDate
+        - activa: boolean
+        + estaVigente(fecha: LocalDate): boolean
+    }
+
+    class LogAuditoria {
+        - idRegistro: Long
+        - timestamp: LocalDateTime
+        - idUsuarioActor: Long
+        - accionRealizada: String
+        - entidadAfectada: String
+        - detalleJson: String
+        + registrarEventoInmutable(...): Long
+    }
 }
 
-class TramoTarifario {
-- idTramo: Long
-- facturacionMinima: BigDecimal
-- facturacionMaxima: BigDecimal
-- cuotaMensual: BigDecimal
-- activo: boolean
+' === PAQUETE 3: CLIENTES, CONTACTOS Y SUSCRIPCIONES ===
+package "M2 · Clientes, Contactos y Suscripciones" {
+    class Cliente {
+        - idCliente: Long
+        - nombreComercial: String
+        - facturacionAnualAuditada: BigDecimal
+        - saldoAFavor: BigDecimal
+        - activo: boolean
+        - fechaEliminacionLogica: LocalDateTime
+        - fechaFinRetencionFiscal: LocalDate
+        - versionConcurrencia: Integer
+        + calcularDeudaViva(): BigDecimal
+        + abonarSaldoAFavor(importe: BigDecimal): void
+        + aplicarBorradoLogico(): void
+    }
+
+    class DatosFiscales {
+        - razonSocial: String
+        - identificadorFiscal: String
+        - domicilio: String
+        - pais: String
+        - divisa: String
+        - idioma: String
+    }
+
+    class Contacto {
+        - idContacto: Long
+        - nombre: String
+        - email: String
+        - telefono: String
+        - activo: boolean
+    }
+
+    class ContactoCliente {
+        - roles: Set<String>
+        - activo: boolean
+        - consentimientoWhatsapp: boolean
+    }
+
+    class Suscripcion {
+        - idSuscripcion: Long
+        - fechaInicio: LocalDate
+        - fechaBajaEfectiva: LocalDate
+        - estado: EstadoSuscripcion
+        - cuotaMensualAcordada: BigDecimal
+        - diasVencimiento: Integer
+        - condicionesExcepcionales: boolean
+        - versionConcurrencia: Integer
+        + calcularProrrateo(fechaAlta: LocalDate): BigDecimal
+        + darDeBaja(): void
+    }
 }
 
-class Usuario {
-- idUsuario: Long
-- emailCorporativo: String
-- rol: RolUsuario
-- activo: boolean
-    + delegarCartera(sustituto: Usuario, inicio: LocalDate, fin: LocalDate): Delegacion
+' === PAQUETE 4: FACTURACIÓN Y DOCUMENTOS COMERCIALES ===
+package "M3 · Facturación, Presupuestos y Cierre" {
+    abstract class DocumentoComercial {
+        - idDocumento: Long
+        - fechaCreacion: LocalDateTime
+        - importeTotal: BigDecimal
+        - versionConcurrencia: Integer
+        + calcularTotal(): BigDecimal
+    }
+
+    class LineaDocumento {
+        - idLinea: Long
+        - descripcion: String
+        - cantidad: BigDecimal
+        - precioUnitario: BigDecimal
+        - porcentajeImpuesto: BigDecimal
+        + calcularSubtotal(): BigDecimal
+    }
+
+    class SolicitudAprobacion {
+        - idSolicitud: Long
+        - tipoExcepcion: String
+        - importeEvaluado: BigDecimal
+        - motivo: String
+        - aprobada: Boolean
+        - fechaResolucion: LocalDateTime
+        + aprobar(aprobador: Usuario): void
+        + rechazar(aprobador: Usuario, motivo: String): void
+    }
+
+    class Presupuesto extends DocumentoComercial {
+        - fechaValidez: LocalDate
+        - aceptado: boolean
+        - evidenciaAceptacionRef: String
+        + convertirAFactura(): Factura
+    }
+
+    class Factura extends DocumentoComercial {
+        - numeroSerieLegal: String
+        - fechaEmision: LocalDate
+        - fechaVencimiento: LocalDate
+        - saldoPendiente: BigDecimal
+        - esHistorica: boolean
+        - estado: EstadoFactura
+        - rutaPdfInmutable: String
+        - hashIntegridadPdf: String
+        + emitirYSellarPdf(serie: String, ruta: String, hash: String): void
+        + calcularSaldoPendiente(): BigDecimal
+    }
+
+    class FacturaRectificativa extends DocumentoComercial {
+        - numeroSerieLegal: String
+        - fechaEmision: LocalDate
+        - motivoLegal: String
+        - esTotal: boolean
+        - importeRectificado: BigDecimal
+        - rutaPdfInmutable: String
+        - hashIntegridadPdf: String
+    }
+
+    class Remesa {
+        - idRemesa: Long
+        - periodo: String
+        - fechaEjecucion: LocalDateTime
+        - totalFacturas: Integer
+    }
+
+    class PeriodoContable {
+        - idPeriodo: Long
+        - periodo: String
+        - cerrado: boolean
+        - fechaCierre: LocalDateTime
+        - motivoReapertura: String
+        + verificarPeriodoAbierto(fecha: LocalDate): boolean
+        + cerrar(admin: Usuario): void
+        + reabrir(superadmin: Usuario, motivo: String): void
+    }
 }
 
-class Delegacion {
-- idDelegacion: Long
-- fechaInicio: LocalDate
-- fechaFin: LocalDate
-- activa: boolean
-    + estaVigente(fecha: LocalDate): boolean
+' === PAQUETE 5: COBROS, CONCILIACIÓN E IMPAGOS ===
+package "M4 · Cobros, Conciliación e Impagos" {
+    class MovimientoCobro {
+        - idMovimiento: String
+        - origen: String
+        - importeRecibido: BigDecimal
+        - fechaMovimiento: LocalDate
+    }
+
+    class Conciliacion {
+        - importeAplicado: BigDecimal
+        - fecha: LocalDateTime
+        - revertida: boolean
+        - motivoReversion: String
+        + revertir(admin: Usuario, motivo: String): void
+    }
+
+    class Comunicacion {
+        - idComunicacion: Long
+        - tipo: String
+        - canal: CanalComunicacion
+        - fechaEnvio: LocalDateTime
+        - resultadoEntrega: String
+    }
+
+    class Incidencia {
+        - idIncidencia: Long
+        - tipo: String
+        - descripcion: String
+        - pausaRecordatoriosCobro: boolean
+        - resuelta: boolean
+        + tieneDisputaConPausaActiva(): boolean
+    }
 }
 
-' === NIVEL CENTRAL: CLIENTES Y SUSCRIPCIONES ===
-class Cliente {
-- idCliente: Long
-- nombreComercial: String
-- facturacionAnualAuditada: BigDecimal
-- saldoAFavor: BigDecimal
-- activo: boolean
-- fechaEliminacionLogica: LocalDateTime
-- fechaFinRetencionFiscal: LocalDate
-- versionConcurrencia: Integer
-    + calcularDeudaViva(): BigDecimal
-    + aplicarBorradoLogico(): void
-}
-
-class DatosFiscales {
-- razonSocial: String
-- identificadorFiscal: String
-- domicilio: String
-- pais: String
-- divisa: String
-- idioma: String
-}
-
-class Contacto {
-- idContacto: Long
-- nombre: String
-- email: String
-- telefono: String
-- activo: boolean
-}
-
-class ContactoCliente {
-- roles: Set<String>
-- activo: boolean
-- consentimientoWhatsapp: boolean
-}
-
-class Suscripcion {
-- idSuscripcion: Long
-- fechaInicio: LocalDate
-- fechaBajaEfectiva: LocalDate
-- estado: EstadoSuscripcion
-- cuotaMensualAcordada: BigDecimal
-- diasVencimiento: Integer
-- condicionesExcepcionales: boolean
-- versionConcurrencia: Integer
-    + calcularProrrateo(fechaAlta: LocalDate): BigDecimal
-    + darDeBaja(): void
-}
-
-' === NIVEL INFERIOR: DOCUMENTOS, COBROS Y AUDITORÍA ===
-abstract class DocumentoComercial {
-- idDocumento: Long
-- fechaCreacion: LocalDateTime
-- importeTotal: BigDecimal
-- versionConcurrencia: Integer
-    + calcularTotal(): BigDecimal
-}
-
-class LineaDocumento {
-- idLinea: Long
-- descripcion: String
-- cantidad: BigDecimal
-- precioUnitario: BigDecimal
-- porcentajeImpuesto: BigDecimal
-    + calcularSubtotal(): BigDecimal
-}
-
-class SolicitudAprobacion {
-- idSolicitud: Long
-- tipoExcepcion: String
-- importeEvaluado: BigDecimal
-- motivo: String
-- aprobada: Boolean
-- fechaResolucion: LocalDateTime
-    + aprobar(aprobador: Usuario): void
-    + rechazar(aprobador: Usuario, motivo: String): void
-}
-
-class Presupuesto extends DocumentoComercial {
-- fechaValidez: LocalDate
-- aceptado: boolean
-- evidenciaAceptacionRef: String
-    + convertirAFactura(): Factura
-}
-
-class Factura extends DocumentoComercial {
-- numeroSerieLegal: String
-- fechaEmision: LocalDate
-- fechaVencimiento: LocalDate
-- saldoPendiente: BigDecimal
-- esHistorica: boolean
-- estado: EstadoFactura
-- rutaPdfInmutable: String
-- hashIntegridadPdf: String
-    + calcularSaldoPendiente(): BigDecimal
-}
-
-class FacturaRectificativa extends DocumentoComercial {
-- numeroSerieLegal: String
-- fechaEmision: LocalDate
-- motivoLegal: String
-- esTotal: boolean
-- importeRectificado: BigDecimal
-- rutaPdfInmutable: String
-- hashIntegridadPdf: String
-}
-
-class Remesa {
-- idRemesa: Long
-- periodo: String
-- fechaEjecucion: LocalDateTime
-- totalFacturas: Integer
-}
-
-class PeriodoContable {
-- idPeriodo: Long
-- periodo: String
-- cerrado: boolean
-- fechaCierre: LocalDateTime
-- motivoReapertura: String
-    + cerrar(admin: Usuario): void
-    + reabrir(superadmin: Usuario, motivo: String): void
-}
-
-class MovimientoCobro {
-- idMovimiento: String
-- origen: String
-- importeRecibido: BigDecimal
-- fechaMovimiento: LocalDate
-}
-
-class Conciliacion {
-- importeAplicado: BigDecimal
-- fecha: LocalDateTime
-- revertida: boolean
-- motivoReversion: String
-    + revertir(admin: Usuario, motivo: String): void
-}
-
-class Comunicacion {
-- idComunicacion: Long
-- tipo: String
-- canal: CanalComunicacion
-- fechaEnvio: LocalDateTime
-- resultadoEntrega: String
-}
-
-class Incidencia {
-- idIncidencia: Long
-- tipo: String
-- descripcion: String
-- pausaRecordatoriosCobro: boolean
-- resuelta: boolean
-}
-
-class LogAuditoria {
-- idRegistro: Long
-- timestamp: LocalDateTime
-- idUsuarioActor: Long
-- accionRealizada: String
-- entidadAfectada: String
-- detalleJson: String
-}
-
-' === RELACIONES DIRIGIDAS DE ARRIBA A ABAJO ===
+' === RELACIONES INTERNAS Y ENTRE MÓDULOS ===
+' M1
 ConfiguracionSistema "1" o-- "1..*" TramoTarifario : -tramos
-Suscripcion "0..*" --> "1" TramoTarifario : -tramoAplicado
-
 Delegacion "0..*" --> "1" Usuario : -delegante
 Delegacion "0..*" --> "1" Usuario : -sustituto
+
+' M1 <-> M2 / M3
 Usuario "1" -- "0..*" Cliente : -cartera
+Suscripcion "0..*" --> "1" TramoTarifario : -tramoAplicado
 SolicitudAprobacion "0..*" --> "0..1" Usuario : -resueltaPor
 
+' M2
 Cliente "1" *-- "1" DatosFiscales : -datosFiscales
 Cliente "1" -- "0..*" Contacto : -contactos
 (Cliente, Contacto) .. ContactoCliente
 Cliente "1" -- "0..*" Suscripcion : -suscripciones
-Cliente "1" -- "0..*" DocumentoComercial : -documentos
 
+' M2 <-> M3
+Cliente "1" -- "0..*" DocumentoComercial : -documentos
 SolicitudAprobacion "0..*" --> "0..1" Suscripcion : -suscripcion
+
+' M3
 DocumentoComercial "1" *-- "1..*" LineaDocumento : -lineas
 SolicitudAprobacion "0..*" --> "0..1" DocumentoComercial : -documento
-
 Presupuesto "0..1" --> "0..1" Factura : -facturaGenerada
 FacturaRectificativa "0..*" --> "1" Factura : -facturaOrigen
-
 Factura "0..*" o-- "0..1" Remesa : -remesa
 Factura "0..*" --> "1" PeriodoContable : -periodo
 FacturaRectificativa "0..*" --> "1" PeriodoContable : -periodo
+
+' M3 <-> M4
 Factura "1" *-- "0..*" Comunicacion : -comunicaciones
 Incidencia "0..*" --> "0..1" Factura : -factura
 Incidencia "0..*" --> "1" Cliente : -cliente
-
 MovimientoCobro "0..*" -- "0..*" Factura
 (MovimientoCobro, Factura) .. Conciliacion
-
-' Anclajes visuales
-EstadoFactura -[hidden]- ConfiguracionSistema
-Incidencia -[hidden]- LogAuditoria
 
 @enduml
 </script>
@@ -2060,42 +2078,49 @@ control "ConfiguracionService" as S
 entity "ConfiguracionSistema" as Config
 entity "Usuario" as User
 entity "Delegacion" as Del
+entity "TramoTarifario" as Tramo
 entity "LogAuditoria" as Audit
 
-A -> UI : actualizarParametrosYDelegacion(datos)
+A -> UI : gestionarGobernanzaYCatalogo(operacion, datos)
 activate UI
-UI -> S : guardarConfiguracionYDelegacion(datos, idAdmin)
+UI -> S : ejecutarOperacionG1(operacion, datos, idActor)
 activate S
 
-S -> S : validarUmbralesYFechas(datos)
+S -> S : validarDatosYAutorizacionPorRol(operacion, datos, idActor)
 
-alt datos válidos y rol autorizado
-  S -> Config : actualizarParametros(datos.umbrales, datos.anosRetencionLegal)
-  activate Config
-  Config --> S : configActualizada
-  deactivate Config
-
-  opt incluye delegación de cartera (CU-02)
-    S -> User : delegarCartera(sustituto, fechaInicio, fechaFin)
+alt datos válidos y rol autorizado (SUPERADMIN para CU-01; ADMIN+ para CU-02/03)
+  alt Configuración global y sandbox (CU-01)
+    S -> Config : actualizarParametros(datos.umbrales, datos.anosRetencionLegal, datos.sandbox)
+    activate Config
+    Config --> S : configActualizada
+    deactivate Config
+  else Usuarios y delegaciones temporales (CU-02)
+    S -> User : crearOActualizarUsuario(datos.usuario)
     activate User
-    create Del
-    User -> Del : new Delegacion(delegante, sustituto, fechaInicio, fechaFin)
-    activate Del
-    Del --> User : delegacion
-    deactivate Del
-    User --> S : delegacion
+    opt incluye delegación de cartera
+      User -> Del : delegarCartera(sustituto, fechaInicio, fechaFin)
+      activate Del
+      Del --> User : delegacion
+      deactivate Del
+    end
+    User --> S : usuarioActualizado
     deactivate User
+  else Catálogo y tramos tarifarios (CU-03)
+    S -> Tramo : actualizarCatalogoOTramo(datos.itemCatalogo, versionConcurrencia)
+    activate Tramo
+    Tramo --> S : itemActualizado
+    deactivate Tramo
   end
 
-  S -> Audit : registrarEventoInmutable(idAdmin, "ACTUALIZACION_G1", "ConfiguracionSistema/Delegacion")
+  S -> Audit : registrarEventoInmutable(idActor, "OPERACION_G1", "Configuracion/Usuario/Catalogo")
   activate Audit
   Audit --> S : idRegistro
   deactivate Audit
 
-  S --> UI : confirmacion(configActualizada)
+  S --> UI : confirmacion(resultado)
   UI --> A : mostrarConfirmacion()
-else datos no válidos o sin permisos
-  S --> UI : errorValidacion
+else datos no válidos, conflicto de versión o sin permisos
+  S --> UI : errorValidacionOPermisos
   UI --> A : mostrarError()
 end
 
@@ -2118,52 +2143,68 @@ actor "Usuario Operativo" as A
 boundary "Interfaz" as UI
 control "ClienteService" as S
 entity "Cliente" as C
+entity "Contacto" as Cont
+entity "ContactoCliente" as RelCont
 entity "TramoTarifario" as T
 entity "Suscripcion" as Susc
 entity "SolicitudAprobacion" as Sol
 entity "LogAuditoria" as Audit
 
-A -> UI : registrarClienteYSuscripcion(datos)
+A -> UI : gestionarClienteYSuscripcion(operacion, datos)
 activate UI
-UI -> S : altaClienteConSuscripcion(datos, idActor)
+UI -> S : procesarOperacionG2(operacion, datos, idActor)
 activate S
 
-S -> S : validarNifYDatosFiscales(datos)
+S -> S : validarDatosFiscalesNifYPermisosCartera(datos, idActor)
 
-alt NIF no duplicado y datos válidos
-  S -> C : new Cliente(datos.datosFiscales, datos.facturacionAnualAuditada)
+alt datos válidos, NIF único y permisos correctos
+  S -> C : crearOActualizarCliente(datos.datosFiscales, datos.facturacionAnualAuditada, datos.etiquetas)
   activate C
   C --> S : cliente
   deactivate C
 
-  S -> T : obtenerTramoPorFacturacion(datos.facturacionAnualAuditada)
-  activate T
-  T --> S : tramo
-  deactivate T
+  opt incluye alta/edición de contactos y consentimientos (CU-05)
+    S -> Cont : crearOActualizarContacto(datos.contacto)
+    activate Cont
+    Cont --> S : contacto
+    deactivate Cont
 
-  S -> Susc : new Suscripcion(cliente, tramo, datos.fechaInicio, datos.condicionesExcepcionales)
-  activate Susc
-  Susc -> Susc : calcularProrrateo(datos.fechaInicio)
-  Susc --> S : suscripcion (importeProrrateado)
-  deactivate Susc
-
-  opt suscripcion.condicionesExcepcionales == true
-    S -> Sol : new SolicitudAprobacion(suscripcion, idActor, datos.motivo)
-    activate Sol
-    Sol --> S : solicitudPendiente
-    deactivate Sol
-    note right of Susc : Estado: PENDIENTE_ACTIVACION
+    S -> RelCont : asociarContacto(cliente, contacto, datos.roles, datos.consentimientoWhatsapp)
+    activate RelCont
+    RelCont --> S : relacionContacto
+    deactivate RelCont
   end
 
-  S -> Audit : registrarEventoInmutable(idActor, "ALTA_CLIENTE_SUSCRIPCION", "Cliente/Suscripcion")
+  opt incluye alta o modificación de suscripción (CU-04 / CU-07)
+    S -> T : obtenerTramoPorFacturacion(datos.facturacionAnualAuditada)
+    activate T
+    T --> S : tramo
+    deactivate T
+
+    S -> Susc : new Suscripcion(cliente, tramo, datos.fechaInicio, datos.condicionesExcepcionales)
+    activate Susc
+    Susc -> Susc : calcularProrrateo(datos.fechaInicio)
+    Susc --> S : suscripcion (importeProrrateado)
+    deactivate Susc
+
+    opt suscripcion.condicionesExcepcionales == true
+      S -> Sol : new SolicitudAprobacion(suscripcion, idActor, datos.motivo)
+      activate Sol
+      Sol --> S : solicitudPendiente
+      deactivate Sol
+      note right of Susc : Estado: PENDIENTE_ACTIVACION
+    end
+  end
+
+  S -> Audit : registrarEventoInmutable(idActor, "OPERACION_G2", "Cliente/Contacto/Suscripcion")
   activate Audit
   Audit --> S : idRegistro
   deactivate Audit
 
-  S --> UI : confirmacion(cliente.idCliente, suscripcion.idSuscripcion)
+  S --> UI : confirmacion(cliente.idCliente, suscripcion)
   UI --> A : mostrarConfirmacion()
-else datos no válidos o NIF duplicado
-  S --> UI : errorValidacion
+else datos no válidos, NIF duplicado o sin acceso a cartera
+  S --> UI : errorValidacionOPermisos
   UI --> A : mostrarError()
 end
 
@@ -2187,13 +2228,17 @@ actor "Administrador" as Admin
 boundary "Interfaz" as UI
 control "FacturacionService" as S
 entity "PeriodoContable" as P
+entity "Presupuesto" as Pres
+entity "SerieFacturacion" as Serie
 entity "Factura" as F
+entity "LineaDocumento" as Linea
+entity "FacturaRectificativa" as Rect
 entity "SolicitudAprobacion" as Sol
 entity "LogAuditoria" as Audit
 
-A -> UI : emitirDocumento(lineas, datosDocumento)
+A -> UI : gestionarDocumentoComercial(tipoOperacion, datosDocumento)
 activate UI
-UI -> S : emitirFacturaPuntual(datosDocumento, idUser)
+UI -> S : procesarDocumentoG3(tipoOperacion, datosDocumento, idUser)
 activate S
 
 S -> P : verificarPeriodoAbierto(fechaEmision)
@@ -2201,58 +2246,84 @@ activate P
 P --> S : periodo (cerrado == false)
 deactivate P
 
-S -> F : new Factura(cliente, periodo, lineas)
-activate F
-F -> F : calcularTotal()
-F --> S : factura
-deactivate F
+alt Gestión y conversión de presupuesto (CU-09)
+  S -> Pres : new Presupuesto(cliente, datosDocumento.fechaValidez)
+  activate Pres
+  Pres -> Linea : agregarLineas(datosDocumento.lineas)
+  activate Linea
+  Linea --> Pres : totalPresupuesto
+  deactivate Linea
+  Pres --> S : presupuesto
+  deactivate Pres
 
-S -> S : superaUmbralConfiguracion(factura.importeTotal, descuento)
-
-alt importe dentro del umbral estándar
-  S -> F : emitirYSellarPdf()
+  opt presupuesto aceptado -> convertir a factura
+    S -> Pres : convertirAFactura()
+    activate Pres
+    Pres --> S : datosFacturaGenerada
+    deactivate Pres
+  end
+else Emisión de factura puntual y aprobación (CU-10 / CU-11)
+  S -> F : new Factura(cliente, periodo, datosDocumento.lineas)
   activate F
-  note right of F : Asigna numeroSerieLegal\ny hashIntegridadPdf (SHA-256)\nEstado: EMITIDA
-  F --> S : numeroSerieLegal
+  F -> F : calcularTotal()
+  F --> S : factura
   deactivate F
 
-  S -> Audit : registrarEventoInmutable(idUser, "EMISION_FACTURA", "Factura")
-  activate Audit
-  Audit --> S : idRegistro
-  deactivate Audit
+  S -> S : superaUmbralConfiguracion(factura.importeTotal, descuento)
 
-  S --> UI : confirmacion(numeroSerieLegal)
-  UI --> A : mostrarFactura()
-else supera el umbral (CU-11 · Regla RB-06)
-  S -> Sol : new SolicitudAprobacion(factura, idUser, motivo)
-  activate Sol
-  Sol --> S : solicitud (Estado factura: PENDIENTE_APROBACION)
-  deactivate Sol
+  alt importe dentro del umbral estándar
+    S -> Serie : obtenerSiguienteNumeroSinHuecos("FACTURA")
+    activate Serie
+    Serie --> S : numeroSerieLegal
+    deactivate Serie
 
-  S --> UI : pendienteAprobacion(solicitud.idSolicitud)
-  UI --> A : mostrarAvisoAprobacion()
+    S -> F : emitirYSellarPdf(numeroSerieLegal)
+    activate F
+    note right of F : Asigna numeroSerieLegal\ny hashIntegridadPdf (SHA-256)\nEstado: EMITIDA
+    F --> S : facturaEmitida
+    deactivate F
+  else supera el umbral (CU-11 · Regla RB-06)
+    S -> Sol : new SolicitudAprobacion(factura, idUser, motivo)
+    activate Sol
+    Sol --> S : solicitud (Estado factura: PENDIENTE_APROBACION)
+    deactivate Sol
 
-  Admin -> UI : aprobarSolicitud(idSolicitud)
-  UI -> S : resolverAprobacion(idSolicitud, idAdmin, true)
-  S -> Sol : aprobar(admin)
-  activate Sol
-  note right of Sol : Verifica RB-06:\nidAdmin <> idUser
-  Sol --> S : aprobada = true
-  deactivate Sol
+    S --> UI : pendienteAprobacion(solicitud.idSolicitud)
+    UI --> A : mostrarAvisoAprobacion()
 
-  S -> F : emitirYSellarPdf()
-  activate F
-  F --> S : numeroSerieLegal
-  deactivate F
+    Admin -> UI : aprobarSolicitud(idSolicitud)
+    UI -> S : resolverAprobacion(idSolicitud, idAdmin, true)
+    S -> Sol : aprobar(admin)
+    activate Sol
+    note right of Sol : Verifica RB-06:\nidAdmin <> idUser
+    Sol --> S : aprobada = true
+    deactivate Sol
 
-  S -> Audit : registrarEventoInmutable(idAdmin, "APROBACION_Y_EMISION_FACTURA", "Factura")
-  activate Audit
-  Audit --> S : idRegistro
-  deactivate Audit
+    S -> Serie : obtenerSiguienteNumeroSinHuecos("FACTURA")
+    activate Serie
+    Serie --> S : numeroSerieLegal
+    deactivate Serie
 
-  S --> UI : confirmacion(numeroSerieLegal)
-  UI --> Admin : mostrarFacturaEmitida()
+    S -> F : emitirYSellarPdf(numeroSerieLegal)
+    activate F
+    F --> S : facturaEmitida
+    deactivate F
+  end
+else Emisión de factura rectificativa (CU-12 · Rol Admin)
+  S -> Rect : new FacturaRectificativa(facturaOrigen, periodo, motivoLegal, lineas)
+  activate Rect
+  Rect -> Rect : calcularTotal()
+  Rect --> S : rectificativaEmitida (sellada SHA-256)
+  deactivate Rect
 end
+
+S -> Audit : registrarEventoInmutable(idActor, "OPERACION_DOCUMENTAL_G3", "DocumentoComercial")
+activate Audit
+Audit --> S : idRegistro
+deactivate Audit
+
+S --> UI : confirmacionDocumento(referenciaLegal)
+UI --> A : mostrarDocumento()
 
 deactivate S
 deactivate UI
@@ -2276,6 +2347,8 @@ boundary "TaskSchedulerConfig" as UI
 control "FacturacionService" as S
 entity "PeriodoContable" as P
 entity "Remesa" as R
+entity "Suscripcion" as Susc
+entity "SerieFacturacion" as Serie
 entity "Factura" as F
 entity "Incidencia" as Inc
 entity "Comunicacion" as Com
@@ -2296,16 +2369,33 @@ activate R
 R --> S : remesa
 deactivate R
 
+S -> Susc : obtenerSuscripcionesActivas()
+activate Susc
+Susc --> S : listaSuscripcionesActivas
+deactivate Susc
+
 loop Por cada Suscripcion ACTIVA (CU-13)
-  S -> F : generarFacturaRecurrente(suscripcion, periodo, remesa)
+  S -> F : existeFacturaEnPeriodo(suscripcion.idSuscripcion, periodo.idPeriodo)
   activate F
-  F -> F : calcularTotal()
-  note right of F
-    Estado: EMITIDA
-    hashIntegridadPdf (SHA-256)
-  end note
-  F --> S : facturaEmitida
+  F --> S : yaFacturada (idempotencia NFR-05)
   deactivate F
+
+  opt yaFacturada == false y datos fiscales válidos
+    S -> Serie : obtenerSiguienteNumeroSinHuecos("FACTURA")
+    activate Serie
+    Serie --> S : numeroSerieLegal
+    deactivate Serie
+
+    S -> F : generarFacturaRecurrente(suscripcion, periodo, remesa, numeroSerieLegal)
+    activate F
+    F -> F : calcularTotal()
+    note right of F
+      Estado: EMITIDA
+      hashIntegridadPdf (SHA-256)
+    end note
+    F --> S : facturaEmitida
+    deactivate F
+  end
 end
 
 loop Por cada Factura VENCIDA (CU-15 / CU-16)
@@ -2319,7 +2409,7 @@ loop Por cada Factura VENCIDA (CU-15 / CU-16)
     activate Com
     Com --> S : resultadoEntrega
     deactivate Com
-  else disputa abierta (CU-16)
+  else disputa abierta (CU-16 · RB-11)
     note right of F
       Recordatorio suspendido
       mientras resuelta == false
@@ -2332,7 +2422,7 @@ activate Audit
 Audit --> S : idRegistro
 deactivate Audit
 
-S --> UI : loteFinalizado(remesa.totalFacturas, avisosSuspendidos)
+S --> UI : loteFinalizado(remesa.totalFacturas, incidenciasAisladas, avisosSuspendidos)
 UI --> A : procesoFinalizado()
 deactivate S
 deactivate UI
@@ -2509,7 +2599,7 @@ alt autorizado según rol
     S --> UI : dashboardDTO(resumenFacturacionYCobros)
     UI --> A : mostrarInformes()
   else Cierre de Periodo Contable (CU-19 · Admin)
-    S -> F : obtenerDocumentosEmitidosPeriodo(parametros.anioMes)
+    S -> F : verificarSinBorradoresNiAprobacionesPendientes(parametros.anioMes)
     activate F
     F --> S : listaFacturasYRectificativas
     deactivate F
@@ -2529,7 +2619,7 @@ alt autorizado según rol
     Audit --> S : idRegistro
     deactivate Audit
 
-    S --> UI : paqueteGestoriaYConfirmacion(periodoCerrado)
+    S --> UI : paqueteGestoriaVersionadoYConfirmacion(periodoCerrado)
     UI --> A : mostrarResumenYDescarga()
   end
 else sin permisos para la operación
@@ -2774,3 +2864,4 @@ document.addEventListener("DOMContentLoaded", () => {
 <script defer src="js/deck.js"></script>
 </body>
 </html>
+```[cite: 16, 17, 18, 19, 20, 21, 22, 23]
